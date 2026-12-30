@@ -161,6 +161,8 @@ int main(const int count, char** arguments) {
     write(folder / "cosmetics/catalog.tsv", catalog);
     for (const Item& knife : knives()) fs::create_directories(folder / "knives"), fs::copy_file(knifeFolder / (std::string(knife.id) + ".knife"), folder / "knives" / (std::string(knife.id) + ".knife"), fs::copy_options::overwrite_existing);
     writeModel(mannequin(), folder / "cosmetics/mannequin.bin");
+    writeModel(mannequinArm(true), folder / "cosmetics/arm_right.bin");
+    writeModel(mannequinArm(false), folder / "cosmetics/arm_left.bin");
     write(folder / "textures/title/title.png", title().png());
     const auto sides = panorama();
     for (size_t side = 0; side < sides.size(); side++) write(folder / ("textures/title/panorama_" + std::to_string(side) + ".png"), sides[side].png());
