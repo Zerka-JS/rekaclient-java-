@@ -42,12 +42,13 @@ public final class FirstPerson {
         var swing = player.getCurrentSwing();
         INPUT.isSwinging = player.isSwinging() && swing != null && swing.hand() == InteractionHand.MAIN_HAND;
         INPUT.swingTime = player.swingState.ticks;
-        INPUT.wantsInspect = Reka.cosmetics.inspects && player.isShiftKeyDown() && !player.isPassenger() && !player.getAbilities().flying;
+        INPUT.wantsInspect = Reka.wantsInspect(player.isShiftKeyDown() && !player.isPassenger() && !player.getAbilities().flying);
         INPUT.isGuarding = player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND && player.getUseItem().getUseAnimation() == ItemUseAnimation.BLOCK
             || isBlockHitting(player, held);
         INPUT.isOtherHandFree = player.getOffhandItem().isEmpty() && hands.offHandItem.isEmpty();
         INPUT.holdsLikeCs = Reka.cosmetics.holdsLikeCs;
         INPUT.fov = Reka.cosmetics.handFov;
+        INPUT.size = Reka.cosmetics.knifeSize;
         HAND.update(Reka.time(), isPaused, INPUT);
     }
 

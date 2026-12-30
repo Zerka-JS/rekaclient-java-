@@ -35,6 +35,24 @@ item	zebra	Zebra	Zèbre
 item	hologram	Hologram	Hologramme
 item	circuit	Circuit	Circuit
 item	autumn	Autumn	Automne
+item	lightning	Lightning	Foudre
+item	aurora	Aurora	Aurore boréale
+item	honey	Honey	Miel
+item	watermelon	Watermelon	Pastèque
+item	obsidian	Obsidian	Obsidienne
+item	matrix	Code	Code
+item	frost_fire	Fire and Ice	Feu et glace
+item	starry	Starry Night	Nuit étoilée
+item	rust	Rust	Rouille
+item	bubblegum	Bubble Gum	Chewing-gum
+item	tropical	Tropical	Tropical
+item	checkers	Checkers	Damier
+item	cherry	Pink Petals	Pétales roses
+item	snakeskin	Snakeskin	Peau de serpent
+item	vaporwave	Vaporwave	Vaporwave
+item	white_marble	White and Gold	Blanc et or
+item	deep_space	Deep Space	Espace profond
+item	coral	Coral	Corail
 slot	wings	Wings	Ailes
 item	angel	Angel	Ange
 item	fallen_angel	Fallen Angel	Ange déchu
@@ -65,6 +83,13 @@ item	shadow_dragon	Shadow Dragon	Dragon de l'ombre
 item	lava_dragon	Lava Dragon	Dragon de lave
 item	luna_moth	Luna Moth	Papillon lune
 item	steampunk	Steampunk	Steampunk
+item	raven	Raven	Corbeau
+item	sunset	Sunset	Coucher de soleil
+item	tricolour	Tricolour	Tricolores
+item	sakura	Cherry Blossom	Cerisier
+item	toxic_dragon	Toxic Dragon	Dragon toxique
+item	gold_dragon	Golden Dragon	Dragon d'or
+item	fire_butterfly	Fire Butterfly	Papillon de feu
 slot	orbit	Around the Head	Autour de la tête
 item	stars	Stars	Étoiles
 item	planets	Planets	Planètes
@@ -101,6 +126,22 @@ item	gamepads	Gamepads	Manettes
 item	rockets	Rockets	Fusées
 item	shurikens	Shurikens	Shurikens
 item	crowns	Little Crowns	Petites couronnes
+item	swords	Diamond Swords	Épées de diamant
+item	bombs	Bombs	Bombes
+item	gifts	Gifts	Cadeaux
+item	bats	Bats	Chauves-souris
+item	ice_cubes	Ice Cubes	Glaçons
+item	suns	Suns	Soleils
+item	dice	Dice	Dés
+item	footballs	Footballs	Ballons de foot
+item	lollipops	Lollipops	Sucettes
+item	keys	Golden Keys	Clés d'or
+item	bubble_teas	Bubble Teas	Bubble teas
+item	tacos	Tacos	Tacos
+item	penguins	Penguins	Pingouins
+item	tridents	Tridents	Tridents
+item	moons	Moons	Lunes
+item	targets	Targets	Cibles
 slot	hat	Hats	Chapeaux
 item	halo	Halo	Auréole
 item	dark_halo	Dark Halo	Auréole sombre
@@ -139,6 +180,20 @@ item	duckling	Duck on the Head	Canard sur la tête
 item	mushroom	Mushroom	Champignon
 item	cloud	Rain Cloud	Nuage de pluie
 item	cone	Traffic Cone	Cône de chantier
+item	fez	Fez	Fez
+item	bowler	Bowler Hat	Chapeau melon
+item	hard_hat	Hard Hat	Casque de chantier
+item	bear_ears	Bear Ears	Oreilles d'ours
+item	cake	Birthday Cake	Gâteau d'anniversaire
+item	burger	Burger	Burger
+item	gift	Gift	Paquet cadeau
+item	tiara	Tiara	Diadème
+item	plant	Sprout	Petite pousse
+item	police	Police	Police
+item	candle	Candle	Bougie
+item	tv_antenna	TV Antenna	Antenne télé
+item	bow	Pink Bow	Nœud rose
+item	pancakes	Pancakes	Pancakes
 slot	face	Face	Visage
 item	sunglasses	Sunglasses	Lunettes de soleil
 item	pixel_glasses	Pixel Glasses	Lunettes pixel
@@ -162,6 +217,14 @@ item	clown_nose	Clown Nose	Nez de clown
 item	moustache	Moustache	Moustache
 item	beard	Long Beard	Longue barbe
 item	whiskers	Whiskers	Moustaches de chat
+item	clown	Clown	Clown
+item	fox_mask	Fox Mask	Masque de renard
+item	pumpkin	Pumpkin	Citrouille
+item	robot	Robot	Robot
+item	panda_mask	Panda Mask	Masque de panda
+item	bandit	Bandit	Bandit
+item	goggles	Swimming Goggles	Lunettes de piscine
+item	tears	Tears	Larmes
 slot	cape	Capes	Capes
 item	reka	Rekaclient	Rekaclient
 item	night	Night	Nuit
@@ -189,6 +252,7 @@ item	leopard	Leopard	Léopard
 item	zebra	Zebra	Zèbre
 item	equalizer	Equalizer	Égaliseur
 item	invader	Invader	Envahisseur
+item	custom	Your Own Cape	Ta propre cape
 item	tricolour	France	France
 item	belgium	Belgium	Belgique
 item	switzerland	Switzerland	Suisse
@@ -200,6 +264,27 @@ item	spain	Spain	Espagne
 item	italy	Italy	Italie
 item	germany	Germany	Allemagne
 item	japan	Japan	Japon
+item	netherlands	Netherlands	Pays-Bas
+item	luxembourg	Luxembourg	Luxembourg
+item	austria	Austria	Autriche
+item	ireland	Ireland	Irlande
+item	ivory_coast	Ivory Coast	Côte d'Ivoire
+item	mali	Mali	Mali
+item	guinea	Guinea	Guinée
+item	senegal	Senegal	Sénégal
+item	cameroon	Cameroon	Cameroun
+item	poland	Poland	Pologne
+item	ukraine	Ukraine	Ukraine
+item	sweden	Sweden	Suède
+item	finland	Finland	Finlande
+item	denmark	Denmark	Danemark
+item	turkey	Turkey	Turquie
+item	brazil	Brazil	Brésil
+item	watermelon	Watermelon	Pastèque
+item	candy	Candy	Bonbon
+item	matrix	Code	Code
+item	bricks	Bricks	Briques
+item	honeycomb	Honeycomb	Alvéoles
 slot	back	Back	Dos
 item	katana	Katana	Katana
 item	katanas	Twin Katanas	Deux katanas
@@ -223,6 +308,12 @@ item	fox_tail	Fox Tail	Queue de renard
 item	cat_tail	Cat Tail	Queue de chat
 item	dragon_tail	Dragon Tail	Queue de dragon
 item	demon_tail	Demon Tail	Queue de démon
+item	greatsword	Greatsword	Espadon
+item	umbrella	Umbrella	Parapluie
+item	skateboard	Skateboard	Skateboard
+item	bow	Bow	Arc
+item	fishing_rod	Fishing Rod	Canne à pêche
+item	clock	Clock	Horloge
 slot	aura	Auras	Auras
 item	arcane	Arcane Circle	Cercle magique
 item	holy	Holy Circle	Cercle sacré
@@ -246,6 +337,12 @@ item	tornado	Tornado	Tornade
 item	shields	Energy Shields	Boucliers d'énergie
 item	saturn	Saturn's Rings	Anneaux de Saturne
 item	rainbow_rings	Rainbow Rings	Anneaux arc-en-ciel
+item	clovers	Clovers	Trèfles
+item	lightning	Lightning Storm	Pluie d'éclairs
+item	diamonds	Gem Rain	Pluie de gemmes
+item	souls	Souls	Âmes
+item	confetti	Confetti	Confettis
+item	smoke	Dark Smoke	Fumée noire
 slot	companion	Companions	Compagnons
 item	dragon	Baby Dragon	Bébé dragon
 item	cat	Cat	Chat
@@ -270,3 +367,16 @@ item	snowman	Snowman	Bonhomme de neige
 item	sprout	Little Mushroom	Petit champignon
 item	spellbook	Spellbook	Grimoire
 item	lantern	Lantern	Lanterne
+item	pig	Pig	Cochon
+item	cow	Cow	Vache
+item	chick	Chick	Poussin
+item	bunny	Bunny	Lapin
+item	bear	Bear	Ours
+item	pumpkin	Pumpkin	Citrouille
+item	cactus	Cactus	Cactus
+item	television	Little TV	Petite télé
+item	sheep	Sheep	Mouton
+item	tiger	Tiger	Tigre
+item	frog	Frog	Grenouille
+item	star	Little Star	Petite étoile
+item	heart	Little Heart	Petit cœur

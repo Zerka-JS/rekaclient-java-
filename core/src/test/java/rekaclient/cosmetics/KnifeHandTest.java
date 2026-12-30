@@ -64,9 +64,9 @@ class KnifeHandTest {
                 points.add(right.times(new Vec3(6, y, -2)));
                 points.add(left.times(new Vec3(-6, y, -2)));
             }
-            place = right.times(ArmMoves.of(knife.id).inFist());
+            place = right.times(ArmMoves.of(knife.id).inFist(100));
         } else {
-            place = Knives.onScreen(KnifeMoves.of(knife.id), pose.joints.screen());
+            place = Knives.onScreen(KnifeMoves.of(knife.id), 100, pose.joints.screen());
         }
         Matrix[] parts = Knives.model(knife, null, Tier.IRON).places(0, place, null, pose.joints);
         for (int i = 1; i < parts.length; i++)

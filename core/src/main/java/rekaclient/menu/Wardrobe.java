@@ -20,6 +20,7 @@ import rekaclient.cosmetics.Selection;
 import rekaclient.cosmetics.Slot;
 import rekaclient.cosmetics.Texture;
 import rekaclient.draw.Canvas;
+import rekaclient.game.Key;
 import rekaclient.mods.ClickGui;
 
 /** The page of the cosmetics: the same ones as in the launcher of the Bedrock version. */
@@ -99,7 +100,7 @@ final class Wardrobe {
     private Texture thumbnail(Item item) {
         // A finish is shown on the knife that is chosen, and a knife with the finish that is chosen
         Item other = item.slot == Slot.KNIFE ? chosen().get(Slot.FINISH) : item.slot == Slot.FINISH ? chosen().get(Slot.KNIFE) : null;
-        String key = item.slot + "/" + item.id + (other == null ? "" : "/" + other.id);
+        String key = item.slot + "/" + item.id + (other == null ? "" : "/" + other.id) + (Catalog.isOwnCape(item) ? "/" + Catalog.ownCapeVersion() : "");
         Picture picture = thumbnails.get(key);
         if (picture == null) {
             Picture next = new Picture();
@@ -193,6 +194,10 @@ final class Wardrobe {
         String name = item == null ? ui.write(place == Slot.FINISH ? "Like the sword" : "None") : item.name(Reka.game.isFrench());
         canvas.text(name, x + width / 2, y + height - 22 * u, Canvas.fit(name, width - 18 * u, 16 * u, true), true, Colors.mix(colors().cardText.get(), colors().text.get(), Math.max(light, on)), Canvas.CENTER);
         if (!ui.clicks(x, y, width, height)) return;
+        if (item != null && !isChosen && Catalog.isOwnCape(item) && !Catalog.hasOwnCape()) {
+            Reka.notify("Choose the picture of your cape in the launcher");
+            return;
+        }
         chosen().set(place, isChosen ? null : item);
         if (item != null && place == Slot.FINISH && chosen().get(Slot.KNIFE) == null) chosen().set(Slot.KNIFE, Catalog.items(Slot.KNIFE).get(0));
         if (place.isInHand()) handStart = ui.time;
@@ -207,7 +212,7 @@ final class Wardrobe {
         height -= 54 * u;
 
         boolean hasKnife = chosen().get(Slot.KNIFE) != null;
-        float buttons = hasKnife ? 244 * u : 106 * u, top = y, handHeight = 0;
+        float buttons = hasKnife ? 290 * u : 106 * u, top = y, handHeight = 0;
         if (hasKnife) { // As the player sees it
             handHeight = Math.round(width * 0.62f);
             canvas.round(x, y, width, handHeight, 18 * u, colors().cardTop.get());
@@ -269,11 +274,16 @@ final class Wardrobe {
             String fov = Words.of("Hand FOV: {}", chosen().handFov);
             canvas.text(fov, x + width / 2, at + line / 2, Canvas.fit(fov, width - 2 * line - 20 * u, 17 * u, true), true, colors().text.get(), Canvas.CENTER);
             at += step;
+            if (ui.button("size less", "-", x, at, line, line)) changeSize(-5);
+            if (ui.button("size more", "+", x + width - line, at, line, line)) changeSize(5);
+            String size = Words.of("Size of the knife: {} %", chosen().knifeSize);
+            canvas.text(size, x + width / 2, at + line / 2, Canvas.fit(size, width - 2 * line - 20 * u, 17 * u, true), true, colors().text.get(), Canvas.CENTER);
+            at += step;
         }
         String[] names = {"Look at the knife by sneaking", "On everyone"};
         for (int i = hasKnife ? 0 : 1; i < 2; i++) {
             boolean isOn = i == 0 ? chosen().inspects : chosen().onEveryone;
-            String name = ui.write(names[i]);
+            String name = i == 0 && chosen().inspectKey != 0 ? Words.of("Look at the knife with {}", Reka.game.label(Key.windows(chosen().inspectKey, Reka.game))) : ui.write(names[i]);
             ui.text(name, x + 4 * u, at + 21 * u, Canvas.fit(name, width - 74 * u, 16 * u, false), false, colors().text.get());
             if (ui.toggle(names[i], isOn, x + width - 56 * u, at + 7 * u, 56 * u, 28 * u)) {
                 if (i == 0) chosen().inspects = !isOn;
@@ -286,6 +296,11 @@ final class Wardrobe {
 
     private void changeFov(int by) {
         chosen().handFov = Math.max(Selection.SMALLEST_HAND_FOV, Math.min(Selection.LARGEST_HAND_FOV, chosen().handFov + by));
+        Reka.save();
+    }
+
+    private void changeSize(int by) {
+        chosen().knifeSize = Math.max(Selection.SMALLEST_KNIFE_SIZE, Math.min(Selection.LARGEST_KNIFE_SIZE, chosen().knifeSize + by));
         Reka.save();
     }
 }

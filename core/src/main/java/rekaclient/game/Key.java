@@ -35,6 +35,64 @@ public enum Key {
         return key == null ? NONE : key;
     }
 
+    /** From the numbers that Windows gives to the keys. The letters are the ones that are written on the keyboard of the player. */
+    public static Key windows(int code, Game game) {
+        if (code >= 'A' && code <= 'Z') {
+            for (Key key : values()) if (!key.isMouse() && key != NONE && game.label(key).equalsIgnoreCase(String.valueOf((char) code))) return key;
+            return find(String.valueOf((char) code));
+        }
+        if (code >= '0' && code <= '9') return code == '0' ? D0 : values()[D1.ordinal() + code - '1'];
+        if (code >= 0x60 && code <= 0x69) return values()[KP_0.ordinal() + code - 0x60];
+        if (code >= 0x70 && code <= 0x7b) return values()[F1.ordinal() + code - 0x70];
+        switch (code) {
+            case 0x08: return BACKSPACE;
+            case 0x09: return TAB;
+            case 0x0d: return ENTER;
+            case 0x10: case 0xa0: return LEFT_SHIFT;
+            case 0x11: case 0xa2: return LEFT_CONTROL;
+            case 0x12: case 0xa4: return LEFT_ALT;
+            case 0xa1: return RIGHT_SHIFT;
+            case 0xa3: return RIGHT_CONTROL;
+            case 0xa5: return RIGHT_ALT;
+            case 0x13: return PAUSE;
+            case 0x14: return CAPS_LOCK;
+            case 0x20: return SPACE;
+            case 0x21: return PAGE_UP;
+            case 0x22: return PAGE_DOWN;
+            case 0x23: return END;
+            case 0x24: return HOME;
+            case 0x25: return LEFT;
+            case 0x26: return UP;
+            case 0x27: return RIGHT;
+            case 0x28: return DOWN;
+            case 0x2d: return INSERT;
+            case 0x2e: return DELETE;
+            case 0x5b: return LEFT_SUPER;
+            case 0x5c: return RIGHT_SUPER;
+            case 0x5d: return MENU;
+            case 0x6a: return KP_MULTIPLY;
+            case 0x6b: return KP_ADD;
+            case 0x6d: return KP_SUBTRACT;
+            case 0x6e: return KP_DECIMAL;
+            case 0x6f: return KP_DIVIDE;
+            case 0x90: return NUM_LOCK;
+            case 0x91: return SCROLL_LOCK;
+            case 0xba: return SEMICOLON;
+            case 0xbb: return EQUAL;
+            case 0xbc: return COMMA;
+            case 0xbd: return MINUS;
+            case 0xbe: return PERIOD;
+            case 0xbf: return SLASH;
+            case 0xc0: return GRAVE;
+            case 0xdb: return LEFT_BRACKET;
+            case 0xdc: return BACKSLASH;
+            case 0xdd: return RIGHT_BRACKET;
+            case 0xde: return APOSTROPHE;
+            case 0xe2: return OTHER;
+            default: return NONE;
+        }
+    }
+
     /** From 0, as in every version of the game. */
     public static Key mouse(int button) { return button >= 0 && button < 8 ? values()[MOUSE_LEFT.ordinal() + button] : NONE; }
 }

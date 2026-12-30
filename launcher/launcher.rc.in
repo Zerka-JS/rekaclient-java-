@@ -1,0 +1,32 @@
+#include <windows.h>
+
+#include "Resources.hpp"
+#include "Version.hpp"
+
+IDI_REKACLIENT ICON "rekaclient.ico"
+IDR_ICON RCDATA "@CMAKE_SOURCE_DIR@/../core/src/main/resources/assets/rekaclient/icon.png"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "launcher.manifest"
+@CLIENT_RESOURCES@
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION CLIENT_VERSION_NUMBERS
+PRODUCTVERSION CLIENT_VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Rekaclient for Minecraft Java"
+            VALUE "FileVersion", CLIENT_VERSION
+            VALUE "LegalCopyright", "Based on Flarial Client. GNU AGPL-3.0."
+            VALUE "OriginalFilename", "RekaclientJava.exe"
+            VALUE "ProductName", "Rekaclient Java"
+            VALUE "ProductVersion", CLIENT_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 0x04B0
+    END
+END

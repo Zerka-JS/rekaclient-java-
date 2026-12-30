@@ -95,9 +95,10 @@ namespace {
             for (int i = 0; i < 200; i++) {
                 const Pose p = demonstration(moves, whole * static_cast<float>(i) / 200);
                 pose(p);
-                poses.matrix(knifeOnScreen(knife, p.screen()));
+                poses.matrix(knifeOnScreen(knife, p.screen(), 100));
             }
-            poses.matrix(knifeInHand(knife));
+            poses.matrix(knifeInHand(knife, 100));
+            poses.matrix(knifeInHand(knife, 160)), poses.matrix(knifeOnScreen(knife, demonstration(moves, 0.3f).screen(), 160));
             for (const int fov : {50, 70, 90, 100}) {
                 const ArmMoves& arm = armMovesOf(knife.id, fov);
                 const float all = arm.takeOut.length + arm.inspect.length + 2 * 0.4f + 4 * 0.5f;

@@ -101,8 +101,11 @@ final class ArmMoves {
         return Matrix.move(arm.fist).times(screen).times(arm.turn.matrix()).times(Matrix.move(isRight ? -FIST.x : FIST.x, -FIST.y, -FIST.z));
     }
 
-    /** From the drawing of a knife to the one of the right arm. */
-    Matrix inFist() { return Matrix.move(FIST).times(grip.place(Matrix.IDENTITY, grip.position)); }
+    /** From the drawing of a knife to the one of the right arm. The size is in percent. */
+    Matrix inFist(int size) {
+        Hold grip = this.grip.resized(size);
+        return Matrix.move(FIST).times(grip.place(Matrix.IDENTITY, grip.position));
+    }
 
     private static Vec3 turnBack(Vec3 v) { return new Vec3(-v.x, v.y, -v.z); }
 

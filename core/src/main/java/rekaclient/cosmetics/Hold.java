@@ -12,6 +12,9 @@ final class Hold {
         this.scale = scale;
     }
 
+    /** The same place with a larger or a smaller knife, in percent: everything grows around the fist. */
+    Hold resized(int percent) { return percent == 100 ? this : new Hold(tip, edge, position.times(percent / 100f), scale * percent / 100); }
+
     /** From the drawing of the knife to this place. */
     Matrix place(Matrix frame, Vec3 at) {
         Vec3 a = tip.unit();

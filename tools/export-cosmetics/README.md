@@ -14,4 +14,4 @@ It needs `g++` (C++23) and Python. It writes:
 - `core/src/main/resources/assets/rekaclient/textures/title`: the pictures of the title screen;
 - `core/src/test/resources/golden`: what the C++ code computes, for the tests of the Java code.
 
-Last export: RekaClient commit `8f73e475d0c53ab6ca10c0542ff4a1840b8eb182`.
+Last export: RekaClient 1.9.0, commit `cdfc6f3f55cb6f44ae7bd2a23679ea1f11d65932`.

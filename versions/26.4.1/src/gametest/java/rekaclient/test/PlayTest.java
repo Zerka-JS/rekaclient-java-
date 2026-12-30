@@ -22,7 +22,7 @@ public final class PlayTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext game) {
         this.game = game;
         String chosen = System.getProperty("rekaclient.scenes", "");
-        List<String> scenes = chosen.isEmpty() ? List.of("knives", "worn", "menu", "mods", "looks", "parts") : Arrays.asList(chosen.split(","));
+        List<String> scenes = chosen.isEmpty() ? List.of("knives", "worn", "menu", "mods", "looks", "parts", "launcher") : Arrays.asList(chosen.split(","));
         game.getInput().resizeWindow(1280, 720);
         game.takeScreenshot("title");
         try (TestSingleplayerContext world = game.worldBuilder().setUseConsistentSettings(true).create()) {
@@ -33,6 +33,7 @@ public final class PlayTest implements FabricClientGameTest {
             if (scenes.contains("knives")) knives();
             if (scenes.contains("worn")) worn();
             if (scenes.contains("menu")) menu();
+            if (scenes.contains("launcher")) launcher();
             if (scenes.contains("mods")) mods();
             if (scenes.contains("looks")) looks();
             if (scenes.contains("parts")) parts();
@@ -124,6 +125,32 @@ public final class PlayTest implements FabricClientGameTest {
         game.takeScreenshot("menu");
         game.runOnClient(minecraft -> Reka.game.closeMenu());
         game.waitTicks(10);
+    }
+
+    /** What is chosen in the launcher while the game is open. */
+    private void launcher() {
+        game.runOnClient(minecraft -> {
+            write(Reka.cosmetics.toText().replaceAll("knife_size:.*", "knife_size:175").replaceAll("fewer_particles:.*", "fewer_particles:1") + "knife:karambit\nhat:samurai\n");
+        });
+        command("item replace entity @a weapon.mainhand with diamond_sword");
+        game.waitTicks(60);
+        if (!game.computeOnClient(minecraft -> Reka.cosmetics.knifeSize == 175 && Reka.cosmetics.fewerParticles && Reka.cosmetics.get(Slot.HAT) != null)) throw new AssertionError("The choice of the launcher did not arrive");
+        game.takeScreenshot("launcher-size");
+        game.runOnClient(minecraft -> {
+            var at = minecraft.player.position();
+            if (minecraft.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, at.x, at.y, at.z, 0, 0, 0) != null) throw new AssertionError("The smoke stays");
+            if (minecraft.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, 0, 0, 0) == null) throw new AssertionError("The hits do not stay");
+            String title = org.lwjgl.sdl.SDLVideo.SDL_GetWindowTitle(minecraft.getWindow().handle());
+            if (title == null || !title.startsWith("RekaClient 26.4.1")) throw new AssertionError("The launcher cannot find this window: " + title);
+        });
+    }
+
+    private static void write(String text) {
+        try {
+            java.nio.file.Files.writeString(Reka.game.folder().resolve("cosmetics.txt"), text);
+        } catch (java.io.IOException problem) {
+            throw new java.io.UncheckedIOException(problem);
+        }
     }
 
     private static Module mod(String name) { return Reka.mods.find(name); }

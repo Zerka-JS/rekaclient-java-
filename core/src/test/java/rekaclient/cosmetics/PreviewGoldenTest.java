@@ -54,10 +54,10 @@ class PreviewGoldenTest {
                 assertTrue(Catalog.model(item).cornerCount() > 0, item.id);
                 count++;
             }
-        assertEquals(227, count);
+        assertEquals(319, count);
         assertEquals(3, Catalog.items(Slot.KNIFE).size());
         for (Item finish : Catalog.items(Slot.FINISH)) assertNotNull(Finish.of(finish), finish.id);
-        assertEquals(31, Catalog.items(Slot.FINISH).size());
+        assertEquals(49, Catalog.items(Slot.FINISH).size());
     }
 
     @Test

@@ -23,11 +23,19 @@ import rekaclient.cosmetics.Slot;
 import rekaclient.cosmetics.Texture;
 import rekaclient.cosmetics.Tier;
 import rekaclient.draw.Canvas;
+import rekaclient.draw.TitleScenery;
 import rekaclient.mods.Part;
 
 /** What changes in the interface of the game. */
 public final class Interface {
     private Interface() {}
+
+    /** The title screen of Rekaclient. Its name takes the place of the one of the game, above the first button. */
+    public static void drawTitle(GuiGraphicsExtractor graphics) {
+        var window = Minecraft.getInstance().getWindow();
+        float buttons = (graphics.guiHeight() / 4f + 48) * window.getGuiScale();
+        TitleScenery.draw(new Flat(graphics), window.getWidth(), window.getHeight(), Reka.time(), buttons * 0.52f, Math.min(buttons * 0.45f, window.getHeight() * 0.16f));
+    }
 
     // ---------- The parts that can go somewhere else
 

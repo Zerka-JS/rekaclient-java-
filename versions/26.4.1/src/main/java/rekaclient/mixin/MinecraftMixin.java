@@ -1,5 +1,6 @@
 package rekaclient.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -27,6 +28,10 @@ abstract class MinecraftMixin {
 
     @Inject(method = "close", at = @At("HEAD"))
     private void reka$end(CallbackInfo info) { Reka.save(); }
+
+    /** The launcher looks for this name to know that the game is open. */
+    @ModifyReturnValue(method = "createTitle", at = @At("RETURN"))
+    private String reka$changeTitle(String title) { return title.replaceFirst("^Minecraft\\*?", Reka.NAME); }
 
     @WrapMethod(method = "startAttack")
     private boolean reka$limitLeft(Operation<Boolean> original) { return Reka.mods.clickLimit.allows(true) && original.call(); }

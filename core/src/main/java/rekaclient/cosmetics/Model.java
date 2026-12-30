@@ -168,6 +168,26 @@ public final class Model {
         }
     }
 
+    /** The same shape as the other capes, with any picture outside. The inside has the color of its lower edge. */
+    static Model cape(Image outside) {
+        final int inside = 20, gap = 2;
+        int color = outside.get(outside.width / 2, outside.height - 1), w = outside.width, h = outside.height;
+        Image texture = new Image(w + gap + inside, h);
+        texture.put(outside, 0, 0);
+        for (int y = 0; y < h; y++) for (int x = w + gap; x < texture.width; x++) {
+            float shade = 0.95f + 0.07f * Colors.noise(x - w - gap, y, 18);
+            texture.set(x, y, Colors.of(255, (int) Math.min(255, Colors.red(color) * shade), (int) Math.min(255, Colors.green(color) * shade), (int) Math.min(255, Colors.blue(color) * shade)));
+        }
+        float[] faces = {0, 0, w, h, w + gap, 0, inside, h, 0, 0, 1, h, w - 1, 0, 1, h, 0, 0, w, 1, 0, h - 1, w, 1};
+        Cube cube = new Cube(new Vec3(-5.05f, 7.9f, 2.95f), new Vec3(10.1f, 16.1f, 1.05f), Vec3.ZERO, Vec3.ZERO, faces);
+        float[] quads = Cube.quadsOf(java.util.Collections.singletonList(cube), texture.width, texture.height), none = new float[0];
+        List<Bone> bones = new ArrayList<>();
+        bones.add(new Bone("root", -1, Vec3.ZERO, Vec3.ZERO, false, null, none, false));
+        bones.add(new Bone("body", 0, new Vec3(0, 24, 0), Vec3.ZERO, false, null, none, false));
+        bones.add(new Bone("cape", 1, new Vec3(0, 24, 3), new Vec3(0, 180, 0), false, null, quads, false));
+        return new Model(new Texture(texture, false), false, 0, bones);
+    }
+
     static Vec3 readVec(DataInputStream in) throws IOException { return new Vec3(in.readFloat(), in.readFloat(), in.readFloat()); }
 
     static Image readImage(DataInputStream in) throws IOException {

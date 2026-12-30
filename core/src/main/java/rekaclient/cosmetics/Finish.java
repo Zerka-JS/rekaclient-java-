@@ -148,5 +148,67 @@ final class Finish {
             if (Math.abs(smoothNoise(s.x * 0.5f, s.y * 0.5f, 89) - 0.5f) < 0.03f) return hex(0x7a2a10);
             return gradient(smoothNoise(s.x * 0.22f, s.y * 0.26f, 90) * 1.2f - 0.1f, hex(0xb8281a), hex(0xe8641a), hex(0xffb52e), hex(0xd8c04a));
         });
+        add("lightning", 0x1a1a2e, 0x0d0d18, 0xd8e0ff, s -> {
+            float n = Math.abs(smoothNoise(s.x * 0.24f, s.y * 0.6f, 101) - 0.5f);
+            return n < 0.025f ? hex(0xffffff) : n < 0.07f ? hex(0x7fb8ff) : gradient(s.along, hex(0x16163a), hex(0x3a2a7a));
+        }, true, true);
+        add("aurora", 0x12202e, 0x0a121a, 0xbfe8e0,
+                s -> gradient(smoothNoise(s.x * 0.14f, s.y * 0.1f, 103) * 0.7f + s.across * 0.35f, hex(0x0a1430), hex(0x1f8f7a), hex(0x5affb0), hex(0x7a4bff), hex(0x0a1430)), false, true);
+        add("honey", 0x4a2c0c, 0x2c1a06, 0xffd36a, s -> {
+            int row = (int) ((s.y + 60) / 1.8f);
+            float x = (s.x + 60 + (row % 2 != 0 ? 1.1f : 0)) % 2.2f, y = (s.y + 60) % 1.8f;
+            return x < 0.35f || y < 0.32f ? hex(0xb86a0c) : gradient(s.across, hex(0xffe08a), hex(0xffb41f), hex(0xe88a0c));
+        });
+        add("watermelon", 0x1f6a34, 0x0f3a1c, 0xd8f0c0, s -> {
+            if (s.across > 0.86f) return hex(0x2a8f45);
+            if (s.across > 0.76f) return hex(0xe8f8d0);
+            return s.cell(1.3f, 105) > 0.9f ? hex(0x2a1214) : mix(hex(0xff5a6a), hex(0xe8283f), s.across);
+        });
+        add("obsidian", 0x1a1424, 0x0d0a14, 0x4a3a6a, s -> {
+            float n = smoothNoise(s.x * 0.55f, s.y * 0.6f, 107);
+            return n > 0.78f ? hex(0x9a5cff) : n > 0.66f ? hex(0x3a2460) : mix(hex(0x0e0a18), hex(0x1f1630), n);
+        }, true, false);
+        add("matrix", 0x07140b, 0x030a05, 0x2bff6a, s -> {
+            float glyph = s.cell(0.6f, 109), column = Colors.noise((int) (s.x / 1.2f) + 60, 0, 110);
+            return glyph > 0.45f + 0.4f * column ? mix(hex(0x0a7a30), hex(0xb8ffc8), glyph) : hex(0x041008);
+        }, true, true);
+        add("frost_fire", 0x1c1c24, 0x101016, 0xd8dce8,
+                s -> gradient(s.along + 0.25f * (smoothNoise(s.x * 0.3f, s.y * 0.4f, 111) - 0.5f), hex(0xfff08a), hex(0xff7a1a), hex(0xc42a1a), hex(0x3a2a8f), hex(0x3f9bff), hex(0xd8f6ff)), false, true);
+        add("starry", 0x101a3a, 0x0a1026, 0xffe88a, s -> {
+            float star = s.cell(0.8f, 113);
+            return star > 0.95f ? hex(0xfff3a0) : star > 0.92f ? hex(0xffffff) : gradient(s.along, hex(0x0c1440), hex(0x1f3a9a), hex(0x3a6ad8));
+        }, true, true);
+        add("rust", 0x3a2a20, 0x221812, 0x8a6a50, s -> {
+            float n = smoothNoise(s.x * 0.4f, s.y * 0.45f, 115);
+            return n > 0.62f ? hex(0x9a4a1f) : n > 0.48f ? hex(0x6a3218) : mix(hex(0x7a7e88), hex(0xa8acb6), s.across);
+        });
+        add("bubblegum", 0xff9ad0, 0xd85fa0, 0xffffff, s -> smoothNoise(s.x * 0.3f, s.y * 0.35f, 117) > 0.55f ? hex(0x8fe0ff) : mix(hex(0xff8ac8), hex(0xffc8e8), s.across), true, false);
+        add("tropical", 0x0f3a34, 0x08231f, 0xffd23c, s -> {
+            float leaf = sin(s.x * 0.9f + 3 * smoothNoise(s.x * 0.2f, s.y * 0.3f, 119)) * (float) Math.cos(s.y * 1.1f);
+            return hex(leaf > 0.55f ? 0xff5a8a : leaf > 0.3f ? 0xffb03c : leaf > -0.2f ? 0x1f9a5a : 0x0f5a44);
+        }, true, false);
+        add("checkers", 0x1c1b22, 0x101014, 0xe8e8ee, s -> hex(((int) ((s.x + 60) / 1.6f) + (int) ((s.y + 60) / 1.6f)) % 2 != 0 ? 0xf2f2f6 : 0x18171d), true, false);
+        add("cherry", 0x5a2a3a, 0x361822, 0xffd0dc, s -> s.cell(1.1f, 141) > 0.88f ? hex(0xffffff) : gradient(s.along, hex(0xff9ab8), hex(0xf06a92), hex(0xc43a68)), true, false);
+        add("snakeskin", 0x2a3a1a, 0x18220f, 0xc8d890, s -> {
+            float a = sin((s.x + s.y) * 1.9f), b = sin((s.x - s.y) * 1.9f);
+            return hex(a * b > 0.55f ? 0x24340f : a * b < -0.55f ? 0xd8e08a : 0x7a9a3a);
+        }, true, false);
+        add("vaporwave", 0x2a1a4a, 0x180f2c, 0xffa0e0, s -> {
+            if ((s.y + 60) % 2.4f < 0.3f || (s.x + 60) % 4 < 0.3f) return hex(0x5affff);
+            return gradient(s.along, hex(0xff6ad5), hex(0xc774e8), hex(0x8795e8), hex(0x94d0ff));
+        }, false, true);
+        add("white_marble", 0xe8e6ea, 0xb8b4be, 0xffd75a, s -> {
+            float vein = Math.abs(smoothNoise(s.x * 0.22f, s.y * 0.4f, 143) - 0.5f);
+            return hex(vein < 0.02f ? 0xd8a63a : vein < 0.06f ? 0xb8b4be : 0xf8f6fa);
+        }, true, false);
+        add("deep_space", 0x0c0c14, 0x06060a, 0x7a7a9a, s -> {
+            if (s.cell(0.35f, 145) > 0.975f) return hex(0xffffff);
+            float n = smoothNoise(s.x * 0.15f, s.y * 0.25f, 146);
+            return hex(n > 0.62f ? 0x3a2a7a : n > 0.5f ? 0x1c1840 : 0x08080f);
+        }, true, false);
+        add("coral", 0x1a4a5a, 0x0f2e38, 0xffe0d0, s -> {
+            float n = Math.abs(smoothNoise(s.x * 0.5f, s.y * 0.5f, 147) - 0.5f);
+            return n < 0.06f ? hex(0xff7a6a) : n < 0.1f ? hex(0xffb8a0) : gradient(s.along, hex(0x3fd0d8), hex(0x1f7ab8));
+        });
     }
 }

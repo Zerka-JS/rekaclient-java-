@@ -71,7 +71,7 @@ public final class Wardrobe extends RenderLayer<AvatarRenderState, PlayerModel> 
         Tier tier = knife == null || !isOurs(state) ? null : Tier.ofSword(JavaGame.id(item));
         if (tier == null) return false;
         ModelPart arm = side == HumanoidArm.LEFT ? model.leftArm : model.rightArm;
-        Matrix hand = Knives.inHand(knife, Model.Worn.part(arm.x, arm.y, arm.z, arm.xRot, arm.yRot, arm.zRot), state.skin.model() == PlayerModelType.SLIM, side == HumanoidArm.LEFT);
+        Matrix hand = Knives.inHand(knife, Reka.cosmetics.knifeSize, Model.Worn.part(arm.x, arm.y, arm.z, arm.xRot, arm.yRot, arm.zRot), state.skin.model() == PlayerModelType.SLIM, side == HumanoidArm.LEFT);
         boolean isOwnHand = isSelf(state) && side == state.mainArm, isFar = state.distanceToCameraSq > 16 * 16;
         Joints joints = isOwnHand ? FirstPerson.HAND.handJoints() : null;
         Model shape = isFar ? Knives.simpleModel(knife, finish, tier) : Knives.model(knife, finish, tier);

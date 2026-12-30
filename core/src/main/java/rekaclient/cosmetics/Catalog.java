@@ -58,6 +58,26 @@ public final class Catalog {
         return before != null ? before : model;
     }
 
+    // ---- The cape that the player makes from a picture
+
+    private static final String OWN = "custom";
+    private static volatile boolean hasOwnCape;
+    private static volatile int ownCapeVersion;
+
+    public static boolean isOwnCape(Item item) { return item.slot == Slot.CAPE && item.id.equals(OWN); }
+    public static boolean hasOwnCape() { return hasOwnCape; }
+    /** Changes with the picture, for those who keep drawings of it. */
+    public static int ownCapeVersion() { return ownCapeVersion; }
+
+    /** The launcher has already given it the shape of a cape. Null when there is none any more. */
+    public static void setOwnCape(Image picture) {
+        Item item = find(Slot.CAPE, OWN);
+        if (picture == null) MODELS.remove(item);
+        else MODELS.put(item, Model.cape(picture));
+        hasOwnCape = picture != null;
+        ownCapeVersion++;
+    }
+
     static InputStream open(String name) throws IOException {
         InputStream stream = Catalog.class.getResourceAsStream("/assets/rekaclient/" + name);
         if (stream == null) throw new IOException("Missing file: " + name);

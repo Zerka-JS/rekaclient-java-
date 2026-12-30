@@ -103,9 +103,9 @@ public final class Knives {
 
     // ---- Places
 
-    /** From the drawing of the knife to the arm of the player's model: see Model.Worn.part() for the arm. */
-    public static Matrix inHand(Item knife, Matrix arm, boolean isSlim, boolean isLeft) {
-        Hold hold = KnifeMoves.of(knife.id).inHand;
+    /** From the drawing of the knife to the arm of the player's model: see Model.Worn.part() for the arm. The size is in percent. */
+    public static Matrix inHand(Item knife, int size, Matrix arm, boolean isSlim, boolean isLeft) {
+        Hold hold = KnifeMoves.of(knife.id).inHand.resized(size);
         Matrix hand = Matrix.move(isSlim ? 0.5f : 1, -10, -2).times(Matrix.turnX(-90));
         Matrix toArm = new Matrix(isLeft ? 1 : -1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0); // Mirrored for the left arm
         return arm.times(toArm).times(hand).times(inHand(hold));
@@ -117,9 +117,10 @@ public final class Knives {
     }
 
     /** In front of the camera, held like a sword: with what the hand does. */
-    static Matrix onScreen(KnifeMoves moves, Matrix screen) {
+    static Matrix onScreen(KnifeMoves moves, int size, Matrix screen) {
         // Where the bones of the right arm bring an item, from the eyes of the player: larger, and turned by a few degrees
         Matrix hand = new Matrix(1.492f, -0.046f, -0.145f, 16.008f, 0.039f, 1.498f, -0.073f, -11.659f, 0.147f, 0.069f, 1.491f, -23.032f);
-        return hand.times(screen).times(moves.onScreen.place(Matrix.IDENTITY, moves.onScreen.position));
+        Hold hold = moves.onScreen.resized(size);
+        return hand.times(screen).times(hold.place(Matrix.IDENTITY, hold.position));
     }
 }

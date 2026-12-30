@@ -5,15 +5,21 @@ Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/13
 > Ce n'est pas un produit officiel de Minecraft. Mojang et Microsoft ne l'ont pas approuvé et n'y sont pas associés.
 > RekaClient est une version modifiée de [Flarial Client](https://github.com/flarialmc/dll-oss). L'équipe de Flarial ne s'en occupe pas : ne lui signale pas les problèmes d'ici.
 
+![Le lanceur](docs/launcher.png)
+
 ## Installer
 
-1. Ouvre au moins une fois le launcher de Minecraft, puis ferme-le.
-2. Double-clique sur `rekaclient-mc26.4.1.jar` et accepte.
-3. Rouvre le launcher, choisis **RekaClient 26.4.1** à côté du bouton Jouer, puis joue.
+1. Télécharge `RekaclientJava.exe` et mets-le où tu veux, par exemple sur le bureau. Il n'y a rien d'autre à installer.
+2. Ouvre-le, choisis tes cosmétiques, puis clique sur **Jouer**.
+3. Le launcher de Minecraft s'ouvre : vérifie que **RekaClient 26.4.1** est choisi à côté du bouton, puis clique sur **JOUER**.
 
-Tes mondes, tes serveurs et tes réglages restent les mêmes. Pour ajouter d'autres mods Fabric, mets-les dans `.minecraft/rekaclient/26.4.1/mods`.
+C'est le launcher de Minecraft qui connaît ton compte : Rekaclient ne te demande jamais ton mot de passe. Il faut donc l'avoir ouvert au moins une fois, avec un compte qui possède Minecraft Java.
 
-**Le double-clic ne fait rien ?** Il faut Java sur ton PC pour ouvrir ce fichier. Sinon, installe [Fabric](https://fabricmc.net/use/installer/) pour la 26.4.1 et mets le fichier dans le dossier `mods` de Minecraft. Fabric API n'est pas nécessaire.
+Windows peut dire qu'il ne connaît pas l'éditeur, car le programme n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ».
+
+Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes dans le lanceur arrive tout de suite dans le jeu, et l'inverse aussi. Pour ajouter d'autres mods Fabric, mets-les dans `.minecraft/rekaclient/26.4.1/mods`.
+
+**Sur Mac et Linux**, il n'y a pas le lanceur : ferme le launcher de Minecraft, double-clique sur `rekaclient-mc26.4.1.jar` et accepte. Les cosmétiques se choisissent dans le menu du jeu. Il faut Java pour ouvrir ce fichier.
 
 ## Dans le jeu
 
@@ -25,7 +31,20 @@ Tes mondes, tes serveurs et tes réglages restent les mêmes. Pour ajouter d'aut
 
 ## Compiler
 
-GitHub compile chaque changement : le fichier est en bas de chaque page de l'onglet **Actions**. Chez toi, il faut Java 25 et Gradle 9.8 : `gradle :versions:26.4.1:build`. Le résultat est dans `versions/26.4.1/build/libs`.
+GitHub compile chaque changement : les fichiers sont en bas de chaque page de l'onglet **Actions**. Chez toi, il faut Java 25 et Gradle 9.8 :
+
+```sh
+gradle :versions:26.4.1:build   # versions/26.4.1/build/libs
+```
+
+Le lanceur contient ce fichier, il se compile donc après. Sur Linux, avec CMake et MinGW (`g++-mingw-w64-x86-64-posix`) :
+
+```sh
+cmake -S launcher -B launcher/build --toolchain mingw.cmake
+cmake --build launcher/build    # launcher/build/RekaclientJava.exe
+```
+
+Il reprend l'interface et les cosmétiques de la version Bedrock, que CMake télécharge depuis [son dépôt](https://github.com/1337133713377/RekaClient). Pour qu'il propose une mise à jour aux joueurs, publie une *release* avec le tag `v1.9.1` (par exemple) et le fichier `RekaclientJava.exe`.
 
 `gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`.
 

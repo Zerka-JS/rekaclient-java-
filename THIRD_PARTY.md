@@ -8,6 +8,9 @@ RekaClient for Minecraft Java is a new program written after RekaClient for Mine
 | [Karambit](https://sketchfab.com/3d-models/karambit-b3d7b23c4b834c3891030085ae3d001c) (modified) | [abbyrobb1417](https://sketchfab.com/abbyrobb1417) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [M9 - army bayonet knife](https://sketchfab.com/3d-models/m9-army-bayonet-knife-b1d4e3823eb247a19dad7da85cece1f2) (modified) | [Maxim Lukyanov (Kakobychno)](https://sketchfab.com/Kakobychno) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Space Grotesk | Copyright 2020 [The Space Grotesk Project Authors](https://github.com/floriankarsten/space-grotesk) | [SIL Open Font License 1.1](https://scripts.sil.org/OFL) |
+| [JSON for Modern C++](https://github.com/nlohmann/json) (launcher) | Niels Lohmann | [MIT](https://opensource.org/license/mit) |
+| [miniz](https://github.com/richgel999/miniz) (launcher) | Rich Geldreich, RAD Game Tools and Valve Software | [MIT](https://opensource.org/license/mit) |
+| [MinGW-w64](https://www.mingw-w64.org) and the libraries of GCC (launcher) | Their authors | Their own licenses, which allow their use in any program |
 | Various icons | Flaticon ([www.flaticon.com](https://www.flaticon.com)) | See their website |
 
 [Fabric Loader](https://fabricmc.net) (Apache-2.0) starts the client. The installation downloads it from its own site.

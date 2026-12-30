@@ -26,3 +26,12 @@ jobs:
           name: rekaclient-mc26.4.1
           path: versions/26.4.1/build/libs/*.jar
           if-no-files-found: error
+      - name: Tools for Windows programs
+        run: sudo apt-get update -q && sudo apt-get install -qy g++-mingw-w64-x86-64-posix cmake
+      - name: Launcher
+        run: cmake -S launcher -B launcher/build --toolchain mingw.cmake && cmake --build launcher/build -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RekaclientJava
+          path: launcher/build/RekaclientJava.exe
+          if-no-files-found: error

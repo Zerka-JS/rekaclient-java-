@@ -40,10 +40,12 @@ class KnifeGoldenTest {
                     float time = whole * i / 200;
                     HandPose pose = Preview.demonstration(knife, false, 70, time);
                     check(in, pose.joints, knife.id + " at " + time);
-                    check(in, Knives.onScreen(moves, pose.joints.screen()), 0.001f, knife.id + " at " + time);
+                    check(in, Knives.onScreen(moves, 100, pose.joints.screen()), 0.001f, knife.id + " at " + time);
                 }
                 Matrix arm = Matrix.move(-5, 2, 0).times(Matrix.turnX(-18)); // In the axes of the player's model of this version of the game
-                check(in, Model.TO_PLAYER.times(Knives.inHand(knife, arm, false, false)), 0.001f, knife.id + " in the hand");
+                check(in, Model.TO_PLAYER.times(Knives.inHand(knife, 100, arm, false, false)), 0.001f, knife.id + " in the hand");
+                check(in, Model.TO_PLAYER.times(Knives.inHand(knife, 160, arm, false, false)), 0.001f, knife.id + ", larger, in the hand");
+                check(in, Knives.onScreen(moves, 160, Preview.demonstration(knife, false, 70, 0.3f).joints.screen()), 0.001f, knife.id + ", larger");
                 float all = arms.takeOut.knife.length + arms.inspect.knife.length + 2 * 0.4f + 4 * 0.5f;
                 for (int fov : new int[]{50, 70, 90, 100})
                     for (int i = 0; i < 300; i++) {
@@ -54,7 +56,7 @@ class KnifeGoldenTest {
                         Matrix right = ArmMoves.onScreen(pose.right, true);
                         isNear(in, right, what, new Vec3(6, 12, 0), new Vec3(6, 24, 2));
                         isNear(in, ArmMoves.onScreen(pose.left, false), what, new Vec3(-6, 12, 0), new Vec3(-6, 24, 2));
-                        isNear(in, right.times(arms.inFist()), what, new Vec3(-10, 8, 0), new Vec3(8, 8, 0), new Vec3(0, 6, 0));
+                        isNear(in, right.times(arms.inFist(100)), what, new Vec3(-10, 8, 0), new Vec3(8, 8, 0), new Vec3(0, 6, 0));
                         check(in, pose.joints, what);
                     }
             }

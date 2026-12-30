@@ -35,7 +35,7 @@ public final class Preview {
         }
         Item knife = selection.get(Slot.KNIFE);
         if (knife != null) {
-            Hold hold = KnifeMoves.of(knife.id).inHand; // The arm of the mannequin is a little raised
+            Hold hold = KnifeMoves.of(knife.id).inHand.resized(selection.knifeSize); // The arm of the mannequin is a little raised
             Matrix hand = Matrix.move(5, 22, 0).times(Matrix.turnX(18)).times(Matrix.move(1, -10, -2)).times(Matrix.turnX(-90));
             preview.draw(Knives.model(knife, selection.get(Slot.FINISH), Tier.DIAMOND), 0, hand.times(Knives.inHand(hold)), null);
         }
@@ -68,9 +68,9 @@ public final class Preview {
             Matrix right = ArmMoves.onScreen(pose.right, true);
             preview.draw(mannequinArm(true), 0, right, null);
             preview.draw(mannequinArm(false), 0, ArmMoves.onScreen(pose.left, false), null);
-            preview.draw(model, 0, right.times(ArmMoves.of(knife.id).inFist()), pose.joints);
+            preview.draw(model, 0, right.times(ArmMoves.of(knife.id).inFist(selection.knifeSize)), pose.joints);
         } else {
-            preview.draw(model, 0, Knives.onScreen(KnifeMoves.of(knife.id), pose.joints.screen()), pose.joints);
+            preview.draw(model, 0, Knives.onScreen(KnifeMoves.of(knife.id), selection.knifeSize, pose.joints.screen()), pose.joints);
         }
         return preview.picture();
     }

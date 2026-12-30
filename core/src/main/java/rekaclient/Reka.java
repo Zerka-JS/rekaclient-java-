@@ -1,5 +1,6 @@
 package rekaclient;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,7 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import rekaclient.cosmetics.Catalog;
 import rekaclient.cosmetics.Colors;
+import rekaclient.cosmetics.Image;
 import rekaclient.cosmetics.Selection;
 import rekaclient.draw.Canvas;
 import rekaclient.draw.WorldCanvas;
@@ -50,8 +54,7 @@ public final class Reka {
     public static void start(Game game) {
         Reka.game = game;
         mods = new Mods();
-        String chosen = Settings.read(game.folder().resolve("cosmetics.txt"));
-        if (chosen != null) cosmetics = Selection.parse(chosen);
+        readCosmetics();
         String active = Settings.read(game.folder().resolve("active.txt"));
         config = active != null && configs().contains(active.trim()) ? active.trim() : "default";
         load();
@@ -82,7 +85,57 @@ public final class Reka {
     public static void save() {
         Settings.write(file(config), mods.write().toString());
         Settings.write(game.folder().resolve("active.txt"), config);
-        Settings.write(game.folder().resolve("cosmetics.txt"), cosmetics.toText());
+        String chosen = cosmetics.toText();
+        if (chosen.equals(knownCosmetics)) return; // The launcher may have written something newer
+        Settings.write(cosmeticsFile(), knownCosmetics = chosen);
+        cosmeticsTime = timeOf(cosmeticsFile());
+    }
+
+    // ---------- The cosmetics, that the launcher can change while the game is open
+
+    private static String knownCosmetics = "";
+    private static long cosmeticsTime, capeTime;
+    private static double nextLook;
+
+    private static Path cosmeticsFile() { return game.folder().resolve("cosmetics.txt"); }
+
+    /** Zero when there is no such file. */
+    private static long timeOf(Path file) { return file.toFile().lastModified(); }
+
+    private static void readCosmetics() {
+        Path cape = game.folder().resolve("cape.png");
+        long time = timeOf(cape);
+        if (time != capeTime) {
+            capeTime = time;
+            try {
+                BufferedImage picture = time == 0 ? null : ImageIO.read(cape.toFile());
+                Catalog.setOwnCape(picture == null ? null : new Image(picture.getWidth(), picture.getHeight(), picture.getRGB(0, 0, picture.getWidth(), picture.getHeight(), null, 0, picture.getWidth())));
+            } catch (IOException e) {
+                System.err.println("[RekaClient] Cannot read the picture of the cape: " + e);
+            }
+        }
+        time = timeOf(cosmeticsFile());
+        if (time == cosmeticsTime) return;
+        cosmeticsTime = time;
+        String chosen = Settings.read(cosmeticsFile());
+        if (chosen == null) return;
+        cosmetics = Selection.parse(chosen);
+        knownCosmetics = cosmetics.toText();
+    }
+
+    /** Once per second: takes what was chosen in the launcher. */
+    public static void lookForCosmetics() {
+        if (time() < nextLook) return;
+        nextLook = time() + 1;
+        readCosmetics();
+    }
+
+    /** Does the player ask to look at the knife? By sneaking, or with the key that they chose in the launcher. */
+    public static boolean wantsInspect(boolean sneaks) {
+        if (!cosmetics.inspects) return false;
+        if (cosmetics.inspectKey == 0) return sneaks;
+        Key key = Key.windows(cosmetics.inspectKey, game);
+        return key != Key.NONE && !game.hasScreen && game.isDown(key);
     }
 
     /** After a change in the menu. */
@@ -121,6 +174,7 @@ public final class Reka {
 
     /** Twenty times per second, in a world, once the state of the game is known. */
     public static void tick() {
+        lookForCosmetics();
         for (Module module : mods.all()) if (module.isOn()) module.tick();
         mods.guiScale.check(menu.isOpen());
     }
@@ -224,6 +278,7 @@ public final class Reka {
     }
 
     public static void drawMenu(Canvas.Surface surface, int width, int height, float mouseX, float mouseY) {
+        lookForCosmetics();
         CANVAS.begin(surface, width, height);
         menu.draw(CANVAS, mouseX, mouseY, time());
         CANVAS.end();

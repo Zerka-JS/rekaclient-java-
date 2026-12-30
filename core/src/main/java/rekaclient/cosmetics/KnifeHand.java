@@ -22,6 +22,7 @@ public final class KnifeHand {
         public boolean isOtherHandFree = true;
         public boolean holdsLikeCs = true;
         public int fov = Selection.USUAL_HAND_FOV;
+        public int size = Selection.USUAL_KNIFE_SIZE;
     }
 
     /** How the arms look. */
@@ -41,7 +42,7 @@ public final class KnifeHand {
     private int lastSwing;
     private Item knife, finish;
     private Tier tier;
-    private int fov = Selection.USUAL_HAND_FOV;
+    private int fov = Selection.USUAL_HAND_FOV, size = Selection.USUAL_KNIFE_SIZE;
     private float lowered, otherHand = 1; // From 0 to 1
     private HandPose shown; // The last picture
     private float passed; // Since then, in seconds
@@ -80,6 +81,7 @@ public final class KnifeHand {
         finish = input.finish;
         tier = input.tier;
         fov = input.fov;
+        size = input.size;
         wasLikeCs = input.holdsLikeCs;
         if (changesHold) { // From the menu
             shown = null;
@@ -198,7 +200,7 @@ public final class KnifeHand {
         Matrix lens = lens(arms.isMirrored);
         Model model = Knives.model(knife, finish, tier);
         if (pose.right == null) {
-            Matrix place = lens.times(Knives.onScreen(KnifeMoves.of(knife.id), pose.joints.screen()));
+            Matrix place = lens.times(Knives.onScreen(KnifeMoves.of(knife.id), size, pose.joints.screen()));
             painter.draw(model.texture, model.glows, true, out -> model.draw(0, place, pose.joints, out));
             return;
         }
@@ -207,7 +209,7 @@ public final class KnifeHand {
             drawArm(true, right, arms, arms.hasSleeve, painter);
             if (otherHand > 0) drawArm(false, left, arms, arms.hasOtherSleeve, painter);
         }
-        Matrix place = right.times(ArmMoves.of(knife.id).inFist());
+        Matrix place = right.times(ArmMoves.of(knife.id).inFist(size));
         painter.draw(model.texture, model.glows, true, out -> model.draw(0, place, pose.joints, out));
     }
 
