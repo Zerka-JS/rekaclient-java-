@@ -87,8 +87,8 @@ namespace {
 
         .update = L"Update to version ",
         .downloading = L"Downloading… ",
-        .updateFailed = L"The update failed, nothing has changed. Try again, or download it from GitHub.",
-        .cannotReplace = L"Rekaclient cannot be replaced in this folder. Move it to the desktop, then try again.",
+        .updateFailed = L"The update failed and nothing has changed. Try again.",
+        .cannotReplace = L"Protected folder: move Rekaclient to the desktop first.",
         .updatesTitle = L"Look for new versions",
         .updatesDetails = L"Asks GitHub when Rekaclient opens, then every 6 hours. Nothing is installed without you.",
         .upToDate = L"Up to date",
@@ -198,8 +198,8 @@ namespace {
 
         .update = L"Mettre à jour vers la ",
         .downloading = L"Téléchargement… ",
-        .updateFailed = L"La mise à jour a échoué, rien n'a changé. Réessaie, ou télécharge-la sur GitHub.",
-        .cannotReplace = L"Rekaclient ne peut pas être remplacé dans ce dossier. Mets-le sur le bureau, puis réessaie.",
+        .updateFailed = L"La mise à jour a échoué, rien n'a changé. Réessaie.",
+        .cannotReplace = L"Dossier protégé : mets d'abord Rekaclient sur le bureau.",
         .updatesTitle = L"Chercher les nouvelles versions",
         .updatesDetails = L"Demande à GitHub à l'ouverture, puis toutes les 6 heures. Rien ne s'installe sans toi.",
         .upToDate = L"À jour",

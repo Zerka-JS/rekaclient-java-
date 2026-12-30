@@ -3,6 +3,11 @@ name: Build
 on:
   push:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version, which offers it to every player
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,3 +40,22 @@ jobs:
           name: RekaclientJava
           path: launcher/build/RekaclientJava.exe
           if-no-files-found: error
+
+  # The launcher finds this release and offers the update: see launcher/Updater.hpp
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: files
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          gh release create "v$version" files/RekaclientJava.exe files/*.jar --target "$GITHUB_SHA" --title "Rekaclient $version" --generate-notes

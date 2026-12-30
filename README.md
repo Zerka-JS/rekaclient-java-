@@ -44,7 +44,7 @@ cmake -S launcher -B launcher/build --toolchain mingw.cmake
 cmake --build launcher/build    # launcher/build/RekaclientJava.exe
 ```
 
-Il reprend l'interface et les cosmétiques de la version Bedrock, que CMake télécharge depuis [son dépôt](https://github.com/1337133713377/RekaClient). Pour qu'il propose une mise à jour aux joueurs, publie une *release* avec le tag `v1.9.1` (par exemple) et le fichier `RekaclientJava.exe`.
+Il reprend l'interface et les cosmétiques de la version Bedrock, que CMake télécharge depuis [son dépôt](https://github.com/1337133713377/RekaClient). Pour qu'il propose une mise à jour aux joueurs : change `version` dans `gradle.properties` et dans `launcher/CMakeLists.txt`, pousse, puis **Actions** → **Build** → **Run workflow** en cochant la case. GitHub publie alors la *release* que le lanceur cherche.
 
 `gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`.
 
