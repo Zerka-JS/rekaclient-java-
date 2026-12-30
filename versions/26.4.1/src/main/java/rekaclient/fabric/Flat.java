@@ -37,7 +37,7 @@ final class Flat implements Canvas.Surface {
 
     @Override public void draw(Texture texture, float[] corners, int[] colors, int count) {
         if (count == 0) return;
-        float[] places = java.util.Arrays.copyOf(corners, count * 16);
+        float[] places = java.util.Arrays.copyOf(corners, count * 4);
         float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
         for (int i = 0; i < places.length; i += 4) {
             left = Math.min(left, places[i]);
@@ -48,7 +48,7 @@ final class Flat implements Canvas.Surface {
         int x = (int) Math.floor(left * scale), y = (int) Math.floor(top * scale);
         ScreenRectangle bounds = new ScreenRectangle(x, y, (int) Math.ceil(right * scale) - x + 1, (int) Math.ceil(bottom * scale) - y + 1);
         var picture = Pictures.ALL.get(texture).resources();
-        graphics.guiRenderState.addGuiElement(new Shapes(places, java.util.Arrays.copyOf(colors, count * 4), scale, TextureSetup.singleTexture(picture.textureView(), picture.sampler()), bounds));
+        graphics.guiRenderState.addGuiElement(new Shapes(places, java.util.Arrays.copyOf(colors, count), scale, TextureSetup.singleTexture(picture.textureView(), picture.sampler()), bounds));
     }
 
     @Override public void item(Object item, float x, float y, float size, boolean hasCount) {

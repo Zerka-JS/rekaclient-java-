@@ -11,7 +11,7 @@ import rekaclient.cosmetics.Texture;
 public final class Canvas {
     /** What the part that knows the version of the game must be able to do. */
     public interface Surface {
-        /** Shapes with four corners: x, y, u, v for each corner, and its color. Both arrays are used again afterwards. */
+        /** Shapes with four corners: x, y, u, v for each corner, and its color. The count is the one of the corners. Both arrays are used again afterwards. */
         void draw(Texture texture, float[] corners, int[] colors, int count);
 
         /** Something of the game, such as an ItemStack, in a square. */

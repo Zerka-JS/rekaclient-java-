@@ -3,6 +3,8 @@ package rekaclient.cosmetics;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** What is worn must follow the body of the game: x to the left of the player, y down from the neck, z to the back. */
@@ -30,6 +32,10 @@ class WornTest {
             assertTrue(still[4] > 12 && still[5] < 9, cape.id + " does not hang: " + java.util.Arrays.toString(still));
             assertEquals(0, still[0] + still[3], 0.6, cape.id);
 
+            worn.hasChestplate = true;
+            assertTrue(box(cape, worn)[2] > still[2] + 1, cape.id + " goes through the chestplate");
+            worn.hasChestplate = false;
+
             float before = still[5];
             for (int lean = 20; lean <= 150; lean += 10) { // It rises to the back, without a jump
                 worn.setCape(0, lean, 0);
@@ -52,6 +58,37 @@ class WornTest {
             assertTrue(straight[1] < -4, hat.id + " is not on the head");
             worn.setHead(0, 4, 0, 0, 0, 0); // As when the player sneaks
             assertEquals(straight[1] + 4, box(hat, worn)[1], 0.01, hat.id);
+        }
+    }
+
+    /** The light comes from above: the sides of a box must look outwards, or they are dark. */
+    @Test void theSidesOfTheArmsLookOutwards() {
+        KnifeHand hand = new KnifeHand();
+        KnifeHand.Input input = new KnifeHand.Input();
+        input.knife = Catalog.items(Slot.KNIFE).get(0);
+        input.tier = Tier.DIAMOND;
+        input.isHeld = true;
+        for (int i = 0; i < 300; i++) hand.update(i / 60.0, false, input);
+        for (boolean isMirrored : new boolean[]{false, true}) {
+            KnifeHand.Arms arms = new KnifeHand.Arms();
+            arms.isMirrored = isMirrored;
+            hand.draw(arms, (texture, glows, canGlint, shape) -> {
+                if (texture != Texture.SKIN) return;
+                List<float[]> corners = new ArrayList<>();
+                shape.emit((x, y, z, u, v, nx, ny, nz) -> corners.add(new float[]{x, y, z, nx, ny, nz}));
+                float upwards = 0;
+                for (int box = 0; box < corners.size(); box += 24) {
+                    float[] middle = new float[3];
+                    for (int i = 0; i < 24; i++) for (int j = 0; j < 3; j++) middle[j] += corners.get(box + i)[j] / 24;
+                    for (int side = box; side < box + 24; side += 4) {
+                        float out = 0;
+                        for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) out += (corners.get(side + i)[j] - middle[j]) * corners.get(side)[j + 3];
+                        assertTrue(out > 0, "side " + side + " of " + isMirrored);
+                        upwards = Math.max(upwards, corners.get(side)[4]);
+                    }
+                }
+                assertTrue(upwards > 0.5f, "Nothing looks upwards: " + upwards);
+            });
         }
     }
 }

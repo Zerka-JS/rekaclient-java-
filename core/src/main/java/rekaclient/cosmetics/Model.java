@@ -31,6 +31,7 @@ public final class Model {
     public static final class Worn {
         public Matrix body = TO_PLAYER, head = TO_PLAYER; // See part()
         public Matrix levelHead = TO_PLAYER; // The head, without looking up or down
+        public boolean hasChestplate; // The cape stays outside of it, as in the game
         private float capeTurnX, capeTurnY, capeTurnZ; // In degrees
 
         /** Where a part of the player's model is: its pivot and its angles in radians, as the game has them. */
@@ -83,6 +84,10 @@ public final class Model {
                         turnX = worn.capeTurnX;
                         turnY = worn.capeTurnY;
                         turnZ = worn.capeTurnZ;
+                        if (worn.hasChestplate) {
+                            moveY = 0.85f;
+                            moveZ = 1.1f;
+                        }
                         break;
                     default:
                 }

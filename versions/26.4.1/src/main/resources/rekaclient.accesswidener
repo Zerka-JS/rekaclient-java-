@@ -10,3 +10,11 @@ accessible	method	net/minecraft/client/renderer/GameRenderer	bobHurt	(Lnet/minec
 accessible	method	net/minecraft/client/renderer/GameRenderer	bobView	(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V
 accessible	field	net/minecraft/client/MouseHandler	xpos	D
 accessible	field	net/minecraft/client/MouseHandler	ypos	D
+accessible	field	net/minecraft/client/player/FirstPersonHandsAndItems	mainHandItem	Lnet/minecraft/world/item/ItemStack;
+accessible	field	net/minecraft/client/player/FirstPersonHandsAndItems	offHandItem	Lnet/minecraft/world/item/ItemStack;
+accessible	field	net/minecraft/client/player/FirstPersonHandsAndItems	mainHandHeight	F
+accessible	field	net/minecraft/client/player/FirstPersonHandsAndItems	oMainHandHeight	F
+accessible	field	net/minecraft/world/entity/LivingEntity	swingState	Lnet/minecraft/world/entity/LivingEntity$SwingState;
+accessible	field	net/minecraft/world/entity/LivingEntity$SwingState	ticks	I
+accessible	class	net/minecraft/client/renderer/LevelRenderer$FinalizedGizmos
+accessible	method	net/minecraft/client/renderer/rendertype/RenderType	create	(Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
