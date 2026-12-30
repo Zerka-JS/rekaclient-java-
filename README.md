@@ -25,7 +25,7 @@ Tes mondes, tes serveurs et tes réglages restent les mêmes. Pour ajouter d'aut
 
 ## Compiler
 
-Il faut Java 25 et Gradle 9.8 : `gradle :versions:26.4.1:build`. Le résultat est dans `versions/26.4.1/build/libs`.
+GitHub compile chaque changement : le fichier est en bas de chaque page de l'onglet **Actions**. Chez toi, il faut Java 25 et Gradle 9.8 : `gradle :versions:26.4.1:build`. Le résultat est dans `versions/26.4.1/build/libs`.
 
 `gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`.
 
