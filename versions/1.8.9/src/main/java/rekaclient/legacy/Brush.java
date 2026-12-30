@@ -64,10 +64,13 @@ final class Brush implements Painter {
         Gl.end();
     }
 
+    /** The game keeps ((int) side * 127) & 255, where any side that is not straight becomes 0. As 127 * 127 & 255 is 1, this gives it the right byte. */
+    private static float side(float side) { return Math.round(side * 127) * 127; }
+
     private static void send(Shape shape) {
         BufferBuilder out = Tessellator.getInstance().getBuffer();
         out.begin(GL11.GL_QUADS, VertexFormats.POSITION_UV_NORMAL);
-        shape.emit((x, y, z, u, v, normalX, normalY, normalZ) -> out.vertex(x, y, z).texture(u, v).normal(normalX, normalY, normalZ).next());
+        shape.emit((x, y, z, u, v, normalX, normalY, normalZ) -> out.vertex(x, y, z).texture(u, v).normal(side(normalX), side(normalY), side(normalZ)).next());
         Tessellator.getInstance().draw();
     }
 
