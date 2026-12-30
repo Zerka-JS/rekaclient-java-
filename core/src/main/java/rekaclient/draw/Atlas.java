@@ -66,7 +66,7 @@ final class Atlas {
                     piece.advance = in.readFloat();
                     font.letters[code] = piece;
                 }
-                fonts.add(font);
+                if (font.letters['?'] != null) fonts.add(font); // The largest one only exists in bold
             }
             for (int left = in.readUnsignedShort(); left > 0; left--) {
                 byte[] name = new byte[in.readUnsignedByte()];

@@ -337,6 +337,19 @@ public final class Canvas {
     /** A sign of the game that changes the color, such as §a. */
     private static boolean isCode(String text, int i) { return text.charAt(i) == '\u00a7' && i + 1 < text.length(); }
 
+    /** The code of the color that looks the most like this one: the texts of the newest games have any color. */
+    public static char code(int color) {
+        int best = 0, least = Integer.MAX_VALUE;
+        for (int i = 0; i < CODE_COLORS.length; i++) {
+            int red = Colors.red(color) - Colors.red(CODE_COLORS[i]), green = Colors.green(color) - Colors.green(CODE_COLORS[i]), blue = Colors.blue(color) - Colors.blue(CODE_COLORS[i]);
+            int far = red * red + green * green + blue * blue;
+            if (far >= least) continue;
+            least = far;
+            best = i;
+        }
+        return CODES.charAt(best);
+    }
+
     public static float textWidth(String text, float size, boolean isBold) {
         Atlas.Font font = Atlas.get().font(size, isBold);
         float width = 0;

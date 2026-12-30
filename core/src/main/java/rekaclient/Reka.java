@@ -53,7 +53,7 @@ public final class Reka {
         String chosen = Settings.read(game.folder().resolve("cosmetics.txt"));
         if (chosen != null) cosmetics = Selection.parse(chosen);
         String active = Settings.read(game.folder().resolve("active.txt"));
-        if (active != null && configs().contains(active.trim())) config = active.trim();
+        config = active != null && configs().contains(active.trim()) ? active.trim() : "default";
         load();
         menu = new Menu();
     }

@@ -218,6 +218,13 @@ class RekaTest {
     }
 
     @Test
+    void everySizeOfTextHasItsLetters() {
+        for (int size = 1; size < 400; size++) {
+            for (boolean isBold : new boolean[]{false, true}) assertTrue(Canvas.textWidth("Reka \u4e2d \u00e9 ?", size, isBold) > size, size + " " + isBold);
+        }
+    }
+
+    @Test
     void namesAreDifferent() {
         Set<String> names = new HashSet<>();
         for (Module module : Reka.mods.all()) assertTrue(names.add(module.name), module.name);

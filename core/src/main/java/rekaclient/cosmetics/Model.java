@@ -31,7 +31,7 @@ public final class Model {
     public static final class Worn {
         public Matrix body = TO_PLAYER, head = TO_PLAYER; // See part()
         public Matrix levelHead = TO_PLAYER; // The head, without looking up or down
-        public float capeTurnX, capeTurnY, capeTurnZ; // In degrees
+        private float capeTurnX, capeTurnY, capeTurnZ; // In degrees
 
         /** Where a part of the player's model is: its pivot and its angles in radians, as the game has them. */
         public static Matrix part(float x, float y, float z, float turnX, float turnY, float turnZ) {
@@ -44,6 +44,16 @@ public final class Model {
         public void setHead(float x, float y, float z, float turnX, float turnY, float turnZ) {
             head = part(x, y, z, turnX, turnY, turnZ).times(TO_PLAYER);
             levelHead = part(x, y, z, 0, turnY, turnZ).times(TO_PLAYER);
+        }
+
+        /** How the wind moves the cape, in degrees and with the names of the game: it rises, it follows the player and it goes to the side. */
+        public void setCape(float flap, float lean, float side) {
+            // The turns of the game: X by 6 + lean / 2 + flap, then Z by side / 2, then Y the other way. In our axes, x and y go the other way.
+            // The bone turns in another order, and it is turned by half a circle when nothing moves.
+            Matrix turned = Matrix.turnX(-(6 + lean / 2 + flap)).times(Matrix.turnZ(side / 2)).times(Matrix.turnY(side / 2 + 180));
+            capeTurnX = -(float) Math.toDegrees(Math.atan2(turned.get(2, 1), turned.get(2, 2)));
+            capeTurnY = -(float) Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, -turned.get(2, 0))))) - 180;
+            capeTurnZ = (float) Math.toDegrees(Math.atan2(turned.get(1, 0), turned.get(0, 0)));
         }
     }
 

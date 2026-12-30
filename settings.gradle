@@ -8,3 +8,4 @@ pluginManagement {
 
 rootProject.name = 'rekaclient-java'
 include 'core'
+include 'versions:26.4.1'
