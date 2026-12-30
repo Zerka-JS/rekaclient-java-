@@ -230,6 +230,7 @@ namespace {
     void prepare(const Install::Version wanted) {
         auto result = Prepared::Failed;
         try {
+            if (Game::getState() == Game::State::Closed && Game::isLauncherOpen()) Game::closeLauncher(); // Install::install says what remains when it stays open
             switch (Install::install(wanted)) {
                 case Install::Result::Ready:
                 case Install::Result::AlreadyThere: result = Game::openLauncher() ? Prepared::Ready : Prepared::NoLauncher; break;

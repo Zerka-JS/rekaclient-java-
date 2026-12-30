@@ -1,9 +1,12 @@
 #include "Game.hpp"
 
+#include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include <objbase.h>
@@ -12,6 +15,8 @@
 #include <tlhelp32.h>
 
 #include "Files.hpp"
+
+using namespace std::chrono_literals;
 
 namespace {
     // The launcher of the Microsoft Store. Its program has the same name as the folder where Windows puts it
@@ -35,6 +40,34 @@ namespace {
         CoTaskMemFree(path);
         return folder;
     }
+
+    std::vector<DWORD> findLaunchers() {
+        std::vector<DWORD> found;
+        const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snapshot == INVALID_HANDLE_VALUE) return found;
+        PROCESSENTRY32W process{.dwSize = sizeof(process)};
+        for (BOOL more = Process32FirstW(snapshot, &process); more; more = Process32NextW(snapshot, &process))
+            if (_wcsicmp(process.szExeFile, L"MinecraftLauncher.exe") == 0 || _wcsicmp(process.szExeFile, L"Minecraft.exe") == 0) // Bedrock is Minecraft.Windows.exe
+                found.push_back(process.th32ProcessID);
+        CloseHandle(snapshot);
+        return found;
+    }
+
+    struct Windows {
+        std::vector<DWORD> processes;
+        bool isClosing;
+        bool isFound = false;
+    };
+
+    BOOL CALLBACK visitLauncher(const HWND window, const LPARAM parameter) {
+        auto& windows = *reinterpret_cast<Windows*>(parameter);
+        DWORD process = 0;
+        GetWindowThreadProcessId(window, &process);
+        if (!IsWindowVisible(window) || std::ranges::find(windows.processes, process) == windows.processes.end()) return TRUE;
+        windows.isFound = true;
+        if (windows.isClosing) PostMessageW(window, WM_CLOSE, 0, 0);
+        return TRUE;
+    }
 }
 
 Game::State Game::getState() {
@@ -54,15 +87,29 @@ Game::State Game::getState() {
     return state;
 }
 
-bool Game::isLauncherOpen() {
-    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snapshot == INVALID_HANDLE_VALUE) return false;
-    PROCESSENTRY32W process{.dwSize = sizeof(process)};
-    bool isFound = false;
-    for (BOOL more = Process32FirstW(snapshot, &process); more && !isFound; more = Process32NextW(snapshot, &process))
-        isFound = _wcsicmp(process.szExeFile, L"MinecraftLauncher.exe") == 0 || _wcsicmp(process.szExeFile, L"Minecraft.exe") == 0; // Bedrock is Minecraft.Windows.exe
-    CloseHandle(snapshot);
-    return isFound;
+bool Game::isLauncherOpen() { return !findLaunchers().empty(); }
+
+bool Game::closeLauncher() {
+    const auto hasWindow = [] {
+        Windows open{findLaunchers(), false};
+        EnumWindows(&visitLauncher, reinterpret_cast<LPARAM>(&open));
+        return open.isFound;
+    };
+    Windows open{findLaunchers(), true};
+    EnumWindows(&visitLauncher, reinterpret_cast<LPARAM>(&open));
+
+    const auto end = std::chrono::steady_clock::now() + 6s;
+    while (isLauncherOpen() && std::chrono::steady_clock::now() < end) std::this_thread::sleep_for(100ms);
+    if (hasWindow()) return false; // It asks something to the player
+
+    // Without any window, it only stays behind, and the next one that opens would show the old list
+    for (const DWORD id : findLaunchers()) {
+        const HANDLE process = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, id);
+        if (process == nullptr) continue;
+        if (TerminateProcess(process, 0)) WaitForSingleObject(process, 2000);
+        CloseHandle(process);
+    }
+    return !isLauncherOpen();
 }
 
 bool Game::openLauncher() {

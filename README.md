@@ -11,7 +11,7 @@ Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/13
 
 1. Télécharge `RekaclientJava.exe` et mets-le où tu veux, par exemple sur le bureau. Il n'y a rien d'autre à installer.
 2. Ouvre-le, choisis tes cosmétiques, puis clique sur **Jouer**.
-3. Le launcher de Minecraft s'ouvre : vérifie que **RekaClient 26.4.1** est choisi à côté du bouton, puis clique sur **JOUER**.
+3. Le launcher de Minecraft s'ouvre : vérifie que **RekaClient 26.4.1** est choisi à côté du bouton, puis clique sur **JOUER**. S'il était déjà ouvert, Rekaclient le ferme et le rouvre, sinon il ne verrait pas la nouvelle version.
 
 C'est le launcher de Minecraft qui connaît ton compte : Rekaclient ne te demande jamais ton mot de passe. Il faut donc l'avoir ouvert au moins une fois, avec un compte qui possède Minecraft Java.
 
