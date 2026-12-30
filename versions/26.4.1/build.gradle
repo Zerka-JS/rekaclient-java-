@@ -55,4 +55,6 @@ processResources {
 jar {
     from project(':core').sourceSets.main.output
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_rekaclient' } }
+    from(rootProject.file('THIRD_PARTY.md')) { rename { 'THIRD_PARTY_rekaclient.md' } }
+    manifest { attributes 'Main-Class': 'rekaclient.setup.Setup' } // A double click installs it
 }

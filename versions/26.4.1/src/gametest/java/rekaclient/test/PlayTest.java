@@ -193,16 +193,16 @@ public final class PlayTest implements FabricClientGameTest {
         command("item replace entity @a weapon.mainhand with diamond_sword");
         game.waitTicks(20);
         show("Block Hit", () -> {}, () -> {
-            game.getInput().holdMouse(1);
+            game.getInput().holdKey(options -> options.keyUse);
             game.waitTicks(5);
         });
-        game.getInput().releaseMouse(1);
+        game.getInput().releaseKey(options -> options.keyUse);
         command("item replace entity @a weapon.mainhand with diamond_sword[blocks_attacks={}]"); // The same, done by the game
         game.waitTicks(20);
-        game.getInput().holdMouse(1);
+        game.getInput().holdKey(options -> options.keyUse);
         game.waitTicks(5);
         game.takeScreenshot("mod-block-hit-usual");
-        game.getInput().releaseMouse(1);
+        game.getInput().releaseKey(options -> options.keyUse);
         show("View Model", () -> Reka.mods.viewModel.turnZ.value = 45, () -> {});
         look(CameraType.THIRD_PERSON_FRONT);
         show("Nametag", () -> Reka.mods.nametag.text.argb = 0xffff60ff, () -> {});

@@ -129,7 +129,7 @@ public final class Interface {
             var window = Minecraft.getInstance().getWindow();
             int scale = window.getGuiScale();
             canvas.begin(new Flat(graphics), window.getWidth(), window.getHeight());
-            canvas.icon("white-logo", (getX() + 3) * scale, (getY() + 3) * scale, 14 * scale, Reka.mods.menu.logo.get());
+            canvas.icon("white-logo", (getX() + 3) * scale, (getY() + 3) * scale, 14 * scale, Colors.fade(Reka.mods.menu.logo.get(), alpha));
             canvas.end();
         }
     }
