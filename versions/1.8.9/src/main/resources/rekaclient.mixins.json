@@ -1,0 +1,44 @@
+{
+  "required": true,
+  "package": "rekaclient.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "AbstractClientPlayerEntityMixin",
+    "ArmorFeatureRendererMixin",
+    "CapeFeatureRendererMixin",
+    "ChatHudMixin",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientPlayerInteractionManagerAccess",
+    "ClientPlayerInteractionManagerMixin",
+    "EntityRendererMixin",
+    "GameMenuScreenMixin",
+    "GameRendererMixin",
+    "HeldItemFeatureRendererMixin",
+    "HeldItemRendererAccess",
+    "HeldItemRendererMixin",
+    "InGameHudMixin",
+    "ItemEntityRendererMixin",
+    "ItemRendererMixin",
+    "KeyBindingAccess",
+    "LivingEntityMixin",
+    "LivingEntityRendererMixin",
+    "MinecraftClientAccess",
+    "MinecraftClientMixin",
+    "ParticleManagerMixin",
+    "PlayerEntityRendererMixin",
+    "PlayerListHudAccess",
+    "PlayerSkinProviderAccess",
+    "ScaledResolutionMixin",
+    "ScreenMixin",
+    "TextRendererMixin",
+    "TitleScreenMixin",
+    "WorldMixin",
+    "WorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

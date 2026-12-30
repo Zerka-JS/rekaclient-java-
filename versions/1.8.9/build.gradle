@@ -21,9 +21,31 @@ abstract class OldNames extends IntermediateMappingsProvider {
     }
 }
 
+sourceSets {
+    gametest { // Plays the real game by itself: see runGametest
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 loom {
     setIntermediateMappingsProvider(OldNames) { jar = file('mappings/intermediary-1.8.9.jar') }
-    runs { client { client() } }
+    log4jConfigs.setFrom(file('src/gametest/log4j2.xml')) // The usual one is too new for this version
+    mods {
+        rekaclient { sourceSet sourceSets.main }
+        rekaclient_test { sourceSet sourceSets.gametest }
+    }
+    runs {
+        client { client() }
+        gametest {
+            inherit client
+            source sourceSets.gametest
+            property 'rekaclient.scenes', findProperty('rekaclient.scenes') ?: ''
+            property 'rekaclient.part', findProperty('rekaclient.part') ?: ''
+            programArgs '--width', '1280', '--height', '720'
+            runDir "build/run/gametest${findProperty('rekaclient.run') ?: ''}" // Another folder for each game that runs at the same time
+        }
+    }
 }
 
 dependencies {
@@ -52,3 +74,6 @@ jar {
 }
 
 remapJar { targetNamespace = 'official' } // The game starts with its own names: nothing else to download
+
+// The old versions of the game run on Java 8: -Prekaclient.java8=/path/to/bin/java
+tasks.withType(JavaExec).configureEach { if (project.hasProperty('rekaclient.java8')) executable = project.property('rekaclient.java8') }
