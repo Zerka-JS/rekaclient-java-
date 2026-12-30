@@ -1,0 +1,272 @@
+# Made by tools/export-cosmetics. slot, or item: id, English name, French name
+slot	knife	Knives	Couteaux
+item	karambit	Karambit	Karambit
+item	butterfly	Butterfly	Papillon
+item	m9	M9 Bayonet	Baïonnette M9
+slot	finish	Knife Skins	Skins de couteau
+item	fade	Fade	Dégradé
+item	ruby	Ruby	Rubis
+item	sapphire	Sapphire	Saphir
+item	emerald	Emerald	Émeraude
+item	amethyst	Amethyst	Améthyste
+item	black_pearl	Black Pearl	Perle noire
+item	tiger	Tiger	Tigre
+item	web	Red Web	Toile rouge
+item	marble	Marble	Marbre
+item	galaxy	Galaxy	Galaxie
+item	damascus	Damascus	Damas
+item	gold	Engraved Gold	Or gravé
+item	ice	Ice	Glace
+item	lava	Lava	Lave
+item	neon	Neon	Néon
+item	rainbow	Rainbow	Arc-en-ciel
+item	camo	Camouflage	Camouflage
+item	blossom	Blossom	Cerisier
+item	carbon	Carbon	Carbone
+item	sunset	Sunset	Coucher de soleil
+item	ocean	Ocean	Océan
+item	toxic	Toxic	Toxique
+item	plasma	Plasma	Plasma
+item	chrome	Chrome	Chrome
+item	patina	Old Copper	Vieux cuivre
+item	candy	Candy Cane	Sucre d'orge
+item	leopard	Leopard	Léopard
+item	zebra	Zebra	Zèbre
+item	hologram	Hologram	Hologramme
+item	circuit	Circuit	Circuit
+item	autumn	Autumn	Automne
+slot	wings	Wings	Ailes
+item	angel	Angel	Ange
+item	fallen_angel	Fallen Angel	Ange déchu
+item	golden_angel	Golden Angel	Ange doré
+item	phoenix	Phoenix	Phénix
+item	dragon	Dragon	Dragon
+item	frost_dragon	Frost Dragon	Dragon de givre
+item	demon	Demon	Démon
+item	bat	Bat	Chauve-souris
+item	void	Void	Néant
+item	skeleton	Bones	Ossements
+item	monarch	Monarch	Monarque
+item	morpho	Morpho	Morpho bleu
+item	fairy	Fairy	Fée
+item	crystal	Crystal	Cristal
+item	ice	Ice	Glace
+item	mechanical	Mechanical	Mécaniques
+item	rainbow	Rainbow	Arc-en-ciel
+item	parrot	Parrot	Perroquet
+item	leaves	Leaves	Feuillage
+item	owl	Owl	Hibou
+item	peacock	Peacock	Paon
+item	flamingo	Flamingo	Flamant rose
+item	cotton_candy	Cotton Candy	Barbe à papa
+item	aurora	Aurora	Aurore boréale
+item	neon	Neon	Néon
+item	shadow_dragon	Shadow Dragon	Dragon de l'ombre
+item	lava_dragon	Lava Dragon	Dragon de lave
+item	luna_moth	Luna Moth	Papillon lune
+item	steampunk	Steampunk	Steampunk
+slot	orbit	Around the Head	Autour de la tête
+item	stars	Stars	Étoiles
+item	planets	Planets	Planètes
+item	blades	Blades	Lames
+item	spectral_blades	Spectral Blades	Lames spectrales
+item	hearts	Hearts	Cœurs
+item	love_mix	Heart Mix	Cœurs mélangés
+item	diamonds	Diamonds	Diamants
+item	gems	Gems	Gemmes
+item	skulls	Skulls	Crânes
+item	flames	Flames	Flammes
+item	spirits	Spirits	Feux follets
+item	ghosts	Ghosts	Fantômes
+item	eyes	Eyes	Yeux
+item	bolts	Lightning	Éclairs
+item	notes	Music	Notes de musique
+item	coins	Coins	Pièces d'or
+item	snow	Snowflakes	Flocons
+item	flowers	Flowers	Fleurs
+item	butterflies	Butterflies	Papillons
+item	cubes	Rainbow Cubes	Cubes arc-en-ciel
+item	atom	Atom	Atome
+item	runes	Runes	Runes
+item	pizza	Pizza	Pizza
+item	donuts	Donuts	Donuts
+item	candies	Candies	Bonbons
+item	cherries	Cherries	Cerises
+item	mushrooms	Mushrooms	Champignons
+item	clovers	Clovers	Trèfles
+item	autumn	Autumn Leaves	Feuilles d'automne
+item	paws	Paws	Pattes de chat
+item	smileys	Smileys	Smileys
+item	gamepads	Gamepads	Manettes
+item	rockets	Rockets	Fusées
+item	shurikens	Shurikens	Shurikens
+item	crowns	Little Crowns	Petites couronnes
+slot	hat	Hats	Chapeaux
+item	halo	Halo	Auréole
+item	dark_halo	Dark Halo	Auréole sombre
+item	crown	Crown	Couronne
+item	ice_crown	Ice Crown	Couronne de glace
+item	horns	Horns	Cornes
+item	cat_ears	Cat Ears	Oreilles de chat
+item	fox_ears	Fox Ears	Oreilles de renard
+item	bunny_ears	Bunny Ears	Oreilles de lapin
+item	headphones	Headphones	Casque audio
+item	cap	Cap	Casquette
+item	propeller	Propeller	Casquette à hélice
+item	top_hat	Top Hat	Haut-de-forme
+item	witch	Witch	Sorcière
+item	wizard	Wizard	Magicien
+item	viking	Viking	Viking
+item	bandana	Headband	Bandeau ninja
+item	santa	Santa	Père Noël
+item	party	Party	Fête
+item	chef	Chef	Toque
+item	beanie	Beanie	Bonnet
+item	beret	Beret	Béret
+item	cowboy	Cowboy	Cow-boy
+item	straw	Straw Hat	Chapeau de paille
+item	sombrero	Sombrero	Sombrero
+item	pirate	Pirate	Pirate
+item	samurai	Samurai	Samouraï
+item	jester	Jester	Bouffon
+item	graduation	Graduate	Diplômé
+item	laurel	Golden Laurel	Lauriers d'or
+item	flower_crown	Flower Crown	Couronne de fleurs
+item	unicorn	Unicorn	Licorne
+item	antennae	Alien Antennae	Antennes d'alien
+item	frog	Frog	Grenouille
+item	duckling	Duck on the Head	Canard sur la tête
+item	mushroom	Mushroom	Champignon
+item	cloud	Rain Cloud	Nuage de pluie
+item	cone	Traffic Cone	Cône de chantier
+slot	face	Face	Visage
+item	sunglasses	Sunglasses	Lunettes de soleil
+item	pixel_glasses	Pixel Glasses	Lunettes pixel
+item	round_glasses	Round Glasses	Lunettes rondes
+item	heart_glasses	Heart Glasses	Lunettes cœur
+item	star_glasses	Star Glasses	Lunettes étoile
+item	cinema_glasses	3D Glasses	Lunettes 3D
+item	monocle	Monocle	Monocle
+item	headset	VR Headset	Casque VR
+item	visor	Cyber Visor	Visière cyber
+item	laser_eyes	Laser Eyes	Yeux laser
+item	ninja	Ninja Hood	Cagoule ninja
+item	oni	Oni Mask	Masque oni
+item	hockey	Hockey Mask	Masque de hockey
+item	skull_mask	Skull Mask	Masque squelette
+item	gas_mask	Gas Mask	Masque à gaz
+item	plague	Plague Doctor	Médecin de la peste
+item	medical	Medical Mask	Masque médical
+item	eye_patch	Eye Patch	Cache-œil
+item	clown_nose	Clown Nose	Nez de clown
+item	moustache	Moustache	Moustache
+item	beard	Long Beard	Longue barbe
+item	whiskers	Whiskers	Moustaches de chat
+slot	cape	Capes	Capes
+item	reka	Rekaclient	Rekaclient
+item	night	Night	Nuit
+item	galaxy	Galaxy	Galaxie
+item	fire	Fire	Feu
+item	skull	Skull	Tête de mort
+item	royal	Royal	Royale
+item	gold	Black and Gold	Noir et or
+item	ocean	Ocean	Océan
+item	blossom	Blossom	Cerisier
+item	hearts	Hearts	Cœurs
+item	rainbow	Rainbow	Arc-en-ciel
+item	circuit	Circuit	Circuit
+item	toxic	Toxic	Toxique
+item	checkers	Checkers	Damier
+item	synthwave	Synthwave	Synthwave
+item	aurora	Aurora	Aurore boréale
+item	lava	Lava	Lave
+item	lightning	Lightning	Éclair
+item	web	Web	Toile d'araignée
+item	scales	Dragon Scales	Écailles de dragon
+item	sky	Sky	Ciel
+item	forest	Forest	Forêt
+item	leopard	Leopard	Léopard
+item	zebra	Zebra	Zèbre
+item	equalizer	Equalizer	Égaliseur
+item	invader	Invader	Envahisseur
+item	tricolour	France	France
+item	belgium	Belgium	Belgique
+item	switzerland	Switzerland	Suisse
+item	morocco	Morocco	Maroc
+item	algeria	Algeria	Algérie
+item	tunisia	Tunisia	Tunisie
+item	portugal	Portugal	Portugal
+item	spain	Spain	Espagne
+item	italy	Italy	Italie
+item	germany	Germany	Allemagne
+item	japan	Japan	Japon
+slot	back	Back	Dos
+item	katana	Katana	Katana
+item	katanas	Twin Katanas	Deux katanas
+item	axe	Battle Axe	Hache de guerre
+item	scythe	Scythe	Faux
+item	shield	Round Shield	Bouclier rond
+item	quiver	Quiver	Carquois
+item	jetpack	Jetpack	Jetpack
+item	backpack	Backpack	Sac à dos
+item	guitar	Guitar	Guitare
+item	boombox	Boombox	Radio-cassette
+item	surfboard	Surfboard	Planche de surf
+item	pencil	Giant Pencil	Crayon géant
+item	teddy	Teddy Bear	Ours en peluche
+item	turtle_shell	Turtle Shell	Carapace
+item	balloons	Balloons	Ballons
+item	banner	War Banner	Étendard
+item	wind_up	Wind-up Key	Clé de jouet
+item	kitsune	Nine Tails	Neuf queues
+item	fox_tail	Fox Tail	Queue de renard
+item	cat_tail	Cat Tail	Queue de chat
+item	dragon_tail	Dragon Tail	Queue de dragon
+item	demon_tail	Demon Tail	Queue de démon
+slot	aura	Auras	Auras
+item	arcane	Arcane Circle	Cercle magique
+item	holy	Holy Circle	Cercle sacré
+item	infernal	Infernal	Infernale
+item	helix	Double Helix	Double hélice
+item	rings	Energy Rings	Anneaux d'énergie
+item	storm	Storm	Orage
+item	petals	Petals	Pétales
+item	snowfall	Snowfall	Neige
+item	embers	Embers	Braises
+item	bubbles	Bubbles	Bulles
+item	code	Code Rain	Pluie de code
+item	fireflies	Fireflies	Lucioles
+item	hearts	Hearts	Cœurs
+item	stars	Stardust	Poussière d'étoiles
+item	notes	Music	Musique
+item	autumn	Autumn	Automne
+item	feathers	Feathers	Plumes
+item	money	Money Rain	Pluie de billets
+item	tornado	Tornado	Tornade
+item	shields	Energy Shields	Boucliers d'énergie
+item	saturn	Saturn's Rings	Anneaux de Saturne
+item	rainbow_rings	Rainbow Rings	Anneaux arc-en-ciel
+slot	companion	Companions	Compagnons
+item	dragon	Baby Dragon	Bébé dragon
+item	cat	Cat	Chat
+item	ghost	Ghost	Fantôme
+item	robot	Robot	Robot
+item	slime	Royal Slime	Slime royal
+item	bee	Bee	Abeille
+item	duck	Duck	Canard
+item	fish	Clownfish	Poisson-clown
+item	saucer	Flying Saucer	Soucoupe volante
+item	moon	Little Moon	Petite lune
+item	fox	Fox	Renard
+item	panda	Panda	Panda
+item	penguin	Penguin	Pingouin
+item	parrot	Parrot	Perroquet
+item	owl	Owl	Hibou
+item	axolotl	Axolotl	Axolotl
+item	dino	Little Dinosaur	Petit dinosaure
+item	shark	Shark	Requin
+item	jellyfish	Jellyfish	Méduse
+item	snowman	Snowman	Bonhomme de neige
+item	sprout	Little Mushroom	Petit champignon
+item	spellbook	Spellbook	Grimoire
+item	lantern	Lantern	Lanterne
