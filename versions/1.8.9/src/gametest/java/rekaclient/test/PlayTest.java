@@ -81,6 +81,7 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         command("gamerule doDaylightCycle false");
         ticks(40);
         if (scenes.contains("knives")) knives();
+        if (scenes.contains("moves")) moves();
         if (scenes.contains("worn")) worn();
         if (scenes.contains("menu")) menu();
         if (scenes.contains("launcher")) launcher();
@@ -184,6 +185,101 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         command("clear @p");
         ticks(20);
         picture("hand");
+    }
+
+    // Everything the knife does while the player fights, picture by picture
+    private static Object hand;
+    private static final List<String> clips = new java.util.ArrayList<>();
+    private static float fastest;
+    private static double[] before;
+    private static double beforeAt;
+
+    private static Object field(Object owner, String name) throws Exception {
+        java.lang.reflect.Field field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(owner);
+    }
+
+    private static void watch() {
+        try {
+            String clip = field(hand, "clip").toString();
+            if (clips.isEmpty() || !clips.get(clips.size() - 1).equals(clip)) clips.add(clip);
+            Object shown = field(hand, "shown"), right = shown == null ? null : field(shown, "right");
+            double now = Reka.time();
+            double[] place = null;
+            if (right != null) {
+                Object fist = field(right, "fist");
+                place = new double[] {((Number) field(fist, "x")).doubleValue(), ((Number) field(fist, "y")).doubleValue(), ((Number) field(fist, "z")).doubleValue()};
+                if (before != null && now > beforeAt && now - beforeAt < 0.05) {
+                    double way = Math.sqrt(Math.pow(place[0] - before[0], 2) + Math.pow(place[1] - before[1], 2) + Math.pow(place[2] - before[2], 2));
+                    fastest = (float) Math.max(fastest, way / Math.max(now - beforeAt, 0.004));
+                }
+            }
+            before = place;
+            beforeAt = now;
+        } catch (Exception problem) {
+            throw new AssertionError(problem);
+        }
+    }
+
+    /** Does something, and says how many times each movement began meanwhile. */
+    private static void fight(String name, int takeOuts, String last, Step step) throws Exception {
+        on(() -> {
+            clips.clear();
+            fastest = 0;
+            before = null;
+        });
+        step.run();
+        ticks(50);
+        List<String> seen = get(() -> new java.util.ArrayList<>(clips));
+        LogManager.getLogger("PlayTest").info("MOVE " + name + ": " + seen + ", at most " + fastest + " per second, " + MinecraftClient.getCurrentFps() + " FPS");
+        check(java.util.Collections.frequency(seen, "TAKE_OUT") == takeOuts, name + ": the knife came out " + java.util.Collections.frequency(seen, "TAKE_OUT") + " times instead of " + takeOuts);
+        check(seen.get(seen.size() - 1).equals(last), name + ": ends with " + seen.get(seen.size() - 1));
+    }
+
+    private void moves() throws Exception {
+        Class<?> owner = Class.forName("rekaclient.legacy.FirstPerson");
+        java.lang.reflect.Field field = owner.getDeclaredField("HAND");
+        field.setAccessible(true);
+        hand = field.get(null);
+        Thread watcher = new Thread(() -> {
+            try {
+                while (true) {
+                    on(PlayTest::watch);
+                    Thread.sleep(3);
+                }
+            } catch (Exception end) { // The game is closed
+            }
+        });
+        watcher.setDaemon(true);
+        wear(Slot.KNIFE, "karambit");
+        command("gamerule doMobSpawning false");
+        command("kill @e[type=!Player]");
+        command("tp @p ~ ~ ~ 0 20");
+        command("summon Cow ~ ~ ~2 {NoAI:1b,Attributes:[{Name:generic.maxHealth,Base:1000}],HealF:1000f}");
+        command("gamemode 0");
+        ticks(10);
+        watcher.start();
+        fight("a sword", 1, "REST", () -> give("minecraft:diamond_sword"));
+        fight("hits", 0, "REST", () -> { for (int i = 0; i < 12; i++) tool("click", "1", "sleep", "0.12"); });
+        check(get(() -> minecraft().player.inventory.getMainHandStack().getDamage()) > 0, "The sword did not wear out");
+        fight("one long hit", 0, "REST", () -> tool("mousedown", "1", "sleep", "1", "mouseup", "1"));
+        fight("the server sends the sword again", 0, "REST", () -> command("replaceitem entity @p slot.hotbar.0 minecraft:diamond_sword 1 30"));
+        command("replaceitem entity @p slot.hotbar.1 minecraft:diamond_sword");
+        command("replaceitem entity @p slot.hotbar.2 minecraft:apple");
+        ticks(10);
+        fight("another sword", 1, "REST", () -> press("2"));
+        fight("an apple", 0, "NONE", () -> press("3"));
+        fight("the sword again", 1, "REST", () -> press("1"));
+        fight("the guard", 0, "GUARD", () -> tool("mousedown", "3"));
+        fight("hits in the guard", 0, "GUARD", () -> { for (int i = 0; i < 6; i++) tool("click", "1", "sleep", "0.1"); });
+        fight("the end of the guard", 0, "REST", () -> tool("mouseup", "3"));
+        fight("hits and guards", 0, "REST", () -> { for (int i = 0; i < 6; i++) tool("click", "1", "sleep", "0.08", "click", "3", "sleep", "0.08"); });
+        fight("an inspection", 0, "REST", () -> { tool("keydown", "shift", "sleep", "0.5", "keyup", "shift"); ticks(100); });
+        fight("a hit in an inspection", 0, "REST", () -> { tool("keydown", "shift", "sleep", "0.8", "click", "1", "sleep", "0.3", "keyup", "shift"); ticks(80); });
+        fight("the views", 0, "REST", () -> { for (int i = 0; i < 3; i++) tool("key", "F5", "sleep", "0.3"); });
+        fight("the inventory", 0, "REST", () -> { tool("key", "e", "sleep", "0.7", "key", "Escape"); });
+        fight("a walk", 0, "REST", () -> tool("keydown", "s", "sleep", "1", "key", "space", "sleep", "1", "keyup", "s"));
     }
 
     private void worn() throws Exception {

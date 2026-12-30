@@ -42,7 +42,7 @@ loom {
             source sourceSets.gametest
             property 'rekaclient.scenes', findProperty('rekaclient.scenes') ?: ''
             property 'rekaclient.part', findProperty('rekaclient.part') ?: ''
-            programArgs '--width', '1280', '--height', '720'
+            programArgs '--width', findProperty('rekaclient.width') ?: '1280', '--height', findProperty('rekaclient.height') ?: '720'
             runDir "build/run/gametest${findProperty('rekaclient.run') ?: ''}" // Another folder for each game that runs at the same time
         }
     }
