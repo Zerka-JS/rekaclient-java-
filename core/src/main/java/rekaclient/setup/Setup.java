@@ -64,7 +64,10 @@ public final class Setup {
         if (!Files.exists(lists[0]) && !Files.exists(lists[1]))
             throw new IOException(IS_FRENCH ? "Minecraft n'a pas été trouvé dans " + game + ".\nOuvre une fois le launcher de Minecraft, puis réessaie." : "Minecraft was not found in " + game + ".\nOpen the launcher of Minecraft once, then try again.");
 
-        String description = download(settings.getProperty("description"));
+        String address = settings.getProperty("description"), description;
+        if (address.startsWith("/")) { // In this file
+            try (InputStream file = Setup.class.getResourceAsStream(address)) { description = new String(read(file), StandardCharsets.UTF_8); }
+        } else description = download(address);
         // A folder of its own for the mods: the ones of the other versions would stop the game
         Path mods = game.resolve("rekaclient").resolve(minecraft).resolve("mods").toAbsolutePath();
         Files.createDirectories(mods);
@@ -73,13 +76,13 @@ public final class Setup {
 
         Path version = game.resolve("versions").resolve(id);
         Files.createDirectories(version);
-        write(version.resolve(id + ".json"), describe(description, id, mods));
+        write(version.resolve(id + ".json"), describe(description, id, mods, settings.getProperty("options") == null));
 
         String icon;
         try (InputStream picture = Setup.class.getResourceAsStream("/assets/rekaclient/icon.png")) { icon = Base64.getEncoder().encodeToString(read(picture)); }
         String now = Instant.now().toString();
         String profile = "\"" + id + "\": {\"name\": \"RekaClient " + minecraft + "\", \"type\": \"custom\", \"created\": \"" + now + "\", \"lastUsed\": \"" + now
-            + "\", \"lastVersionId\": \"" + id + "\", \"icon\": \"data:image/png;base64," + icon + "\"}";
+            + "\", \"lastVersionId\": \"" + id + (settings.getProperty("options") == null ? "" : "\", \"javaArgs\": \"" + settings.getProperty("options")) + "\", \"icon\": \"data:image/png;base64," + icon + "\"}";
         for (Path list : lists) {
             if (!Files.exists(list)) continue;
             String before = new String(Files.readAllBytes(list), StandardCharsets.UTF_8), after = addProfile(before, id, profile);
@@ -89,11 +92,15 @@ public final class Setup {
         }
     }
 
-    /** The description that Fabric gives, with our name and our folder. */
-    static String describe(String fabric, String id, Path mods) throws IOException {
+    /**
+     * The description that Fabric gives, with our name and our folder. The launcher does not start the versions before 1.13 with "arguments":
+     * for them, the folder is in the options of the profile.
+     */
+    static String describe(String fabric, String id, Path mods, boolean hasArguments) throws IOException {
         String named = fabric.replaceFirst("\"id\"\\s*:\\s*\"[^\"]*\"", Matcher.quoteReplacement("\"id\": \"" + id + "\""));
         Matcher options = Pattern.compile("\"jvm\"\\s*:\\s*\\[").matcher(named);
-        if (named.equals(fabric) || !options.find()) throw new IOException(IS_FRENCH ? "La réponse du site de Fabric n'est pas celle attendue." : "The answer of the site of Fabric is not the expected one.");
+        if (named.equals(fabric) || options.find() != hasArguments) throw new IOException(IS_FRENCH ? "La réponse du site de Fabric n'est pas celle attendue." : "The answer of the site of Fabric is not the expected one.");
+        if (!hasArguments) return named;
         String folder = "\"-Dfabric.modsFolder=" + escape(mods.toString()) + "\"";
         return named.substring(0, options.end()) + folder + (named.substring(options.end()).trim().startsWith("]") ? "" : ",") + named.substring(options.end());
     }

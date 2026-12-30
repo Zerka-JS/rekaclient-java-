@@ -37,13 +37,26 @@ namespace {
         return text;
     }
 
+    /// The launcher of Minecraft does not start the versions before 1.13 with "arguments": for them, the options are in the profile.
+    bool hasArguments(const Json& version) { return version.contains("arguments"); }
+
     /// The description that Fabric gives, with our name and our folder of mods.
-    std::string describe(const std::string_view fabric, const std::string& id, const std::filesystem::path& mods) {
-        Json version = Json::parse(fabric);
+    std::string describe(Json version, const std::string& id, const std::filesystem::path& mods) {
         version["id"] = id;
-        auto& options = version.at("arguments")["jvm"];
-        options.insert(options.begin(), "-Dfabric.modsFolder=" + toUtf8(mods));
+        if (hasArguments(version)) {
+            auto& options = version["arguments"]["jvm"];
+            options.insert(options.begin(), "-Dfabric.modsFolder=" + toUtf8(mods));
+        }
         return version.dump();
+    }
+
+    /// The options of Java in the profile. The usual ones of the launcher come first, as it forgets them when there are others.
+    /// The folder starts from the one of the game, where the launcher starts Java: a path with spaces could be cut.
+    void setOptions(Json& profile, const std::string& name) {
+        const std::string known = profile.contains("javaArgs") && profile["javaArgs"].is_string() ? profile["javaArgs"].get<std::string>() : "";
+        if (known.contains("-Dfabric.modsFolder=")) return;
+        profile["javaArgs"] = (known.empty() ? "-Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M" : known)
+            + " -Dfabric.modsFolder=rekaclient/" + name + "/mods";
     }
 }
 
@@ -59,7 +72,8 @@ Install::Result Install::install(const Version& version) {
     const std::string name(wideName.begin(), wideName.end()), id = "rekaclient-" + name;
     const std::filesystem::path mods = game / L"rekaclient" / wideName / L"mods"; // The mods of the other versions would stop the game
     put(mods / L"rekaclient.jar", Files::resource(version.client));
-    put(game / L"versions" / id / (id + ".json"), describe(Files::resource(version.description), id, mods));
+    const Json description = Json::parse(Files::resource(version.description));
+    put(game / L"versions" / id / (id + ".json"), describe(description, id, mods));
 
     const bool isOpen = Game::isLauncherOpen(); // It would write its own list over ours
     bool isThere = false;
@@ -76,6 +90,7 @@ Install::Result Install::install(const Version& version) {
         const std::string now = std::format("{:%FT%T}Z", std::chrono::floor<std::chrono::milliseconds>(std::chrono::system_clock::now()));
         auto& profile = profiles[id]; // What the player changed there stays
         if (profile.is_null()) profile = {{"created", now}, {"icon", "data:image/png;base64," + base64(Files::resource(IDR_ICON))}, {"name", "RekaClient " + name}, {"type", "custom"}};
+        if (!hasArguments(description)) setOptions(profile, name);
         profile["lastVersionId"] = id;
         profile["lastUsed"] = now; // The launcher shows the last one first
         std::filesystem::path copy = list;

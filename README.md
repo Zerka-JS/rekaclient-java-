@@ -1,6 +1,6 @@
 # RekaClient pour Minecraft Java
 
-Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/1337133713377/RekaClient), pour Minecraft Java **26.4.1**.
+Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/1337133713377/RekaClient), pour Minecraft Java **26.4.1** et **1.8.9**.
 
 > Ce n'est pas un produit officiel de Minecraft. Mojang et Microsoft ne l'ont pas approuvé et n'y sont pas associés.
 > RekaClient est une version modifiée de [Flarial Client](https://github.com/flarialmc/dll-oss). L'équipe de Flarial ne s'en occupe pas : ne lui signale pas les problèmes d'ici.
@@ -10,16 +10,16 @@ Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/13
 ## Installer
 
 1. Télécharge `RekaclientJava.exe` et mets-le où tu veux, par exemple sur le bureau. Il n'y a rien d'autre à installer.
-2. Ouvre-le, choisis tes cosmétiques, puis clique sur **Jouer**.
-3. Le launcher de Minecraft s'ouvre : vérifie que **RekaClient 26.4.1** est choisi à côté du bouton, puis clique sur **JOUER**. S'il était déjà ouvert, Rekaclient le ferme et le rouvre, sinon il ne verrait pas la nouvelle version.
+2. Ouvre-le, choisis ta version de Minecraft et tes cosmétiques, puis clique sur **Jouer**.
+3. Le launcher de Minecraft s'ouvre : vérifie que **RekaClient 26.4.1** ou **RekaClient 1.8.9** est choisi à côté du bouton, puis clique sur **JOUER**. S'il était déjà ouvert, Rekaclient le ferme et le rouvre, sinon il ne verrait pas la nouvelle version.
 
 C'est le launcher de Minecraft qui connaît ton compte : Rekaclient ne te demande jamais ton mot de passe. Il faut donc l'avoir ouvert au moins une fois, avec un compte qui possède Minecraft Java.
 
 Windows peut dire qu'il ne connaît pas l'éditeur, car le programme n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ».
 
-Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes dans le lanceur arrive tout de suite dans le jeu, et l'inverse aussi. Pour ajouter d'autres mods Fabric, mets-les dans `.minecraft/rekaclient/26.4.1/mods`.
+Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes dans le lanceur arrive tout de suite dans le jeu, et l'inverse aussi. Pour ajouter d'autres mods Fabric, mets-les dans `.minecraft/rekaclient/26.4.1/mods` ou `.minecraft/rekaclient/1.8.9/mods`. OptiFine et les mods Forge ne marchent pas avec.
 
-**Sur Mac et Linux**, il n'y a pas le lanceur : ferme le launcher de Minecraft, double-clique sur `rekaclient-mc26.4.1.jar` et accepte. Les cosmétiques se choisissent dans le menu du jeu. Il faut Java pour ouvrir ce fichier.
+**Sur Mac et Linux**, il n'y a pas le lanceur : ferme le launcher de Minecraft, double-clique sur `rekaclient-mc26.4.1-….jar` ou `rekaclient-mc1.8.9-….jar` et accepte. Les cosmétiques se choisissent dans le menu du jeu. Il faut Java pour ouvrir ce fichier.
 
 ## Dans le jeu
 
@@ -34,10 +34,10 @@ Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes 
 GitHub compile chaque changement : les fichiers sont en bas de chaque page de l'onglet **Actions**. Chez toi, il faut Java 25 et Gradle 9.8 :
 
 ```sh
-gradle :versions:26.4.1:build   # versions/26.4.1/build/libs
+gradle build   # versions/26.4.1/build/libs et versions/1.8.9/build/libs
 ```
 
-Le lanceur contient ce fichier, il se compile donc après. Sur Linux, avec CMake et MinGW (`g++-mingw-w64-x86-64-posix`) :
+Le lanceur contient ces fichiers, il se compile donc après. Sur Linux, avec CMake et MinGW (`g++-mingw-w64-x86-64-posix`) :
 
 ```sh
 cmake -S launcher -B launcher/build --toolchain mingw.cmake
@@ -46,7 +46,9 @@ cmake --build launcher/build    # launcher/build/RekaclientJava.exe
 
 Il reprend l'interface et les cosmétiques de la version Bedrock, que CMake télécharge depuis [son dépôt](https://github.com/1337133713377/RekaClient). Pour qu'il propose une mise à jour aux joueurs : change `version` dans `gradle.properties` et dans `launcher/CMakeLists.txt`, pousse, puis **Actions** → **Build** → **Run workflow** en cochant la case. GitHub publie alors la *release* que le lanceur cherche.
 
-`gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`.
+`gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`. `gradle :versions:1.8.9:runGametest` fait pareil pour la 1.8.9, sur Linux, avec `xdotool` et Java 8 (`-Prekaclient.java8=/chemin/bin/java`).
+
+La 1.8.9 n'a pas de noms officiels ni de Fabric officiel : ceux de `versions/1.8.9/mappings` viennent de [Legacy Fabric](https://github.com/Legacy-Fabric/yarn), et le jeu démarre avec le chargeur habituel de Fabric.
 
 ## Licence
 
