@@ -20,6 +20,18 @@ public final class Selection {
     public Item get(Slot slot) { return chosen[slot.ordinal()]; }
     public void set(Slot slot, Item item) { chosen[slot.ordinal()] = item; }
 
+    public Selection copy() {
+        Selection copy = new Selection();
+        System.arraycopy(chosen, 0, copy.chosen, 0, chosen.length);
+        copy.onEveryone = onEveryone;
+        copy.inspects = inspects;
+        copy.holdsLikeCs = holdsLikeCs;
+        copy.handFov = handFov;
+        copy.titleScreen = titleScreen;
+        copy.fewerParticles = fewerParticles;
+        return copy;
+    }
+
     public boolean wearsSomething() {
         for (Slot slot : Slot.WORN) if (get(slot) != null) return true;
         return false;

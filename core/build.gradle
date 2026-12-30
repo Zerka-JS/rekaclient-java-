@@ -17,4 +17,6 @@ tasks.withType(JavaCompile).configureEach {
 test {
     useJUnitPlatform()
     testLogging { exceptionFormat = 'full' }
+    systemProperty 'java.awt.headless', 'true'
+    if (project.hasProperty('pictures')) systemProperty 'pictures', project.pictures // -Ppictures=<folder>: to look at the menu
 }

@@ -47,7 +47,7 @@ public final class Preview {
         if (!item.slot.isInHand()) return fill(Catalog.model(item), size, item.slot.isBehind() ? 160 : -30, item.slot == Slot.AURA ? 28 : 10, new Vec3(0, 20, 0), Matrix.IDENTITY, 0.4);
         Item knife = item.slot == Slot.KNIFE ? item : selection.get(Slot.KNIFE), finish = item.slot == Slot.FINISH ? item : selection.get(Slot.FINISH);
         if (knife == null) knife = Catalog.items(Slot.KNIFE).get(0);
-        return fill(Knives.model(knife, finish, Tier.DIAMOND), size, 14, 0, new Vec3(0, 8, 0), Matrix.move(0, 8, 0).times(Matrix.turnZ(-40)).times(Matrix.move(0, -8, 0)), 0);
+        return fill(Knives.once(knife, finish, Tier.DIAMOND), size, 14, 0, new Vec3(0, 8, 0), Matrix.move(0, 8, 0).times(Matrix.turnZ(-40)).times(Matrix.move(0, -8, 0)), 0);
     }
 
     static Image alone(Model knife, int size) {

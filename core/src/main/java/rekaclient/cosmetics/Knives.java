@@ -24,6 +24,15 @@ public final class Knives {
     public static Model model(Item knife, Item finish, Tier tier) { return pair(knife, finish, tier, false); }
     public static Model simpleModel(Item knife, Item finish, Tier tier) { return pair(knife, finish, tier, true); }
 
+    /** For a small picture: it does not push the knives of the players out of the memory. */
+    static Model once(Item knife, Item finish, Tier tier) {
+        synchronized (KNOWN) {
+            Model known = KNOWN.get(knife.id + "/" + (finish == null ? "" : finish.id) + "/" + tier);
+            if (known != null) return known;
+        }
+        return build(knife, finish, tier, false, null);
+    }
+
     private static Model pair(Item knife, Item finish, Tier tier, boolean isSimple) {
         String key = knife.id + "/" + (finish == null ? "" : finish.id) + "/" + tier;
         synchronized (KNOWN) {

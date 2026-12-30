@@ -1,0 +1,119 @@
+package rekaclient;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import rekaclient.game.Game;
+import rekaclient.game.Key;
+
+/** A game without a game: remembers what it is asked. */
+final class FakeGame extends Game {
+    final Path folder;
+    final Set<Key> down = EnumSet.noneOf(Key.class);
+    final Set<Control> held = EnumSet.noneOf(Control.class);
+    final List<String> said = new ArrayList<>(), told = new ArrayList<>();
+    boolean isFrench;
+    int menuOpened, menuClosed, warnings;
+
+    FakeGame(Path folder) {
+        this.folder = folder;
+        width = 1920;
+        height = 1080;
+        fps = 240;
+        isInWorld = true;
+        x = 120.4;
+        y = eyeY = 64;
+        z = -33.7;
+        eyeY += 1.62;
+        yaw = 40;
+        ping = 23;
+        level = 30;
+        saturation = 7;
+        food = 15;
+        hand.id = "diamond_sword";
+        hand.name = "Diamond Sword";
+        hand.count = 1;
+        hand.left = 1200;
+        hand.most = 1561;
+        items.put("arrow", 64);
+        items.put("golden_apple", 5);
+        targetName = "Grass Block";
+        targetId = "grass_block";
+        targetBoxes = Arrays.asList(new double[]{1, 2, 3, 2, 3, 4});
+        Effect speed = new Effect();
+        speed.id = "speed";
+        speed.name = "Speed";
+        speed.level = 2;
+        speed.ticks = 1234;
+        effects = Arrays.asList(speed);
+        List<Entity> all = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            Entity entity = new Entity();
+            entity.id = i;
+            entity.x = i * 3;
+            entity.width = 0.6f;
+            entity.height = 1.8f;
+            entity.eyes = 1.62f;
+            entity.lookZ = 1;
+            entity.isAlive = i < 2;
+            entity.fuse = i == 2 ? 50 : -1;
+            all.add(entity);
+        }
+        entities = all;
+        for (String name : new String[]{"Alex", "Steve"}) {
+            Person person = new Person();
+            person.name = person.shown = name;
+            person.ping = 50;
+            if (people.isEmpty()) people = new ArrayList<>();
+            people.add(person);
+        }
+        playerName = "Steve";
+    }
+
+    @Override public Path folder() { return folder; }
+    @Override public String version() { return "test"; }
+    @Override public void say(String text) { said.add(text); }
+    @Override public void tell(String text) { told.add(text); }
+    @Override public void setPerspective(int perspective) { this.perspective = perspective; }
+    @Override public boolean isDown(Control control) { return down.contains(keyOf(control)); }
+    @Override public void hold(Control control, boolean isDown) { if (isDown) held.add(control); else held.remove(control); }
+    @Override public Key keyOf(Control control) {
+        switch (control) {
+            case FORWARD: return Key.W;
+            case BACK: return Key.S;
+            case LEFT: return Key.A;
+            case RIGHT: return Key.D;
+            case JUMP: return Key.SPACE;
+            case SNEAK: return Key.LEFT_SHIFT;
+            case SPRINT: return Key.LEFT_CONTROL;
+            case ATTACK: return Key.MOUSE_LEFT;
+            case USE: return Key.MOUSE_RIGHT;
+            case DROP: return Key.Q;
+            default: return Key.TAB;
+        }
+    }
+    @Override public boolean isDown(Key key) { return down.contains(key); }
+    @Override public String label(Key key) { return key.label(); }
+    @Override public String clipboard() { return "pasted"; }
+    @Override public void setClipboard(String text) {}
+    @Override public void openMenu() {
+        menuOpened++;
+        hasScreen = true;
+    }
+    @Override public void closeMenu() {
+        menuClosed++;
+        hasScreen = false;
+    }
+    @Override public void playClick() {}
+    @Override public void playWarning() { warnings++; }
+    @Override public float[] project(double x, double y, double z) { return new float[]{900, 400}; }
+    @Override public void showHurt(int entity) {}
+    @Override public void showCritical(int entity, int times) {}
+    @Override public void reloadWorld() {}
+    @Override public void setGuiScale(int scale) {}
+    @Override public boolean wearSkinOf(String name, boolean isSaved) { return name.isEmpty(); }
+    @Override public boolean isFrench() { return isFrench; }
+}
