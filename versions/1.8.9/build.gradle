@@ -1,0 +1,54 @@
+import net.fabricmc.loom.api.mappings.intermediate.IntermediateMappingsProvider
+import java.nio.file.Files
+import java.nio.file.Path
+
+// RekaClient for Minecraft 1.8.9. The common part goes inside of the jar.
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.19.7' }
+
+evaluationDependsOn(':core')
+
+base { archivesName = 'rekaclient-mc1.8.9' }
+
+/** Fabric has no names for the old versions: the ones of Legacy Fabric are in this folder. */
+abstract class OldNames extends IntermediateMappingsProvider {
+    abstract RegularFileProperty getJar()
+
+    @Override String getName() { 'legacy-fabric-v2' }
+
+    @Override void provide(Path target) {
+        if (Files.exists(target)) return
+        new java.util.zip.ZipFile(jar.get().asFile).withCloseable { it.getInputStream(it.getEntry('mappings/mappings.tiny')).withCloseable { names -> Files.copy(names, target) } }
+    }
+}
+
+loom {
+    setIntermediateMappingsProvider(OldNames) { jar = file('mappings/intermediary-1.8.9.jar') }
+    runs { client { client() } }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.8.9'
+    mappings loom.layered { mappings(file('mappings/yarn-1.8.9.jar')) }
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation project(':core')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:-options']
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: version }
+}
+
+jar {
+    from project(':core').sourceSets.main.output
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_rekaclient' } }
+    from(rootProject.file('THIRD_PARTY.md')) { rename { 'THIRD_PARTY_rekaclient.md' } }
+    manifest { attributes 'Main-Class': 'rekaclient.setup.Setup' } // A double click installs it
+}
+
+remapJar { targetNamespace = 'official' } // The game starts with its own names: nothing else to download

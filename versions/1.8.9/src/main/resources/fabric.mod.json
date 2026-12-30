@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "rekaclient",
+  "version": "${version}",
+  "name": "RekaClient",
+  "description": "RekaClient for Minecraft Java: cosmetics, knives and mods.",
+  "license": "AGPL-3.0",
+  "icon": "assets/rekaclient/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["rekaclient.legacy.Start"] },
+  "mixins": ["rekaclient.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.8.9" }
+}

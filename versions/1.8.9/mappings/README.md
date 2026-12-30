@@ -1,0 +1,1 @@
+The names of the code of Minecraft 1.8.9, by [Legacy Fabric](https://github.com/Legacy-Fabric) (CC0): `yarn` from the branch `v2` of `yarn`, `intermediary` from the branch `v2` of `Legacy-Intermediaries`, put together in the usual format by `make.py`.
