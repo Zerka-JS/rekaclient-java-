@@ -1,6 +1,11 @@
 package rekaclient.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,4 +27,13 @@ abstract class MinecraftMixin {
 
     @Inject(method = "close", at = @At("HEAD"))
     private void reka$end(CallbackInfo info) { Reka.save(); }
+
+    @WrapMethod(method = "startAttack")
+    private boolean reka$limitLeft(Operation<Boolean> original) { return Reka.mods.clickLimit.allows(true) && original.call(); }
+
+    @WrapMethod(method = "startUseItem")
+    private void reka$limitRight(Operation<Void> original) { if (Reka.mods.clickLimit.allows(false)) original.call(); }
+
+    @WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;dropItem(Lnet/minecraft/client/player/LocalPlayer;Z)V"))
+    private void reka$keepItem(MultiPlayerGameMode mode, LocalPlayer player, boolean isAll, Operation<Void> original) { if (Reka.mods.lock.allowsDrop()) original.call(mode, player, isAll); }
 }

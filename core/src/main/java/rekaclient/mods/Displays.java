@@ -35,7 +35,7 @@ public final class Displays {
         private double last;
 
         Keystrokes() {
-            super("Keystrokes", "Displays real-time information about your WASD and mouse inputs.", "keystrokes", 0.01f, 0.8f);
+            super("Keystrokes", "Displays real-time information about your WASD and mouse inputs.", "keystrokes", 0.99f, 0.82f);
             title("Main");
             scaleOption(1);
             boxOptions(11);
@@ -115,7 +115,7 @@ public final class Displays {
         private float lastYaw, lastPitch, moveX, moveY;
 
         Mousestrokes() {
-            super("Mouse Strokes", "Visualizes your camera/mouse movement.", "cursor", 0.14f, 0.8f);
+            super("Mouse Strokes", "Visualizes your camera/mouse movement.", "cursor", 0.87f, 0.82f);
             title("Main");
             scaleOption(1);
             boxOptions(11);
@@ -491,7 +491,7 @@ public final class Displays {
         private final List<Sound> sounds = new ArrayList<>();
 
         Captions() {
-            super("Subtitles", "Adds Audio Subtitles.", "captions", 0.99f, 0.93f);
+            super("Subtitles", "Adds Audio Subtitles.", "captions", 0.99f, 0.98f);
             title("Main");
             scaleOption(1);
             isRaw = toggle("Raw Mode", "For example, shows mob.panda.idle.worried instead of 'Panda whimpers'", false);

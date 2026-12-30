@@ -4,6 +4,9 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import rekaclient.Reka;
 import rekaclient.draw.Ribbons;
@@ -13,6 +16,7 @@ import rekaclient.game.Key;
 public final class InGame {
     private static final Minecraft MINECRAFT = Minecraft.getInstance();
     private static JavaGame game;
+    private static boolean hears;
 
     private InGame() {}
 
@@ -34,7 +38,18 @@ public final class InGame {
         Pictures.ALL.begin(Reka.time());
         game.readFrame(clock);
         if (game.isInWorld) Reka.frame();
+        else Filters.forget();
+        Tints.update();
+        if (!hears) { // Not at the start: the game makes its sounds later
+            hears = true;
+            MINECRAFT.getSoundManager().addListener(InGame::hear);
+        }
         FirstPerson.update(MINECRAFT.player, clock.getGameTimeDeltaPartialTick(true), MINECRAFT.isPaused());
+    }
+
+    private static void hear(SoundInstance sound, WeighedSoundEvents event, float range, boolean isLoaded) {
+        String caption = event.getSubtitle() == null ? "" : event.getSubtitle().getString();
+        Reka.mods.captions.hear(sound.getIdentifier().getPath(), caption, sound.isRelative() ? game.x : sound.getX(), sound.isRelative() ? game.z : sound.getZ());
     }
 
     /** Once the game knows where the camera is and what the player looks at. */
@@ -64,6 +79,10 @@ public final class InGame {
 
     public static void drawWorld(DrawableGizmoPrimitives behind, DrawableGizmoPrimitives onTop) {
         if (game.isInWorld && !game.isHudHidden) Reka.drawWorld(new Shapes(behind, onTop));
+    }
+
+    public static boolean showsOwnName(Entity entity) {
+        return entity == MINECRAFT.player && Reka.mods.nametag.isOn() && Reka.mods.nametag.showsOwn.isOn && !MINECRAFT.options.getCameraType().isFirstPerson() && !MINECRAFT.gui.hud.isHidden() && MINECRAFT.gui.screen() == null;
     }
 
     // ---------- Keys

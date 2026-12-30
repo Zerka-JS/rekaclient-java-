@@ -11,20 +11,20 @@ import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2f;
 import rekaclient.cosmetics.Texture;
 import rekaclient.draw.Canvas;
 
 /** Draws our flat shapes with the interface of the game. */
 final class Flat implements Canvas.Surface {
     /** The shapes wait until the game draws its interface: they have their own copy of the corners. */
-    private record Shapes(float[] corners, int[] colors, float scale, TextureSetup textureSetup, ScreenRectangle bounds) implements GuiElementRenderState {
+    private record Shapes(float[] corners, int[] colors, Matrix3x2f place, TextureSetup textureSetup, ScreenRectangle scissorArea, ScreenRectangle bounds) implements GuiElementRenderState {
         @Override public void buildVertices(VertexConsumer out) {
             for (int i = 0; i < colors.length; i++)
-                out.addVertex(corners[i * 4] * scale, corners[i * 4 + 1] * scale, 0).setUv(corners[i * 4 + 2], corners[i * 4 + 3]).setColor(colors[i]);
+                out.addVertexWith2DPose(place, corners[i * 4], corners[i * 4 + 1]).setUv(corners[i * 4 + 2], corners[i * 4 + 3]).setColor(colors[i]);
         }
 
         @Override public GuiPipeline pipeline() { return GuiPipeline.TEXTURED; }
-        @Override public ScreenRectangle scissorArea() { return null; }
     }
 
     private final GuiGraphicsExtractor graphics;
@@ -48,7 +48,11 @@ final class Flat implements Canvas.Surface {
         int x = (int) Math.floor(left * scale), y = (int) Math.floor(top * scale);
         ScreenRectangle bounds = new ScreenRectangle(x, y, (int) Math.ceil(right * scale) - x + 1, (int) Math.ceil(bottom * scale) - y + 1);
         var picture = Pictures.ALL.get(texture).resources();
-        graphics.guiRenderState.addGuiElement(new Shapes(places, java.util.Arrays.copyOf(colors, count), scale, TextureSetup.singleTexture(picture.textureView(), picture.sampler()), bounds));
+        ScreenRectangle area = graphics.scissorStack.peek(), seen = bounds.transformMaxBounds(graphics.pose());
+        if (area != null) seen = seen.intersection(area);
+        if (seen == null) return;
+        Matrix3x2f place = new Matrix3x2f(graphics.pose()).scale(scale);
+        graphics.guiRenderState.addGuiElement(new Shapes(places, java.util.Arrays.copyOf(colors, count), place, TextureSetup.singleTexture(picture.textureView(), picture.sampler()), area, seen));
     }
 
     @Override public void item(Object item, float x, float y, float size, boolean hasCount) {

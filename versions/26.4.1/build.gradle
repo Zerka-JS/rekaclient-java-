@@ -32,7 +32,7 @@ loom {
             property 'fabric.client.gametest'
             property 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
             property 'rekaclient.scenes', findProperty('rekaclient.scenes') ?: ''
-            runDir 'build/run/gametest'
+            runDir "build/run/gametest${findProperty('rekaclient.run') ?: ''}" // Another folder for each game that runs at the same time
         }
     }
 }

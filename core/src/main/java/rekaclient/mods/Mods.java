@@ -164,8 +164,8 @@ public final class Mods {
         lock = add(new Controls.Lock());
 
         // The keys
-        add(new Controls.Hold("Toggle Sprint", "Automatically sprints for you!!!", "auto_sprint", Control.SPRINT, "Sprinting", 0.9f));
-        add(new Controls.Hold("Toggle Sneak", "No need to hold down your sneak key.", "slowly", Control.SNEAK, "Sneaking", 0.86f));
+        add(new Controls.Hold("Toggle Sprint", "Automatically sprints for you!!!", "auto_sprint", Control.SPRINT, "Sprinting", 0.985f));
+        add(new Controls.Hold("Toggle Sneak", "No need to hold down your sneak key.", "slowly", Control.SNEAK, "Sneaking", 0.94f));
         add(new Controls.NullMovement());
         add(new Controls.Handling());
         clickLimit = add(new Controls.ClickLimit());

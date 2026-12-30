@@ -149,7 +149,7 @@ public final class JavaGame extends Game {
             var camera = renderer.gameRenderState().levelRenderState.cameraRenderState;
             PoseStack steps = new PoseStack();
             renderer.bobHurt(camera, steps);
-            if (minecraft.options.bobView().get()) renderer.bobView(camera, steps);
+            if (minecraft.options.bobView().get() && !Reka.mods.calmBobbing.isOn()) renderer.bobView(camera, steps);
             view.set(camera.projectionMatrix).mul(steps.last().pose()).mul(camera.viewRotationMatrix);
         }
         Vector4f place = view.transform(new Vector4f((float) (toX - eyeX), (float) (toY - eyeY), (float) (toZ - eyeZ), 1));
@@ -219,7 +219,7 @@ public final class JavaGame extends Game {
         for (PlayerInfo info : infos) {
             Person person = new Person();
             person.name = info.getProfile().name();
-            person.shown = Texts.coded(minecraft.gui.hud.getTabList().getNameForDisplay(info));
+            person.shown = Names.hide(Texts.coded(minecraft.gui.hud.getTabList().getNameForDisplay(info)));
             person.ping = info.getLatency();
             person.face = info.getSkin();
             list.add(person);

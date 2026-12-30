@@ -56,6 +56,16 @@ public final class FirstPerson {
         return Reka.mods.blockHit.isOn() && Minecraft.getInstance().options.keyUse.isDown() && Tier.ofSword(JavaGame.id(held)) != null && !player.isUsingItem();
     }
 
+    /** For the swords of the game: as when they could block. */
+    public static void guard(PoseStack place, int side) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !isBlockHitting(player, player.getMainHandItem())) return;
+        place.translate(side * -0.14142136f, 0.08f, 0.14142136f);
+        place.rotateDegrees(Axis.XP, -102.25f);
+        place.rotateDegrees(Axis.YP, side * 13.365f);
+        place.rotateDegrees(Axis.ZP, side * 78.05f);
+    }
+
     public static boolean isHidden() { return Reka.mods.zoom.hidesHand() || !Reka.mods.rendering.shows(Reka.mods.rendering.hand); }
 
     /** What the mods do to the hand, before anything is drawn in it. */

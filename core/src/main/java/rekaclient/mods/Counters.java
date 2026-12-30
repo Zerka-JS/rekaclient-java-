@@ -311,7 +311,7 @@ public final class Counters {
         private final Option.Bind copy;
 
         Coordinates() {
-            super("Coordinates", "Shows your XYZ position in game.", "coordinates", 0.01f, 0.98f);
+            super("Coordinates", "Shows your XYZ position in game.", "coordinates", 0.16f, 0.985f);
             title("Position");
             hasDecimals = toggle("Show Decimals", "", false);
             decimals = whole("Number of Decimals", "", 2, 1, 6);
