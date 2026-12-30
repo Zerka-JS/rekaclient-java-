@@ -70,6 +70,10 @@ public final class PlayTest implements ClientModInitializer, Runnable {
             pause(500);
             picture("title-night");
         }
+        if (scenes.contains("guest")) {
+            guest();
+            return;
+        }
         on(() -> {
             minecraft().options.pauseOnLostFocus = false;
             LevelInfo info = new LevelInfo(1, LevelInfo.GameMode.field_9220, false, false, LevelGeneratorType.FLAT).enableCommands();
@@ -82,6 +86,9 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         ticks(40);
         if (scenes.contains("knives")) knives();
         if (scenes.contains("moves")) moves();
+        if (scenes.contains("all")) all();
+        if (scenes.contains("pages")) pages();
+        if (scenes.contains("host")) host();
         if (scenes.contains("worn")) worn();
         if (scenes.contains("menu")) menu();
         if (scenes.contains("launcher")) launcher();
@@ -280,6 +287,117 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         fight("the views", 0, "REST", () -> { for (int i = 0; i < 3; i++) tool("key", "F5", "sleep", "0.3"); });
         fight("the inventory", 0, "REST", () -> { tool("key", "e", "sleep", "0.7", "key", "Escape"); });
         fight("a walk", 0, "REST", () -> tool("keydown", "s", "sleep", "1", "key", "space", "sleep", "1", "keyup", "s"));
+    }
+
+    /** Every cosmetic, one after the other. The game writes what the graphics card does not like. */
+    private void all() throws Exception {
+        look(1);
+        give("minecraft:diamond_sword");
+        for (Slot slot : Slot.values()) {
+            if (slot == Slot.FINISH) wear(Slot.KNIFE, "karambit");
+            List<Item> items = Catalog.items(slot);
+            for (int i = 0; i < items.size(); i++) {
+                wear(slot, items.get(i).id);
+                ticks(2);
+                if (i % 12 == 0) picture("all-" + slot.name().toLowerCase() + "-" + items.get(i).id);
+            }
+            LogManager.getLogger("PlayTest").info("ALL " + slot + ": " + items.size());
+            wear(slot, null);
+        }
+    }
+
+    private void pages() throws Exception {
+        press("k");
+        await(() -> minecraft().currentScreen instanceof MenuScreen, "The key does not open the menu");
+        java.lang.reflect.Method go = null;
+        for (java.lang.reflect.Method method : Reka.menu.getClass().getDeclaredMethods()) if (method.getName().equals("go")) go = method;
+        go.setAccessible(true);
+        final java.lang.reflect.Method method = go;
+        for (Object page : go.getParameterTypes()[0].getEnumConstants()) {
+            on(() -> {
+                try {
+                    if (page.toString().equals("OPTIONS")) {
+                        java.lang.reflect.Method show = Reka.menu.getClass().getDeclaredMethod("showOptions", Module.class);
+                        show.setAccessible(true);
+                        show.invoke(Reka.menu, mod("Keystrokes"));
+                    } else method.invoke(Reka.menu, page);
+                } catch (Exception problem) {
+                    throw new AssertionError(problem);
+                }
+            });
+            pause(2500);
+            picture("page-" + page.toString().toLowerCase());
+        }
+        on(() -> Reka.game.closeMenu());
+        pause(500);
+    }
+
+    // Two games that play together: one opens its world to the other one
+
+    private static java.nio.file.Path meeting() { return minecraft().runDirectory.toPath().toAbsolutePath().normalize().resolveSibling("meeting.txt"); }
+
+    private void host() throws Exception {
+        String port = get(() -> {
+            minecraft().getServer().setOnlineMode(false); // The players of the test have no account
+            return minecraft().getServer().method_3763(LevelInfo.GameMode.field_9215, true);
+        });
+        command("gamerule doMobSpawning false");
+        command("tp @p 0 4 0 0 0");
+        command("setworldspawn 0 4 3");
+        Files.write(meeting(), port.getBytes(StandardCharsets.UTF_8));
+        long end = System.currentTimeMillis() + 90000;
+        while (get(() -> minecraft().world.field_9228.size()) < 2) {
+            check(System.currentTimeMillis() < end, "Nobody came");
+            Thread.sleep(200);
+        }
+        for (Slot slot : Slot.WORN) wear(slot, Catalog.items(slot).get(1).id);
+        wear(Slot.KNIFE, "karambit");
+        String other = get(() -> minecraft().world.field_9228.stream().filter(player -> player != minecraft().player).findFirst().get().getGameProfile().getName());
+        command("tp " + other + " 0 4 4 180 0");
+        command("give " + other + " diamond_sword");
+        command("replaceitem entity " + other + " slot.armor.chest diamond_chestplate");
+        give("minecraft:diamond_sword");
+        ticks(60);
+        picture("other-usual");
+        on(() -> Reka.cosmetics.onEveryone = true);
+        ticks(20);
+        picture("other-worn");
+        tool("keydown", "Tab");
+        ticks(10);
+        picture("other-list");
+        tool("keyup", "Tab");
+        ticks(100);
+        picture("other-chat");
+        Files.delete(meeting());
+        ticks(60);
+    }
+
+    private void guest() throws Exception {
+        while (!Files.exists(meeting()) || Files.size(meeting()) == 0) Thread.sleep(200);
+        int port = Integer.parseInt(new String(Files.readAllBytes(meeting()), StandardCharsets.UTF_8).trim());
+        on(() -> {
+            minecraft().options.pauseOnLostFocus = false;
+            minecraft().setScreen(new net.minecraft.client.gui.screen.ConnectScreen(minecraft().currentScreen, minecraft(), "127.0.0.1", port));
+        });
+        long end = System.currentTimeMillis() + 60000;
+        while (minecraft().player == null || minecraft().currentScreen != null) {
+            check(System.currentTimeMillis() < end, "Could not join: " + minecraft().currentScreen);
+            Thread.sleep(100);
+        }
+        wear(Slot.KNIFE, "butterfly");
+        ticks(80);
+        picture("guest-usual");
+        on(() -> minecraft().player.sendChatMessage("gg, well played"));
+        for (int i = 0; i < 20 && Files.exists(meeting()); i++) {
+            tool("click", "1", "sleep", "0.3");
+            if (i == 8) picture("guest-hits");
+        }
+        picture("guest-end");
+        for (long stop = System.currentTimeMillis() + 40000; Files.exists(meeting()) && System.currentTimeMillis() < stop; ) Thread.sleep(200);
+        end = System.currentTimeMillis() + 40000;
+        while (minecraft().player != null && System.currentTimeMillis() < end) Thread.sleep(200); // The host leaves
+        pause(1000);
+        picture("guest-left");
     }
 
     private void worn() throws Exception {
