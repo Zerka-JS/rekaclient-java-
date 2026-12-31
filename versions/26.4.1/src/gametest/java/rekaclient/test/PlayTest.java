@@ -124,7 +124,49 @@ public final class PlayTest implements FabricClientGameTest {
         game.waitTicks(20);
         game.takeScreenshot("menu");
         game.runOnClient(minecraft -> Reka.game.closeMenu());
-        game.waitTicks(10);
+        row("out");
+        game.waitTicks(20);
+        game.takeScreenshot("menu-closed");
+
+        game.runOnClient(minecraft -> Reka.key(Reka.mods.menu.open.key, true));
+        row("in");
+        page("MODS");
+        row("mods");
+        for (String name : List.of("COSMETICS", "CONFIGS", "OPTIONS", "EDIT")) {
+            page(name);
+            game.waitTicks(name.equals("COSMETICS") ? 60 : 20);
+            game.takeScreenshot("page-" + name.toLowerCase());
+        }
+        page("HOME");
+        game.waitTicks(20);
+        // Another screen with a blur of its own, while ours is still going away
+        game.runOnClient(minecraft -> {
+            Reka.game.closeMenu();
+            minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+        });
+        row("inventory");
+        game.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+        game.waitTicks(20);
+    }
+
+    private void row(String name) { for (int i = 0; i < 4; i++) game.takeScreenshot("row-" + name + "-" + i); }
+
+    private void page(String name) {
+        game.runOnClient(minecraft -> {
+            try {
+                Class<?> menu = Reka.menu.getClass();
+                if (name.equals("OPTIONS")) {
+                    var show = menu.getDeclaredMethod("showOptions", rekaclient.module.Module.class);
+                    show.setAccessible(true);
+                    show.invoke(Reka.menu, Reka.mods.find("Keystrokes"));
+                } else for (var go : menu.getDeclaredMethods()) if (go.getName().equals("go")) {
+                    go.setAccessible(true);
+                    for (Object page : go.getParameterTypes()[0].getEnumConstants()) if (page.toString().equals(name)) go.invoke(Reka.menu, page);
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
     }
 
     /** What is chosen in the launcher while the game is open. */

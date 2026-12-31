@@ -36,6 +36,7 @@ public final class InGame {
     /** Before each picture. */
     public static void frame(DeltaTracker clock) {
         Pictures.ALL.begin(Reka.time());
+        Filters.beginPicture();
         game.readFrame(clock);
         if (game.isInWorld) Reka.frame();
         else Filters.forget();

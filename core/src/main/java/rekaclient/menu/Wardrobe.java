@@ -136,18 +136,25 @@ final class Wardrobe {
 
     private void slots(float x, float y, float width) {
         Canvas canvas = ui.canvas;
-        float u = ui.u, gap = 8 * u, wide = (width - 4 * gap) / 5, high = 42 * u;
+        float u = ui.u, gap = 8 * u, high = 42 * u, left = x, spare = 0;
         Slot[] slots = Slot.values();
         for (int i = 0; i < slots.length; i++) {
-            float left = x + i % 5 * (wide + gap), top = y + i / 5 * (high + gap), light = ui.light(slots[i], slot == slots[i] && search.isEmpty()), over = ui.light(slots[i].id, ui.hovers(left, top, wide, high));
-            canvas.round(left, top, wide, high, 13 * u, Colors.mix(Colors.mix(colors().chip.get(), colors().control.get(), over), colors().accent.get(), light));
-            String name = Catalog.name(slots[i], Reka.game.isFrench());
-            canvas.text(name, left + wide / 2, top + high / 2, Canvas.fit(name, wide - 40 * u, 17 * u, true), true, Colors.mix(colors().cardText.get(), colors().text.get(), light), Canvas.CENTER);
-            if (chosen().get(slots[i]) != null) canvas.circle(left + wide - 14 * u, top + high / 2, 4 * u, light > 0.5f ? colors().knob.get() : colors().primary.get());
-            if (!ui.clicks(left, top, wide, high)) continue;
-            slot = slots[i];
-            search = "";
-            scroll.reset();
+            if (i % 5 == 0) { // Five in a row, wider when their name is longer
+                left = x;
+                spare = width - 4 * gap;
+                for (int j = i; j < Math.min(slots.length, i + 5); j++) spare -= Canvas.textWidth(Catalog.name(slots[j], colors().isFrench()), 17 * u, true);
+            }
+            String name = Catalog.name(slots[i], colors().isFrench());
+            float wide = Math.max(60 * u, Canvas.textWidth(name, 17 * u, true) + spare / 5), top = y + i / 5 * (high + gap), light = ui.light(slots[i], slot == slots[i] && search.isEmpty()), over = ui.light(slots[i].id, ui.hovers(left, top, wide, high));
+            canvas.round(left, top, wide, high, high / 2, Colors.mix(Colors.mix(colors().chip.get(), colors().control.get(), over), colors().primary.get(), light));
+            canvas.text(name, left + wide / 2, top + high / 2, Canvas.fit(name, wide - 30 * u, 17 * u, true), true, Colors.mix(colors().cardText.get(), colors().text.get(), Math.max(light, over)), Canvas.CENTER);
+            if (chosen().get(slots[i]) != null) canvas.circle(left + wide - 13 * u, top + 12 * u, 4 * u, light > 0.5f ? colors().knob.get() : colors().primary.get());
+            if (ui.clicks(left, top, wide, high)) {
+                slot = slots[i];
+                search = "";
+                scroll.reset();
+            }
+            left += wide + gap;
         }
     }
 
@@ -181,8 +188,10 @@ final class Wardrobe {
         Slot place = item == null ? slot : item.slot;
         boolean isChosen = chosen().get(place) == item;
         float light = ui.light(item == null ? place + " none" : item, ui.hovers(x, y, width, height)), on = ui.light(item == null ? place + " none on" : item.slot + item.id, isChosen);
-        canvas.round(x, y, width, height, 16 * u, Colors.mix(colors().cardTop.get(), colors().cardIcon.get(), 0.6f * light));
-        if (on > 0) canvas.border(x, y, width, height, 16 * u, Math.max(1.5f, 3 * u), Colors.fade(colors().primary.get(), on));
+        if (light > 0.01f) canvas.glow(x, y + 4 * u, width, height, 14 * u, 16 * u, Colors.fade(0xff000000, 0.45f * light));
+        canvas.round(x, y, width, height, 14 * u, Colors.mix(colors().cardTop.get(), colors().cardIcon.get(), 0.6f * light));
+        canvas.round(x, y, width, height, 14 * u, Colors.fade(colors().primary.get(), 0.16f * on));
+        canvas.border(x, y, width, height, 14 * u, Math.max(1, (1.5f + 1.2f * on) * u), Colors.fade(Colors.mix(colors().cardIcon.get(), colors().primary.get(), on), 0.55f + 0.45f * Math.max(light, on)));
         float size = width - 20 * u;
         if (item != null) {
             Texture texture = thumbnail(item);
@@ -191,7 +200,7 @@ final class Wardrobe {
         } else {
             canvas.icon("stop", x + width * 0.36f, y + height * 0.24f, width * 0.28f, colors().inactive.get());
         }
-        String name = item == null ? ui.write(place == Slot.FINISH ? "Like the sword" : "None") : item.name(Reka.game.isFrench());
+        String name = item == null ? ui.write(place == Slot.FINISH ? "Like the sword" : "None") : item.name(colors().isFrench());
         canvas.text(name, x + width / 2, y + height - 22 * u, Canvas.fit(name, width - 18 * u, 16 * u, true), true, Colors.mix(colors().cardText.get(), colors().text.get(), Math.max(light, on)), Canvas.CENTER);
         if (!ui.clicks(x, y, width, height)) return;
         if (item != null && !isChosen && Catalog.isOwnCape(item) && !Catalog.hasOwnCape()) {

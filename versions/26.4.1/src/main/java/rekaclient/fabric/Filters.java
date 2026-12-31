@@ -56,8 +56,10 @@ public final class Filters {
         }
     }
 
-    private static final Filter COLORS = new Filter("colors", "World"), TRAILS = new Filter("trails", "World", "Last"), DEPTH = new Filter("depth", "World", "Depth");
-    private static TextureTarget copy, last;
+    private static final Filter COLORS = new Filter("colors", "World"), TRAILS = new Filter("trails", "World", "Last"), DEPTH = new Filter("depth", "World", "Depth"),
+        ACROSS = new Filter("soft", "World"), DOWN = new Filter("soft", "World"), SMALLER = new Filter("soft", "World"), MIX = new Filter("mix", "World", "Soft");
+    private static TextureTarget copy, last, soft, softer;
+    private static float softness; // For this picture only
     private static boolean hasLast;
     private static double lastTime;
     private static float focus = 8;
@@ -76,10 +78,13 @@ public final class Filters {
         }
     }
 
-    private static TextureTarget likeWorld(TextureTarget target, String name, RenderTarget world) {
-        if (target != null && target.width == world.width && target.height == world.height) return target;
+    private static TextureTarget likeWorld(TextureTarget target, String name, RenderTarget world) { return likeWorld(target, name, world, 1); }
+
+    private static TextureTarget likeWorld(TextureTarget target, String name, RenderTarget world, int smaller) {
+        int width = Math.max(1, world.width / smaller), height = Math.max(1, world.height / smaller);
+        if (target != null && target.width == width && target.height == height) return target;
         if (target != null) target.destroyBuffers();
-        return new TextureTarget(name, world.width, world.height, world.getColorTexture().getFormat(), null);
+        return new TextureTarget(name, width, height, world.getColorTexture().getFormat(), null);
     }
 
     private static GpuTextureView copyOf(RenderTarget world) {
@@ -118,6 +123,24 @@ public final class Filters {
         hasLast = share > 0;
         float[] colors = Scenery.colorEffect();
         if (colors != null) COLORS.draw(world, new GpuTextureView[]{copyOf(world)}, colors);
+    }
+
+    // ---------- Under the menu
+
+    static void beginPicture() { softness = 0; }
+    /** The game does it later, once it has drawn what comes before. */
+    static void soften(float pixels) { softness = pixels; }
+    public static boolean softens() { return softness > 0; }
+
+    /** Makes the whole screen less sharp, on a smaller picture. */
+    public static void soften(RenderTarget world) {
+        soft = likeWorld(soft, "rekaclient soft picture", world, 4);
+        softer = likeWorld(softer, "rekaclient softer picture", world, 4);
+        GpuTextureView sharp = copyOf(world);
+        SMALLER.draw(soft, new GpuTextureView[]{sharp});
+        ACROSS.draw(softer, new GpuTextureView[]{soft.getColorTextureView()}, softness / 4, 0);
+        DOWN.draw(soft, new GpuTextureView[]{softer.getColorTextureView()}, 0, softness / 4);
+        MIX.draw(world, new GpuTextureView[]{sharp, soft.getColorTextureView()}, Math.min(1, softness / 5)); // The small picture is already less sharp: it comes little by little
     }
 
     /** The next world has nothing to do with the last one. */

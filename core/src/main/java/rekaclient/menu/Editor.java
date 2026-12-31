@@ -21,13 +21,19 @@ final class Editor {
         this.options = options;
     }
 
-    void draw() {
+    /** The mods are there before the rest when they were already on the screen. Once the page goes away, something else draws them. */
+    void draw(float opacity, float modOpacity) {
         Canvas canvas = ui.canvas;
         float u = ui.u;
+        canvas.setOpacity(opacity);
         canvas.rect(0, 0, canvas.width(), canvas.height(), 0xa6000000);
 
         List<HudModule> shown = new ArrayList<>();
-        for (Module module : Reka.mods.all()) if (module.isOn() && module instanceof HudModule && ((HudModule) module).drawHud(canvas, true, ui.time)) shown.add((HudModule) module);
+        if (ui.isActive) {
+            canvas.setOpacity(Math.max(opacity, modOpacity));
+            for (Module module : Reka.mods.all()) if (module.isOn() && module instanceof HudModule && ((HudModule) module).drawHud(canvas, true, ui.time)) shown.add((HudModule) module);
+            canvas.setOpacity(opacity);
+        }
 
         HudModule held = null, over = null;
         for (HudModule module : shown) if (ui.isDragging(module)) held = module;
@@ -65,7 +71,7 @@ final class Editor {
             float y = named.y > 34 * u ? named.y - 32 * u : named.y + named.height + 6 * u;
             canvas.round(x, y, width, 27 * u, 8 * u, 0xf018161c);
             canvas.text(name, x + width / 2, y + 13.5f * u, 16 * u, true, 0xffffffff, Canvas.CENTER);
-        } else {
+        } else if (ui.isActive) {
             String[] help = shown.isEmpty() ? new String[]{"Turn on a mod of the screen first, such as FPS"} : new String[]{"Drag a mod to move it", "Mouse wheel: size  -  Right click: options  -  Escape: back"};
             for (int i = 0; i < help.length; i++) canvas.text(ui.write(help[i]), canvas.width() / 2f, canvas.height() * 0.46f + i * 32 * u, (i == 0 ? 24 : 18) * u, i == 0, i == 0 ? 0xffffffff : 0xffb4adc4, Canvas.CENTER);
         }

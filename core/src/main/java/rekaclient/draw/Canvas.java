@@ -19,6 +19,9 @@ public final class Canvas {
 
         /** The player, seen from the front, in the middle of this rectangle. */
         void player(float x, float y, float width, float height);
+
+        /** Makes everything that is already on the screen less sharp: by about this many pixels. */
+        default void blur(float pixels) {}
     }
 
     public static final float LEFT = 0, CENTER = 0.5f, RIGHT = 1;
@@ -37,6 +40,7 @@ public final class Canvas {
     private final Deque<float[]> clips = new ArrayDeque<>();
     private float left, top, right, bottom; // The part that is drawn
     private float turnSin, turnCos = 1, turnX, turnY, opacity = 1;
+    private float zoom = 1, zoomX, zoomY;
     private float[] cut = new float[2 * 7 * 12], other = new float[2 * 7 * 12]; // Work space: x, y, u, v and the color
 
     public void begin(Surface surface, int width, int height) {
@@ -50,7 +54,7 @@ public final class Canvas {
         right = width;
         bottom = height;
         turnSin = 0;
-        turnCos = opacity = 1;
+        turnCos = opacity = zoom = 1;
     }
 
     public void end() { flush(); }
@@ -96,6 +100,20 @@ public final class Canvas {
 
     /** For things that appear and go away. */
     public void setOpacity(float opacity) { this.opacity = opacity; }
+    public float opacity() { return opacity; }
+
+    /** Everything that follows is larger or smaller around this point, until zoom(1, 0, 0). Only for what is moving: the mouse does not know it. */
+    public void zoom(float zoom, float x, float y) {
+        this.zoom = zoom;
+        zoomX = x;
+        zoomY = y;
+    }
+
+    public void blur(float pixels) {
+        if (pixels < 0.1f) return;
+        flush();
+        surface.blur(pixels);
+    }
 
     // ---------- Corners
 
@@ -115,6 +133,10 @@ public final class Canvas {
             float dx = x - turnX, dy = y - turnY;
             x = turnX + dx * turnCos - dy * turnSin;
             y = turnY + dx * turnSin + dy * turnCos;
+        }
+        if (zoom != 1) {
+            x = zoomX + (x - zoomX) * zoom;
+            y = zoomY + (y - zoomY) * zoom;
         }
         corners[i] = x;
         corners[i + 1] = y;
@@ -322,12 +344,13 @@ public final class Canvas {
     }
 
     public void item(Object item, float x, float y, float size, boolean hasCount) {
-        if (!isVisible(x, y, size, size)) return;
+        if (!isVisible(x, y, size, size) || opacity < 0.5f) return; // The game draws it: it cannot be half there
         flush();
-        surface.item(item, x, y, size, hasCount);
+        surface.item(item, zoomX + (x - zoomX) * zoom, zoomY + (y - zoomY) * zoom, size * zoom, hasCount);
     }
 
     public void player(float x, float y, float width, float height) {
+        if (opacity < 0.5f) return;
         flush();
         surface.player(x, y, width, height);
     }

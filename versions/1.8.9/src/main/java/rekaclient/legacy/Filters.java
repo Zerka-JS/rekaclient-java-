@@ -28,16 +28,19 @@ public final class Filters {
 
         Picture(boolean isDepth) { this.isDepth = isDepth; }
 
+        /** As large as the window. */
+        void copy() { copy(minecraft().field_0_2581, minecraft().field_0_2582); }
+
         boolean isRight() { return id != 0 && width == minecraft().field_0_2581 && height == minecraft().field_0_2582; }
 
-        /** What is in front of the player now. */
-        void copy() {
+        /** What is on the screen now, from its lower left corner. */
+        void copy(int wide, int high) {
             int before = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
             if (id == 0) id = GL11.glGenTextures();
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
-            if (!isRight()) {
-                width = minecraft().field_0_2581;
-                height = minecraft().field_0_2582;
+            if (width != wide || height != high) {
+                width = wide;
+                height = high;
                 GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, isDepth ? org.lwjgl.opengl.GL14.GL_DEPTH_COMPONENT24 : GL11.GL_RGB8, width, height, 0, isDepth ? GL11.GL_DEPTH_COMPONENT : GL11.GL_RGB,
                     isDepth ? GL11.GL_FLOAT : GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
                 int filter = isDepth ? GL11.GL_NEAREST : GL11.GL_LINEAR;
@@ -90,6 +93,11 @@ public final class Filters {
         void draw(Picture other, float... values) {
             if (prepare() < 0) return;
             WORLD.copy();
+            paint(WORLD, other, values);
+        }
+
+        /** From one picture to the screen, or to the part of it that glViewport() chose. */
+        void paint(Picture world, Picture other, float... values) {
             Gl.begin();
             GL11.glDisable(GL11.GL_BLEND);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
@@ -98,7 +106,7 @@ public final class Filters {
             GL11.glDepthMask(false);
             GL20.glUseProgram(program);
             GL20.glUniform1i(GL20.glGetUniformLocation(program, "World"), 0);
-            GL20.glUniform2f(GL20.glGetUniformLocation(program, "Size"), WORLD.width, WORLD.height);
+            GL20.glUniform2f(GL20.glGetUniformLocation(program, "Size"), world.width, world.height);
             for (int i = 0; i < numbers.length; i++) GL20.glUniform1f(GL20.glGetUniformLocation(program, numbers[i]), values[i]);
             if (other != null) {
                 GL20.glUniform1i(GL20.glGetUniformLocation(program, second), 1);
@@ -106,7 +114,7 @@ public final class Filters {
                 GL11.glBindTexture(GL11.GL_TEXTURE_2D, other.id);
                 GL13.glActiveTexture(GL13.GL_TEXTURE0);
             }
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, WORLD.id);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, world.id);
             GL11.glBegin(GL11.GL_QUADS);
             GL11.glVertex2f(-1, -1);
             GL11.glVertex2f(1, -1);
@@ -118,9 +126,9 @@ public final class Filters {
         }
     }
 
-    private static final Picture WORLD = new Picture(false), LAST = new Picture(false), FAR = new Picture(true);
+    private static final Picture WORLD = new Picture(false), LAST = new Picture(false), SOFT = new Picture(false), FAR = new Picture(true);
     private static final Filter COLORS = new Filter("colors", "", "Saturation", "Contrast", "Steps"), TRAILS = new Filter("trails", "Last", "Share"),
-        DEPTH = new Filter("depth", "Depth", "ScaleZ", "MoveZ", "Focus", "Strength", "Range");
+        SOFTER = new Filter("soft", "", "StepX", "StepY"), MIX = new Filter("mix", "Soft", "Share"), DEPTH = new Filter("depth", "Depth", "ScaleZ", "MoveZ", "Focus", "Strength", "Range");
     private static boolean hasLast;
     private static double lastTime;
     private static float focus = 8;
@@ -167,6 +175,27 @@ public final class Filters {
         hasLast = share > 0;
         float[] colors = Scenery.colorEffect();
         if (colors != null) COLORS.draw(null, colors);
+    }
+
+    /**
+     * Makes the whole screen less sharp, for the menu. The work is done on a small picture in the corner of the screen, which is then
+     * covered: so it needs nothing that an old graphics card does not have.
+     */
+    static void soften(float pixels) {
+        if (SOFTER.prepare() < 0 || MIX.prepare() < 0) return;
+        int width = minecraft().field_0_2581, height = minecraft().field_0_2582, wide = Math.max(1, width / 4), high = Math.max(1, height / 4);
+        WORLD.copy();
+        GL11.glPushAttrib(GL11.GL_VIEWPORT_BIT | GL11.GL_SCISSOR_BIT);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        GL11.glViewport(0, 0, wide, high);
+        SOFTER.paint(WORLD, null, 0, 0);
+        SOFT.copy(wide, high);
+        SOFTER.paint(SOFT, null, pixels / 4, 0);
+        SOFT.copy(wide, high);
+        SOFTER.paint(SOFT, null, 0, pixels / 4);
+        SOFT.copy(wide, high);
+        GL11.glPopAttrib();
+        MIX.paint(WORLD, SOFT, Math.min(1, pixels / 5)); // The small picture is already less sharp: it comes little by little
     }
 
     /** The next world has nothing to do with the last one. */

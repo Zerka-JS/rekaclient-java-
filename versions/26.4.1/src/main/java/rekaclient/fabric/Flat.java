@@ -55,6 +55,13 @@ final class Flat implements Canvas.Surface {
         graphics.guiRenderState.addGuiElement(new Shapes(places, java.util.Arrays.copyOf(colors, count), place, TextureSetup.singleTexture(picture.textureView(), picture.sampler()), area, seen));
     }
 
+    @Override public void blur(float pixels) {
+        if (Filters.softens()) return;
+        graphics.nextStratum();
+        graphics.blurBeforeThisStratum();
+        Filters.soften(pixels);
+    }
+
     @Override public void item(Object item, float x, float y, float size, boolean hasCount) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x * scale, y * scale);

@@ -38,6 +38,8 @@ final class Flat implements Canvas.Surface {
         Gl.end();
     }
 
+    @Override public void blur(float pixels) { Filters.soften(pixels); }
+
     /** A part of a picture of the game, from u, v to u, v, on 16 pixels. */
     private void picture(Identifier picture, float left, float top, float right, float bottom) {
         minecraft.getTextureManager().bindTextureInner(picture);

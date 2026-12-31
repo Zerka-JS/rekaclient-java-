@@ -13,7 +13,7 @@ import rekaclient.module.Module;
 
 /** The menu that opens with K. The part that knows the version of the game gives it the mouse, the keys and a canvas. */
 public final class Menu {
-    private enum Page { HOME, MODS, OPTIONS, COSMETICS, EDIT }
+    private enum Page { HOME, MODS, OPTIONS, COSMETICS, CONFIGS, EDIT }
 
     private static final String[] FILTERS = {"All", "HUD", "Gameplay", "Enabled", "Favorites"};
     private static final String SEARCH = "search";
@@ -23,33 +23,81 @@ public final class Menu {
     private final Wardrobe wardrobe = new Wardrobe(ui);
     private final Editor editor = new Editor(ui, this::showOptions);
     private Page page = Page.HOME;
-    private boolean isOpen, startedInEditor;
-    private float shown;
+    private boolean isOpen, startedInEditor, isOverScreen;
+    private double closedAt;
+    private float veil;            // How much of the game is hidden behind the blur, from 0 to 1
+    private final Layer home = new Layer(0.55f), panel = new Layer(0.32f), edit = new Layer(0.22f);
+    private float turned = 1, sideAt = -1; // The page inside of the panel, and the mark on the left
+    private int turnsFrom;         // Where the page comes from: the right, the left, or below
     private int filter;
     private String search = "";
     private Module module;
-    private final Ui.Scroll modScroll = new Ui.Scroll();
+    private final Ui.Scroll modScroll = new Ui.Scroll(), configScroll = new Ui.Scroll();
+
+    /** One of the three things that can be on the screen: how far it is on its way in, then on its way out. */
+    private static final class Layer {
+        private final float time;
+        private float in, out;
+
+        Layer(float time) { this.time = time; }
+
+        void move(boolean isHere, float step, boolean isStill) {
+            if (isStill) {
+                in = out = isHere ? 1 : 0;
+            } else if (isHere) {
+                out = in == 0 ? 1 : Math.min(1, out + step / 0.12f);
+                in = Math.min(1, in + step / time);
+            } else {
+                out = Math.max(0, out - step / 0.17f);
+                if (out == 0) in = 0;
+            }
+        }
+
+        boolean isShown() { return in > 0 && out > 0; }
+        /** Each part can start a little after the last one. */
+        float part(float from, float length) { return ease((in * time - from) / length); }
+    }
+
+    /** Fast at first, then slower and slower. */
+    private static float ease(float t) {
+        float left = 1 - Math.max(0, Math.min(1, t));
+        return 1 - left * left * left;
+    }
 
     // ---------- Open or not
 
     public boolean isOpen() { return isOpen; }
     /** The mods of the screen are then drawn by the menu itself. */
     public boolean isEditing() { return page == Page.EDIT; }
+    /** The mods of the screen go away while the menu comes. */
+    public float hudOpacity() { return isOpen || isLeaving() ? 1 - veil : 1; }
+    /** For a moment after the menu was closed: the player already plays, and it still has to be drawn. */
+    public boolean isLeaving() { return !isOpen && !isOverScreen && Reka.time() - closedAt < 0.5 && (veil > 0.01f || home.isShown() || panel.isShown() || edit.isShown()); }
+
+    /** The options of a mod leave the screen as it is: the player sees what they change. */
+    private boolean hidesGame() { return page != Page.EDIT && (page != Page.OPTIONS || module == Reka.mods.menu); }
 
     public void open(boolean isEditing) {
         ClickGui settings = Reka.mods.menu;
         isOpen = true;
         startedInEditor = isEditing;
         page = isEditing ? Page.EDIT : settings.hasHome.isOn ? Page.HOME : Page.MODS;
-        shown = 0;
+        isOverScreen = false;
+        if (Reka.time() - closedAt > 0.5) forget();
         if (settings.isCentered.isOn) search = "";
         if (!settings.keepsPlace.isOn) modScroll.reset();
         ui.clear();
     }
 
+    private void forget() {
+        veil = 0;
+        for (Layer layer : new Layer[]{home, panel, edit}) layer.in = layer.out = 0;
+    }
+
     /** Straight to the cosmetics, for the buttons in the screens of the game. */
     public void openCosmetics() {
         open(false);
+        isOverScreen = true;
         page = Page.COSMETICS;
     }
 
@@ -57,6 +105,7 @@ public final class Menu {
     public void closed() {
         if (!isOpen) return;
         isOpen = false;
+        closedAt = Reka.time();
         ui.clear();
         options.stopListening();
         Reka.apply();
@@ -69,6 +118,8 @@ public final class Menu {
     }
 
     private void go(Page next) {
+        turned = 0.12f;
+        turnsFrom = next == Page.OPTIONS && module != Reka.mods.menu ? 1 : page == Page.OPTIONS && next == Page.MODS ? -1 : 0;
         page = next;
         ui.closePopup();
         ui.blur();
@@ -117,41 +168,82 @@ public final class Menu {
 
     public void draw(Canvas canvas, float mouseX, float mouseY, double time) {
         ui.begin(canvas, mouseX, mouseY, time);
-        shown = Reka.mods.menu.isStill.isOn ? 1 : ui.approach(shown, 1, 14);
-        canvas.setOpacity(shown);
-        Reka.mods.menu.apply();
-        if (page == Page.EDIT) {
-            editor.draw();
-        } else {
-            canvas.rect(0, 0, canvas.width(), canvas.height(), page == Page.HOME ? 0x73000000 : 0x8c000000);
-            if (page == Page.HOME) home();
-            else panel();
+        ClickGui colors = Reka.mods.menu;
+        colors.apply();
+        boolean isStill = colors.isStill.isOn, isEditor = page == Page.EDIT, isHome = page == Page.HOME;
+        float wanted = isOpen && hidesGame() ? 1 : 0;
+        veil = isStill ? wanted : ui.approach(veil, wanted, isOpen ? 9 : 14);
+        home.move(isOpen && isHome, ui.step, isStill);
+        if (!panel.isShown()) sideAt = -1; // Nothing to slide from
+        panel.move(isOpen && !isHome && !isEditor, ui.step, isStill);
+        edit.move(isOpen && isEditor, ui.step, isStill);
+        turned = isStill ? 1 : Math.min(1, turned + ui.step / 0.3f);
+
+        canvas.blur(veil * colors.blur.value * canvas.height() * 0.0055f);
+        canvas.setOpacity(veil);
+        canvas.rect(0, 0, canvas.width(), canvas.height(), 0x73080510);
+        // What goes away is under what comes
+        for (int pass = 0; pass < 2; pass++) {
+            ui.isActive = pass == 1;
+            if (edit.isShown() && (isOpen && isEditor) == ui.isActive) editor.draw(edit.out * edit.part(0, edit.time), 1 - veil);
+            if (panel.isShown() && (isOpen && !isHome && !isEditor) == ui.isActive) panel();
+            if (home.isShown() && (isOpen && isHome) == ui.isActive) home();
         }
-        ui.end();
+        ui.isActive = isOpen;
+        canvas.zoom(1, 0, 0);
         canvas.setOpacity(1);
+        ui.end();
     }
+
+    // ---------- The first screen, as in the Bedrock version
 
     private void home() {
         Canvas canvas = ui.canvas;
         ClickGui colors = Reka.mods.menu;
-        float u = ui.u, x = canvas.width() / 2f, y = canvas.height() / 2f + (1 - shown) * 20 * u;
-        canvas.icon("white-logo", x - 90 * u, y - 285 * u, 180 * u, colors.logo.get());
-        canvas.text("RekaClient", x, y - 70 * u, 46 * u, true, colors.text.get(), Canvas.CENTER);
-        if (ui.button("mods", ui.write("MODS"), x - 210 * u, y - 5 * u, 420 * u, 84 * u, colors.primary.get(), colors.text.get())) go(Page.MODS);
+        float size = Math.min(canvas.height(), canvas.width() / 0.6f), x = canvas.width() / 2f, top = canvas.height() / 2f - 0.17f * size;
 
-        String[] icons = {"settingswhite", "styluswhite", "movable"}, names = {"Settings", "Cosmetics", "Move the HUD"};
-        for (int i = 0; i < 3; i++) {
-            float left = x - 210 * u + i * 145 * u, top = y + 99 * u, size = 130 * u;
-            float light = ui.light(names[i], ui.hovers(left, top, size, size));
-            canvas.round(left, top, size, size, 22 * u, Colors.mix(0xe61c1a20, 0xe6322a3f, light));
-            canvas.icon(icons[i], left + size * 0.32f, top + size * 0.2f, size * 0.36f, Colors.mix(colors.icon.get(), 0xffffffff, light));
+        float come = home.part(0, 0.4f), mark = 0.15f * size;
+        piece(come, 0.8f, x, top + mark / 2, size);
+        canvas.icon("logo-large", x - mark / 2, top + rise(come, size), mark, colors.logo.get());
+        come = home.part(0.05f, 0.35f);
+        piece(come, 1, x, top, size);
+        canvas.text("REKACLIENT", x, top + 0.18f * size + rise(come, size), 0.044f * size, true, colors.text.get(), Canvas.CENTER);
+
+        float height = 0.054f * size, gap = 0.009f * size, wide = 0.2f * size, y = top + 0.225f * size, left = x - wide / 2;
+        String[] names = {"MODS", "Cosmetics", "Move the HUD", "Settings", "Configs"}, icons = {"", "hanger", "styluswhite", "settingswhite", "sliders"};
+        float[] places = {left, left - height - gap, left + wide + gap, left - 2 * (height + gap), left + wide + height + 2 * gap};
+        for (int i = 0; i < 5; i++) {
+            come = home.part(0.1f + 0.05f * ((i + 1) / 2), 0.35f);
+            float width = i == 0 ? wide : height, at = y + rise(come, size), radius = 0.009f * size;
+            float light = ui.light("home " + i, ui.hovers(places[i], y, width, height));
+            piece(come, 1, places[i] + width / 2, at + height / 2, size);
+            canvas.zoom(1 + 0.045f * light, places[i] + width / 2, at + height / 2);
+            int paint = Colors.mix(0xffd6d4dc, colors.text.get(), light);
+            if (i == 0) canvas.glow(places[i], at, width, height, radius, 0.022f * size, Colors.fade(colors.primary.get(), 0.25f + 0.4f * light));
+            canvas.round(places[i], at, width, height, radius, i == 0 ? Colors.mix(colors.primary.get(), 0xffffffff, 0.1f * light) : Colors.mix(0xb80e0d13, 0xc82a2730, light));
+            canvas.border(places[i], at, width, height, radius, Math.max(1, 0.0012f * size), Colors.fade(0xffffffff, 0.14f + 0.36f * light));
             String name = ui.write(names[i]);
-            canvas.text(name, left + size / 2, top + size * 0.78f, Canvas.fit(name, size * 0.86f, 18 * u, true), true, colors.cardText.get(), Canvas.CENTER);
-            if (!ui.clicks(left, top, size, size)) continue;
-            if (i == 0) showOptions(Reka.mods.menu);
-            else go(i == 1 ? Page.COSMETICS : Page.EDIT);
+            if (i == 0) {
+                canvas.text(name, x, at + height / 2, 0.022f * size, true, paint, Canvas.CENTER);
+            } else {
+                float icon = 0.46f * height;
+                canvas.icon(icons[i], places[i] + (height - icon) / 2, at + (height - icon) / 2, icon, paint);
+                canvas.zoom(1, 0, 0);
+                if (light > 0) canvas.text(name, places[i] + height / 2, at + height + (0.012f + 0.006f * light) * size, 0.0155f * size, false, Colors.fade(colors.text.get(), light), Canvas.CENTER);
+            }
+            if (!ui.clicks(places[i], y, width, height)) continue;
+            if (i == 3) showOptions(Reka.mods.menu);
+            else go(i == 0 ? Page.MODS : i == 1 ? Page.COSMETICS : i == 2 ? Page.EDIT : Page.CONFIGS);
         }
-        canvas.text("Minecraft " + Reka.game.version(), x, y + 262 * u, 16 * u, false, colors.subtext.get(), Canvas.CENTER);
+        canvas.zoom(1, 0, 0);
+    }
+
+    /** Everything comes up a little while it appears. */
+    private static float rise(float come, float size) { return 0.03f * size * (1 - come); }
+
+    private void piece(float come, float smallest, float x, float y, float size) {
+        ui.canvas.setOpacity(come * home.out);
+        ui.canvas.zoom(smallest + (1 - smallest) * come, x, y);
     }
 
     // ---------- The large panel
@@ -159,25 +251,43 @@ public final class Menu {
     private void panel() {
         Canvas canvas = ui.canvas;
         ClickGui colors = Reka.mods.menu;
-        float u = ui.u, width = 1340 * u, height = 880 * u, side = 236 * u;
-        float x = Math.round((canvas.width() - width) / 2), y = Math.round((canvas.height() - height) / 2 + (1 - shown) * 20 * u);
-        canvas.glow(x, y, width, height, 26 * u, 40 * u, 0x80000000);
-        canvas.round(x, y, width, height, 26 * u, colors.panel.get());
-        canvas.round(x, y, side, height, 26 * u, 0, 0, 26 * u, colors.sidebar.get());
+        float come = panel.part(0, panel.time), opacity = come * panel.out;
+        float u = ui.u, width = 1340 * u, height = 880 * u, side = 236 * u, corner = 24 * u;
+        float x = Math.round((canvas.width() - width) / 2), y = Math.round((canvas.height() - height) / 2);
+        canvas.setOpacity(opacity);
+        canvas.zoom((0.93f + 0.07f * come) * (0.96f + 0.04f * panel.out), canvas.width() / 2f, canvas.height() / 2f);
+        canvas.glow(x, y, width, height, corner, 44 * u, 0x99000000);
+        canvas.round(x, y, width, height, corner, colors.panel.get());
+        canvas.clip(x, y, side, height);
+        canvas.round(x, y, side, height, corner, 0, 0, corner, colors.sidebar.get());
+        canvas.unclip();
+        canvas.border(x, y, width, height, corner, Math.max(1, 1.4f * u), Colors.fade(colors.control.get(), 0.8f));
 
-        canvas.icon("white-logo", x + 24 * u, y + 26 * u, 50 * u, colors.logo.get());
-        ui.text("RekaClient", x + 86 * u, y + 51 * u, 23 * u, true, colors.text.get());
-        String[] icons = {"clickgui", "styluswhite", "settingswhite", "movable"}, names = {"Mods", "Cosmetics", "Settings", "Move the HUD"};
-        Page[] pages = {Page.MODS, Page.COSMETICS, Page.OPTIONS, Page.EDIT};
-        for (int i = 0; i < 4; i++) {
-            boolean isMenu = page == Page.OPTIONS && module == Reka.mods.menu, isHere = i == 0 ? page == Page.MODS || page == Page.OPTIONS && !isMenu : i == 2 ? isMenu : page == pages[i];
-            float top = y + (112 + i * 58) * u, left = x + 16 * u, wide = side - 32 * u, high = 48 * u, light = ui.light("side " + i, isHere), over = ui.light("over " + i, ui.hovers(left, top, wide, high));
-            canvas.round(left, top, wide, high, 14 * u, Colors.mix(Colors.fade(colors.chip.get(), 0.9f * over), colors.accent.get(), light));
-            canvas.icon(icons[i], left + 14 * u, top + 13 * u, 22 * u, Colors.mix(colors.cardText.get(), colors.text.get(), light));
+        float over = ui.light("logo", ui.hovers(x + 16 * u, y + 20 * u, side - 32 * u, 62 * u));
+        canvas.icon("white-logo", x + 22 * u, y + 24 * u, 54 * u, Colors.mix(colors.logo.get(), 0xffffffff, 0.35f * over));
+        ui.text("Rekaclient", x + 84 * u, y + 51 * u, Canvas.fit("Rekaclient", side - 100 * u, 24 * u, true), true, colors.text.get());
+        boolean goesHome = ui.clicks(x + 16 * u, y + 20 * u, side - 32 * u, 62 * u);
+
+        String[] icons = {"folderwhite", "hanger", "settingswhite", "sliders", "styluswhite"}, names = {"Mods", "Cosmetics", "Settings", "Configs", "Move the HUD"};
+        Page[] pages = {Page.MODS, Page.COSMETICS, Page.OPTIONS, Page.CONFIGS, Page.EDIT};
+        int here = -1;
+        for (int i = 0; i < 5; i++) if (page == pages[i]) here = i;
+        if (page == Page.OPTIONS && module != colors) here = 0;
+        float left = x + 16 * u, wide = side - 32 * u, high = 48 * u, first = y + 112 * u, line = 54 * u;
+        if (here >= 0 && here < 4) {
+            sideAt = sideAt < 0 || come < 0.3f || colors.isStill.isOn ? here : ui.approach(sideAt, here, 18);
+            canvas.round(left, first + sideAt * line, wide, high, 12 * u, colors.primary.get());
+        }
+        for (int i = 0; i < 5; i++) {
+            float top = first + i * line, light = i < 4 ? Math.max(0, 1 - Math.abs(sideAt - i)) : 0;
+            over = ui.light("over " + i, ui.hovers(left, top, wide, high));
+            canvas.round(left, top, wide, high, 12 * u, Colors.fade(colors.control.get(), over * (1 - light)));
+            int paint = Colors.mix(colors.cardText.get(), colors.text.get(), Math.max(light, over));
+            canvas.icon(icons[i], left + (14 + 3 * over * (1 - light)) * u, top + 13 * u, 22 * u, paint);
             String name = ui.write(names[i]);
-            ui.text(name, left + 48 * u, top + high / 2, Canvas.fit(name, wide - 58 * u, 19 * u, true), true, Colors.mix(colors.cardText.get(), colors.text.get(), light));
-            if (!ui.clicks(left, top, wide, high)) continue;
-            if (i == 2) showOptions(Reka.mods.menu);
+            ui.text(name, left + (48 + 3 * over * (1 - light)) * u, top + high / 2, Canvas.fit(name, wide - 58 * u, 18.5f * u, true), true, paint);
+            if (!ui.clicks(left, top, wide, high) || i == here && page == pages[i]) continue;
+            if (i == 2) showOptions(colors);
             else go(pages[i]);
         }
         int count = 0;
@@ -185,10 +295,76 @@ public final class Menu {
         ui.text(count == 1 ? ui.write("1 mod enabled") : Words.of("{} mods enabled", count), x + 26 * u, y + height - 58 * u, 16 * u, false, colors.subtext.get());
         ui.text("Minecraft " + Reka.game.version(), x + 26 * u, y + height - 32 * u, 14 * u, false, Colors.fade(colors.subtext.get(), 0.7f));
 
-        float left = x + side + 28 * u, room = width - side - 56 * u, top = y + 26 * u, inside = height - 26 * u - 74 * u;
-        if (page == Page.MODS) mods(left, top, room, inside);
-        else if (page == Page.OPTIONS) settings(left, top, room, inside);
-        else wardrobe.draw(left, top, room, height - 26 * u);
+        // The page comes from the side where the player goes
+        float arrived = ease(turned), away = (1 - arrived) * 34 * u;
+        canvas.clip(x + side, y, width - side, height);
+        canvas.setOpacity(opacity * arrived);
+        float pageX = x + side + 28 * u + turnsFrom * away, room = width - side - 56 * u, top = y + 26 * u + (turnsFrom == 0 ? away * 0.6f : 0), inside = height - 26 * u - 74 * u;
+        if (page == Page.MODS) mods(pageX, top, room, inside);
+        else if (page == Page.OPTIONS) settings(pageX, top, room, inside);
+        else if (page == Page.COSMETICS) wardrobe.draw(pageX, top, room, height - 26 * u);
+        else if (page == Page.CONFIGS) configs(pageX, top, room);
+        canvas.unclip();
+        canvas.setOpacity(opacity);
+        if (goesHome) go(Page.HOME);
+    }
+
+    /** Several sets of mods and settings. */
+    private void configs(float x, float y, float width) {
+        Canvas canvas = ui.canvas;
+        ClickGui colors = Reka.mods.menu;
+        float u = ui.u;
+        ui.text(ui.write("Configs"), x, y + 12 * u, 26 * u, true, colors.text.get());
+        String about = ui.write("Several sets of mods and settings, for example one for each server.");
+        ui.text(Canvas.shorten(about, width - 260 * u, 15 * u, false), x, y + 38 * u, 15 * u, false, colors.subtext.get());
+        boolean adds = ui.button("add config", ui.write("Add a new config"), x + width - 236 * u, y, 220 * u, 46 * u, colors.primary.get(), colors.text.get()), deletes = false;
+
+        String[] names = colors.config.values.clone();
+        int chosen = colors.config.index, next = chosen;
+        float top = y + 72 * u, high = 74 * u, step = 86 * u, wide = width - 16 * u;
+        float at = ui.beginScroll(configScroll, x, top, width, 880 * u - 26 * u - 72 * u);
+        for (int i = 0; i < names.length; i++, at += step) {
+            if (!canvas.isVisible(x, at, wide, high)) continue;
+            boolean isChosen = i == chosen;
+            float light = ui.light("config " + names[i], ui.hovers(x, at, wide, high)), on = ui.light("config on " + names[i], isChosen);
+            canvas.round(x, at, wide, high, 14 * u, Colors.mix(colors.cardTop.get(), colors.cardIcon.get(), 0.4f * light));
+            canvas.round(x, at, wide, high, 14 * u, Colors.fade(colors.primary.get(), 0.12f * on));
+            canvas.border(x, at, wide, high, 14 * u, Math.max(1, 1.5f * u), Colors.fade(Colors.mix(colors.cardIcon.get(), colors.primary.get(), on), 0.6f + 0.4f * Math.max(light, on)));
+            canvas.icon("sliders", x + 24 * u, at + 23 * u, 28 * u, colors.icon.get());
+            ui.text(names[i], x + 72 * u, at + high / 2, 20 * u, true, colors.text.get());
+            float right = x + wide - 18 * u;
+            if (isChosen) {
+                if (!names[i].equals("default")) {
+                    deletes = ui.button("delete config", ui.write("Delete"), right - 120 * u, at + 16 * u, 120 * u, 42 * u, colors.disabled.get(), colors.text.get());
+                    right -= 140 * u;
+                }
+                canvas.text(ui.write("In use"), right, at + high / 2, 17 * u, false, colors.subtext.get(), Canvas.RIGHT);
+            } else if (ui.clicks(x, at, wide, high)) {
+                next = i;
+            }
+        }
+        ui.endScroll(configScroll, names.length * step, x + width - 6 * u, top);
+        if (adds) Reka.addConfig();
+        else if (deletes) askDelete(x + width - 340 * u, y + 60 * u);
+        else if (next != chosen) {
+            colors.config.index = next;
+            Reka.apply();
+        }
+    }
+
+    private void askDelete(float x, float y) {
+        ui.open(popup -> {
+            float u = ui.u, width = 320 * u;
+            ClickGui colors = Reka.mods.menu;
+            float[] at = ui.popupPanel(x, y, width, 118 * u);
+            String question = Words.of("Delete {}?", colors.config.value());
+            ui.text(question, at[0] + 18 * u, at[1] + 30 * u, Canvas.fit(question, width - 36 * u, 17 * u, true), true, colors.text.get());
+            if (ui.button("yes", ui.write("Delete"), at[0] + 18 * u, at[1] + 60 * u, 134 * u, 40 * u, colors.disabled.get(), colors.text.get())) {
+                Reka.removeConfig();
+                ui.closePopup();
+            }
+            if (ui.button("no", ui.write("Cancel"), at[0] + 166 * u, at[1] + 60 * u, 134 * u, 40 * u)) ui.closePopup();
+        });
     }
 
     private void settings(float x, float y, float width, float height) {
@@ -228,20 +404,22 @@ public final class Menu {
     private void mods(float x, float y, float width, float height) {
         Canvas canvas = ui.canvas;
         ClickGui colors = Reka.mods.menu;
-        float u = ui.u, left = x;
+        float u = ui.u, left = x, chip = 40 * u, chipY = y + 3 * u;
+        ui.text(ui.write("Mods"), x, y + 23 * u, 28 * u, true, colors.text.get());
+        left += Canvas.textWidth(ui.write("Mods"), 28 * u, true) + 22 * u;
         for (int i = 0; i < FILTERS.length; i++) {
             String name = ui.write(FILTERS[i]);
-            float wide = Canvas.textWidth(name, 18 * u, true) + 34 * u, light = ui.light("filter " + i, filter == i && search.isEmpty());
-            canvas.round(left, y, wide, 46 * u, 14 * u, Colors.mix(colors.chip.get(), colors.accent.get(), light));
-            canvas.text(name, left + wide / 2, y + 23 * u, 18 * u, true, Colors.mix(colors.cardText.get(), colors.text.get(), light), Canvas.CENTER);
-            if (ui.clicks(left, y, wide, 46 * u)) {
+            float wide = Canvas.textWidth(name, 17 * u, true) + 32 * u, light = ui.light("filter " + i, filter == i && search.isEmpty()), over = ui.light("filter over " + i, ui.hovers(left, chipY, wide, chip));
+            canvas.round(left, chipY, wide, chip, chip / 2, Colors.mix(Colors.mix(colors.chip.get(), colors.control.get(), over), colors.primary.get(), light));
+            canvas.text(name, left + wide / 2, chipY + chip / 2, 17 * u, true, Colors.mix(colors.cardText.get(), colors.text.get(), Math.max(light, over)), Canvas.CENTER);
+            if (ui.clicks(left, chipY, wide, chip)) {
                 filter = i;
                 search = "";
                 modScroll.reset();
             }
-            left += wide + 10 * u;
+            left += wide + 8 * u;
         }
-        String next = ui.field(SEARCH, search, ui.write("Search..."), x + width - 300 * u, y, 300 * u, 46 * u, 18 * u, "search");
+        String next = ui.field(SEARCH, search, ui.write("Search..."), x + width - 284 * u, y, 268 * u, 46 * u, 18 * u, "search");
         if (!next.equals(search)) modScroll.reset();
         search = next;
 
@@ -257,39 +435,31 @@ public final class Menu {
         Canvas canvas = ui.canvas;
         if (!canvas.isVisible(x, y, width, height)) return;
         ClickGui colors = Reka.mods.menu;
-        float u = ui.u, corner = 18 * u, bottom = 40 * u, middle = 34 * u, top = height - bottom - middle;
+        float u = ui.u, corner = 14 * u, strip = 36 * u, top = height - 2 * strip;
         boolean hovers = ui.hovers(x, y, width, height);
         float light = ui.light(each, hovers), on = ui.light(each.name + " on", each.isOn());
-        canvas.round(x, y, width, top + 1, corner, corner, 0, 0, Colors.mix(colors.cardTop.get(), colors.cardIcon.get(), 0.35f * light));
-        canvas.round(x + width / 2 - 30 * u, y + 16 * u, 60 * u, 60 * u, 18 * u, colors.cardIcon.get());
-        canvas.icon(each.icon, x + width / 2 - 17 * u, y + 29 * u, 34 * u, colors.icon.get());
-        String name = ui.write(each.name);
-        canvas.text(name, x + width / 2, y + 98 * u, Canvas.fit(name, width - 20 * u, 19 * u, true), true, colors.cardText.get(), Canvas.CENTER);
-
-        float starX = x + width - 34 * u, starY = y + 10 * u, star = ui.light(each.name + " star", each.isFavorite);
-        if (star > 0 || light > 0) star(starX + 12 * u, starY + 12 * u, 10 * u, Colors.mix(Colors.fade(colors.subtext.get(), light * 0.7f), 0xffffc83d, star));
-        if (ui.clicks(starX - 6 * u, starY - 6 * u, 36 * u, 36 * u)) each.isFavorite = !each.isFavorite;
-
-        float optionsY = y + top, stateY = optionsY + middle;
-        float over = ui.light(each.name + " options", ui.hovers(x, optionsY, width, middle)), overState = ui.light(each.name + " state", ui.hovers(x, stateY, width, bottom));
-        canvas.rect(x, optionsY, width, middle, Colors.mix(colors.cardIcon.get(), colors.inactive.get(), over));
-        canvas.text(ui.write("OPTIONS"), x + width / 2, optionsY + middle / 2, 15 * u, true, colors.text.get(), Canvas.CENTER);
         int state = Colors.mix(colors.disabled.get(), colors.enabled.get(), on);
-        canvas.round(x, stateY, width, bottom, 0, 0, corner, corner, Colors.mix(state, 0xffffffff, 0.12f * overState));
-        canvas.text(ui.write(each.isOn() ? "ENABLED" : "DISABLED"), x + width / 2, stateY + bottom / 2 - u, 16 * u, true, colors.text.get(), Canvas.CENTER);
-        if (ui.clicks(x, optionsY, width, middle) || ui.clicks(Ui.RIGHT, x, y, width, height)) showOptions(each);
-        else if (ui.clicks(x, stateY, width, bottom) || ui.clicks(x, y, width, top)) each.turn(!each.isOn());
-    }
+        if (light > 0.01f) canvas.glow(x, y + 4 * u, width, height, corner, 16 * u, Colors.fade(0xff000000, 0.45f * light));
+        canvas.round(x, y, width, height, corner, Colors.mix(colors.cardTop.get(), colors.cardIcon.get(), 0.3f * light));
+        canvas.round(x, y, width, height, corner, Colors.fade(colors.enabled.get(), 0.1f * on));
+        float icon = (38 + 5 * light) * u;
+        canvas.icon(each.icon, x + (width - icon) / 2, y + 46 * u - icon / 2, icon, colors.icon.get());
+        String name = ui.write(each.name);
+        canvas.text(name, x + width / 2, y + top - 25 * u, Canvas.fit(name, width - 20 * u, 18.5f * u, true), true, Colors.mix(colors.cardText.get(), colors.text.get(), light), Canvas.CENTER);
 
-    private void star(float x, float y, float radius, int color) {
-        float lastX = 0, lastY = 0;
-        for (int i = 0; i <= 5; i++) {
-            double angle = Math.PI * 2 * (i * 2 % 5) / 5 - Math.PI / 2;
-            float nextX = x + (float) Math.cos(angle) * radius, nextY = y + (float) Math.sin(angle) * radius;
-            if (i > 0) ui.canvas.line(lastX, lastY, nextX, nextY, radius * 0.22f, color);
-            lastX = nextX;
-            lastY = nextY;
-        }
-        ui.canvas.circle(x, y, radius * 0.42f, color);
+        float starX = x + width - 32 * u, starY = y + 10 * u, star = ui.light(each.name + " star", each.isFavorite), overStar = ui.light(each.name + " star over", ui.hovers(starX - 6 * u, starY - 6 * u, 34 * u, 34 * u));
+        if (light > 0 && star < 1) canvas.icon("star-line", starX, starY, 22 * u, Colors.fade(colors.text.get(), light * (1 - star) * (0.35f + 0.55f * overStar)));
+        if (star > 0) canvas.icon("star", starX + 11 * u * (1 - star), starY + 11 * u * (1 - star), 22 * u * star, 0xffffc733);
+        if (ui.clicks(starX - 6 * u, starY - 6 * u, 34 * u, 34 * u)) each.isFavorite = !each.isFavorite;
+
+        float optionsY = y + top, stateY = optionsY + strip;
+        float over = ui.light(each.name + " options", ui.hovers(x, optionsY, width, strip)), overState = ui.light(each.name + " state", ui.hovers(x, stateY, width, strip));
+        canvas.rect(x, optionsY, width, strip, Colors.fade(colors.cardIcon.get(), 0.6f + 0.4f * over));
+        canvas.text(ui.write("OPTIONS"), x + width / 2, optionsY + strip / 2, 14.5f * u, false, colors.text.get(), Canvas.CENTER);
+        canvas.round(x, stateY, width, strip, 0, 0, corner, corner, Colors.mix(state, 0xffffffff, 0.12f * overState));
+        canvas.text(ui.write(each.isOn() ? "ENABLED" : "DISABLED"), x + width / 2, stateY + strip / 2, 15 * u, true, colors.text.get(), Canvas.CENTER);
+        canvas.border(x, y, width, height, corner, Math.max(1, 1.5f * u), Colors.fade(Colors.mix(colors.cardIcon.get(), colors.enabled.get(), on), 0.55f + 0.45f * light));
+        if (ui.clicks(x, optionsY, width, strip) || ui.clicks(Ui.RIGHT, x, y, width, height)) showOptions(each);
+        else if (ui.clicks(x, stateY, width, strip) || ui.clicks(x, y, width, top)) each.turn(!each.isOn());
     }
 }

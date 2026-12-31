@@ -31,6 +31,8 @@ final class Ui {
         float x, y;
     }
 
+    boolean isActive = true;       // Not for a page that is going away: it does not feel the mouse
+
     private final Deque<Press> presses = new ArrayDeque<>();
     private Press press;           // The one of this picture, until something takes it
     private Object dragged;
@@ -104,7 +106,7 @@ final class Ui {
     private boolean isIn(float x, float y, float width, float height) { return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height; }
 
     boolean hovers(float x, float y, float width, float height) {
-        return (popup == null || isInPopup) && (dragged == null) && canvas.contains(mouseX, mouseY) && isIn(x, y, width, height);
+        return isActive && (popup == null || isInPopup) && (dragged == null) && canvas.contains(mouseX, mouseY) && isIn(x, y, width, height);
     }
 
     boolean clicks(int button, float x, float y, float width, float height) {

@@ -1,0 +1,693 @@
+(Seconds) After how long should it re-check for players	Toutes les combien de secondes
++ or -	+ ou -
+0 is black and white, 1 is as usual.	0 : noir et blanc, 1 : comme d'habitude.
+0 to 3 digits.	De 0 à 3 chiffres.
+1 mod enabled	1 mod activé
+1st Person	1ère personne
+2026 instead of 26	2026 au lieu de 26
+24 Hour Format	Sur 24 heures
+2D Mode	Mode 2D
+3D Outline	Contour en 3D
+3D Overlay	Surface en 3D
+3rd Person back	3ème personne, de dos
+3rd Person front	3ème personne, de face
+4 Letter Year	Année sur 4 chiffres
+>= this and < High uses Mid color.	À partir d'ici et jusqu'à la limite haute : couleur du milieu.
+>= this seconds uses High color.	À partir de ce nombre de secondes : couleur haute.
+A copy of the one that you use now.	Une copie de celle que tu utilises.
+A dark border, to see it on a bright background.	Un bord sombre, pour le voir sur un fond clair.
+A filter to saturate or desaturate Minecraft.	Un filtre pour rendre les couleurs de Minecraft plus vives ou plus ternes.
+A light color over the game: warm for the evening, cold, dark, or with dark corners like in a film.	Une couleur légère par-dessus le jeu : chaude pour le soir, froide, sombre, ou avec des coins sombres comme au cinéma.
+Ability to move the boss bar.	Permet de déplacer la barre de boss.
+Ability to move the chat.	Pour déplacer le chat.
+Ability to move the hotbar.	Permet de déplacer la barre d'objets.
+Ability to move the scoreboard.	Permet de déplacer le tableau des scores.
+Ability to move the titles.	Permet de déplacer les titres.
+Active elements, main color of sliders, bg color of enabled toggles	Éléments actifs, curseurs et interrupteurs allumés
+Add	Ajouter
+Add a new config	Ajouter une configuration
+Add another Keybind	Ajouter une touche
+Add another Waypoint	Ajouter un repère
+Add waypoint keybind	Touche pour ajouter un repère
+Address	Adresse
+Adds Audio Subtitles.	Écrit les sons que tu entends.
+Adds a hunger and saturation overlay similar to AppleSkin.	Montre la faim et la saturation, comme AppleSkin.
+Adjacent Chunks Line Color	Lignes des chunks voisins
+Adjust what distance is in focus, in blocks	La distance qui reste nette, en blocs
+Adjusts the displayed FPS.	Modifie les FPS affichés.
+Adjusts the displayed ping.	Modifie le ping affiché.
+Adjusts the swing rotation angle in degrees	L'angle du geste, en degrés
+Advanced Mode	Mode avancé
+Affect Hand Size	Changer aussi la main
+All	Tous
+Allows the count to keep going down	Le compte peut descendre sous zéro
+Allows to adjust zoom with scroll wheel.	Règle le zoom avec la molette.
+Allows you to mark points in your world.	Marque des endroits de ton monde.
+Allows you to modify how item in hand looks.	Place et taille de l'objet en main.
+Allows you to see distant places.	Pour voir de loin.
+Alphabetical Order	Ordre alphabétique
+Altered FOV target	FOV en courant
+Always Show	Toujours visible
+Always Sneak	Toujours accroupi
+Always Sprint	Toujours courir
+Animals, monsters, items and more.	Animaux, monstres, objets, etc.
+Animate your selected slot square while you switch slots.	Anime le carré de la case choisie quand tu changes de case.
+Animation Speed	Vitesse de l'animation
+Aqua	Bleu clair
+Arrow	Flèche
+Auto Focus	Mise au point automatique
+Automatic	Automatique
+Automatically focus on what you're looking at	Fait la netteté sur ce que tu regardes
+Automatically sends a message when you win a game.	Envoie un message tout seul quand tu gagnes une partie.
+Automatically sprints for you!!!	Tu cours sans garder la touche appuyée !
+Back	Retour
+Background	Fond
+Background Color	Couleur du fond
+Background Enabled	Fond (appuyée)
+Background Shadow	Ombre du fond
+Background Shadow Color	Couleur de l'ombre du fond
+Background color of active navigation bar buttons	Fond du bouton choisi dans la barre
+Background color of base Click GUI rectangle	Fond du menu
+Background color of module icons, outer color of module settings icon	Fond de l'icône du mod
+Background color of settings	Fond des réglages
+Background color of the navigation bar and of the search bar	Fond de la barre de gauche
+Beam Radius	Rayon du faisceau
+Black	Noir
+Blue	Bleu
+Bold	Gras
+Border	Bordure
+Border Color	Couleur de la bordure
+Border Thickness	Épaisseur de la bordure
+Bottom Up Mode	De bas en haut
+Bracket Color	Couleur des parenthèses
+Bracket Style	Style des parenthèses
+Brightness	Luminosité
+Cancel	Annuler
+Cardinal Text Color	Lettres principales
+Center	Centre
+Change the color when you hit entities.	La couleur de ce que tu frappes.
+Change the glint color of enchanted items.	Change la couleur de l'éclat des objets enchantés.
+Change the way how the game is rendered.	Choisis ce que le jeu affiche.
+Change until which distance waypoints will be drawn.	Jusqu'où les repères se voient.
+Change your FOV beyond Minecraft's limits.	Un FOV plus grand ou plus petit que ceux de Minecraft.
+Change your GUI Scale beyond Minecraft's restrictions.	Change la taille de l'interface au-delà des limites de Minecraft.
+Changes rotation behavior of dropped items	Change la rotation des objets au sol
+Changes the FOV appearance of the item.	Change le FOV de l'objet en main.
+Changes the block outline color	Change la couleur du contour des blocs
+Changes the color of the Minecraft fog.	Change la couleur du brouillard de Minecraft.
+Changes the ingame time.	Change l'heure du jeu, sur ton écran.
+Changes the scale in the X axis	Change la taille sur l'axe X
+Changes the scale in the Y axis	Change la taille sur l'axe Y
+Changes the scale in the Z axis	Change la taille sur l'axe Z
+Changes the weather ingame.	Change la météo, sur ton écran.
+Changes your perspective on specific events.	Change la vue tout seul à certains moments.
+Chests, shulker boxes, etc.	Coffres, boîtes de Shulker, etc.
+Choose the picture of your cape in the launcher	Choisis l'image de ta cape dans le lanceur
+Choose what XP info to show.	Ce qu'il faut montrer.
+Chooses how the FOV changes while you run.	Choisis comment le FOV change quand tu cours.
+Chroma	Arc-en-ciel
+Chroma / RGB Saturation	Saturation du RGB
+Chroma / RGB Speed	Vitesse du RGB
+Chroma / RGB Value	Luminosité du RGB
+Cinematic Bar Color	Couleur des bandes
+Cinematic Bar Height	Hauteur des bandes
+Cinematic Bars	Bandes noires
+Circle	Cercle
+Clear Search When Opened	Vider la recherche à l'ouverture
+Clears the chat's background	Enlève le fond du chat
+Clears the scoreboard from the screen.	Enlève le tableau des scores.
+Click on the star of a mod to keep it here	Clique sur l'étoile d'un mod pour le garder ici
+Click to toggle or Hold to keep enabled	Sinon il faut garder la touche appuyée
+Cold	Froid
+Color	Couleur
+Color of inactive elements, unfilled slider bar color, background color of disabled toggles	Éléments inactifs et interrupteurs éteints
+Color of the mod's icon	Couleur de l'icône du mod
+Color of top rounded rectangle	Haut de la carte
+Colors	Couleurs
+Comprehensive	Complet
+Configs	Configs
+Controls the speed of swing animations	La vitesse du geste quand tu frappes
+Copy to clipboard	Copier dans le presse-papiers
+Corner Line Color	Lignes des coins
+Cosmetics	Cosmétiques
+Count Text Color	Couleur du nombre
+Count the Clicks	Compter les clics
+Count to Negatives	Compter en négatif
+Counter	Compteur
+Counts how many arrows you have in your inventory.	Compte les flèches de ton inventaire.
+Counts how many totems you have in your inventory.	Compte les totems de ton inventaire.
+Counts how much potions are in your inventory.	Compte les potions de ton inventaire.
+Counts the entities in the surrounding area	Compte les entités autour de toi
+Counts the items that you choose.	Compte les objets que tu choisis.
+Counts the time that is left: for a game, a pause or a meal in the oven.	Compte le temps qui reste : pour une partie, une pause ou un plat au four.
+Counts your Clicks per second.	Compte tes clics par seconde.
+Cross	Croix
+Cursor Color	Couleur du curseur
+Custom	Au choix
+Custom Color	Ta couleur
+Customizable swing animations	Change le geste quand tu frappes
+DELETES YOUR CURRENT CONFIG	SUPPRIME TA CONFIGURATION ACTUELLE
+DISABLED	DÉSACTIVÉ
+Dark	Sombre
+Dark Aqua	Turquoise
+Dark Blue	Bleu foncé
+Dark Corners	Coins sombres
+Dark Gray	Gris foncé
+Dark Green	Vert foncé
+Dark Purple	Violet foncé
+Dark Red	Rouge foncé
+Death Waypoints	Repères de mort
+Decimal Places	Chiffres après la virgule
+Decreases the sensitivity of the X and Y axes to the same extent.	Baisse autant la sensibilité de côté que de haut en bas.
+Degrees Text Color	Couleur des degrés
+Delete	Supprimer
+Delete Hotkey	Supprimer la touche
+Delete {}?	Supprimer {} ?
+Disable Animation	Sans animation
+Disable Animations	Sans animations
+Disabled	Désactivé
+Disables hurt camera animation	La caméra ne tremble plus quand tu prends un coup
+Display Mode	Affichage
+Display the effect name alongside the icon	Affiche le nom de l'effet à côté de l'icône
+Display the exact angle (0-360)	L'angle exact (0 à 360)
+Displays a shadow under the background	Affiche une ombre sous le fond
+Displays a shadow under the text	Une ombre sous le texte
+Displays detailed XP information including level, progress, and XP counts.	Affiche ton expérience en détail : niveau, progression et points.
+Displays hitboxes of entities	Montre les hitbox des entités
+Displays real-time information about your WASD and mouse inputs.	Affiche en direct les touches et les clics que tu fais.
+Displays the current server IP you're playing on.	Montre l'adresse du serveur.
+Displays your current latency to the server.	Montre ton ping.
+Displays your current local or ingame time.	Montre l'heure, la tienne ou celle du jeu.
+Displays your current travel speed in blocks/second.	Montre ta vitesse en blocs par seconde.
+Displays your last hit range in blocks.	La distance de ton dernier coup, en blocs.
+Displays your potion effects	Montre tes effets de potion
+Distance	Distance
+Dot	Point
+Dot in the Middle	Point au milieu
+Double Click Throw	Jeter en deux fois
+Drag a mod to move it	Fais glisser un mod pour le déplacer
+Draw a Border?	Ajouter une bordure ?
+Draws a crosshair of your own. Cross, dot, circle, T or arrow, with any color.	Dessine ton propre viseur : croix, point, cercle, T ou flèche, de n'importe quelle couleur.
+Draws the time that each picture takes. A high bar is a stutter.	Dessine le temps que prend chaque image. Une barre haute est une saccade.
+Durability Threshold	Seuil de solidité
+Duration	Durée
+ENABLED	ACTIVÉ
+Edit Menu Bind	Touche pour placer les mods
+Effect About to Expire	Effet presque fini
+Elytra	Élytres
+Elytra Perspective	Vue avec les élytres
+Enable Cinematic Camera	Caméra de cinéma
+Enable Highlights	Activer les couleurs
+Enabled	Activé
+Enabled Modules on Top	Mods activés en premier
+Enemy Color	Couleur sur un ennemi
+English	English
+Equip someone else's skin, on your screen only. They must be on the same server.	Porte le skin de quelqu'un d'autre, sur ton écran seulement. Il faut être sur le même serveur.
+Escape: no key	Échap : aucune touche
+Experience	Expérience
+Eye Line	Ligne des yeux
+F1, but the mods stay.	Comme F1, mais les mods restent.
+FOV Value	Valeur du FOV
+FPS in the Background	FPS en arrière-plan
+Fade Out Effect	Disparaître en fondu
+Fast Pictures	Images rapides
+Favorites	Favoris
+Fixes the keybind issue where movement doesn't resume after exiting GUI screens while holding keys.	Tu continues d'avancer en sortant d'un menu, si la touche est appuyée.
+Flux Swing	Coup fluide
+Focus	Netteté
+For Text Position	Pour placer le texte
+For example, shows mob.panda.idle.worried instead of 'Panda whimpers'	Par exemple, affiche mob.panda.idle.worried au lieu de « Un panda gémit »
+Forgets your record.	Oublie ton record.
+Format	Format
+Forward & back keys	Touches avancer et reculer
+Français	Français
+FreeLook is not allowed on this server	FreeLook n'est pas autorisé sur ce serveur
+Freelook Keybind	Touche
+Freelook View Mode	Vue
+Freely move your camera in 3rd person mode while keeping the player rotation the same. Some servers do not allow it: it is off on Hypixel.	Tourne la caméra autour de toi sans tourner le joueur. Certains serveurs l'interdisent : il est coupé sur Hypixel.
+Gameplay	Jeu
+Gap	Écart
+Glow	Lueur
+Glow Amount	Force de la lueur
+Glow Color	Couleur de la lueur
+Gold	Or
+Gray	Gris
+Green	Vert
+Group Spacing	Écart du groupe
+HUD	HUD
+Hand FOV: {}	FOV de la main : {}
+Health	Vie
+Height of the Graph	Hauteur du graphique
+Held like a sword	Tenir comme une épée
+Held like in CS2	Tenir comme dans CS2
+Hide Hand	Cacher la main
+Hide Modules	Cacher les mods
+Hide When Zero	Cacher à zéro
+Hide hand when zooming.	Cache la main pendant le zoom.
+Hide on TabList enable	Cacher avec la liste des joueurs
+Hide the Crosshair of the Game	Cacher le viseur du jeu
+Hide the Icons of the Game	Cacher les icônes du jeu
+Hides other modules when zooming.	Cache les autres mods pendant le zoom.
+Hides the counter when the item count is 0.	Cache le compteur quand il n'y a plus d'objet.
+Hides your username and replace it with something else. Works everywhere (chat, pause, third person, etc). Other people will not be able to see your nick.	Cache ton pseudo et le remplace par un autre, partout (chat, pause, troisième personne...). Les autres ne voient pas ce faux pseudo.
+High Color	Couleur haute
+High Threshold (s)	Seuil haut (s)
+Highlight Color	Couleur de surbrillance
+Highlight Speed	Vitesse de l'éclairage
+Highlight on Entity	Changer sur une cible
+Highlight specific players with custom name colors	Donne une couleur au nom de certains joueurs
+Highlight when enemy in reach	Change de couleur quand un ennemi est à portée
+Highlights	Surbrillance
+Home Screen	Page d'accueil
+Horizontal	Horizontal
+Horizontal Line Spacing	Écart des lignes horizontales
+Horizontal Nulling	Gauche et droite
+Hotbar Selected Slot Speed	Vitesse de la case choisie
+Hotkey 1	Touche 1
+How busy your processor is, with everything that runs on your PC.	À quel point ton processeur est occupé, avec tout ce qui tourne sur ton PC.
+How far the line of sight extends	Longueur de la ligne du regard
+How far the shadow will be.	Distance de l'ombre.
+How fast they turn while they fall.	Vitesse à laquelle ils tournent en tombant.
+How long you have been playing, and how many times you have clicked.	Depuis combien de temps tu joues, et combien de fois tu as cliqué.
+How many times more stars when you hit something.	Combien de fois plus d'étoiles quand tu touches quelque chose.
+How much to Zoom each time you scroll.	De combien zoome un cran de la molette.
+How strong the effect is	La force de l'effet
+How wide the focused area is	La largeur de la zone nette
+Hurt animation becomes ping independent, helps time hits.	L'animation de dégât n'attend plus le ping.
+Implements the medical 20-20-20 rule into Minecraft: a pause for your eyes every 20 minutes.	La règle 20-20-20 des médecins dans Minecraft : une pause pour tes yeux toutes les 20 minutes.
+In Game Time Mode	Heure du jeu
+In seconds. A longer test is more reliable.	En secondes. Un test plus long est plus fiable.
+In the corner of the screen.	Dans le coin de l'écran.
+In the skins folder of RekaClient.	Dans le dossier skins de RekaClient.
+In use	Utilisée
+Intensity	Force
+It never stops.	Il ne s'arrête jamais.
+Item FOV	FOV de l'objet
+Item Names	Noms des objets
+Item Y Offset	Hauteur des objets
+Items	Objets
+Keep normal hand size or not.	Sinon la main garde sa taille.
+Keeps a few words on the screen: coordinates, a list, a reminder...	Garde quelques mots à l'écran : des coordonnées, une liste, un rappel...
+Keeps track of consecutive hits.	Compte tes coups à la suite.
+Key Spacing	Écart des touches
+Keybind	Touche
+Keys	Touches
+LMB & RMB	Clic gauche et droit
+LMB Text	Texte du clic gauche
+Language	Langue
+Last average	Dernière moyenne
+Last low	Dernier minimum
+Left	Gauche
+Left & right keys	Touches gauche et droite
+Left Click	Clic gauche
+Length	Longueur
+Length of the trails.	Longueur des traînées.
+Lets you copy your coordinates to your clipboard with a key	Copie tes coordonnées avec une touche
+Level & Percent	Niveau et pourcentage
+Level Only	Niveau seulement
+Light Purple	Violet clair
+Lightning Intensity	Force des éclairs
+Like in a film.	Comme dans un film.
+Like the sword	Comme l'épée
+Limit for your LMB.	Limite du clic gauche.
+Limit for your RMB.	Limite pour ton clic droit.
+Limit how many clicks you can register per second.	Limite le nombre de clics comptés par seconde.
+Lines indicating N, E, S, W	Des traits pour N, E, S, O
+Lists the current online players on the server.	Liste les joueurs connectés au serveur.
+Locks Items from being dropped	Empêche de jeter des objets
+Logo Color	Couleur du logo
+Logs your coordinates in chat on death.	Écrit tes coordonnées dans le chat quand tu meurs.
+Look Direction	Direction du regard
+Look Line Length	Longueur de la ligne
+Look at the knife by sneaking	Inspecter en s'accroupissant
+Look at the knife with {}	Inspecter avec {}
+Look up and see the difference.	Lève les yeux et regarde la différence.
+Looks	Apparence
+Low Color	Couleur basse
+Low Sensitivity	Sensibilité basse
+Low Sensitivity Strength	Force de la baisse
+Lower Sensitivity Uniformly	Baisser partout pareil
+Lower sensitivity when in zoom.	Baisse la sensibilité pendant le zoom.
+Lowers X axis sensitivity by this much percentage.	Baisse la sensibilité horizontale de ce pourcentage.
+Lowers Y axis sensitivity by this much percentage.	Baisse la sensibilité verticale de ce pourcentage.
+Lowers sensitivity by this much percentage.	Baisse la sensibilité de ce pourcentage.
+Lowers sensitivity when aiming with a bow	Baisse la sensibilité quand tu vises à l'arc
+MODS	MODS
+Main	Général
+Main Color	Couleur principale
+Main Line Color	Lignes principales
+Make fast movements appear smoother and more realistic by blurring the image slightly in the direction of motion.	Rend les mouvements rapides plus doux et plus réalistes, avec un léger flou dans le sens du mouvement.
+Max	Maximum
+Max Death Waypoints	Nombre maximum de points de mort
+Max Players per Column	Joueurs par colonne
+Maximum overlay opacity	Opacité maximale
+Measures the time.	Mesure le temps.
+Measures your FPS for a while, then compares them with the last test. Stay at the same place and look at the same thing both times.	Mesure tes FPS un moment, puis les compare au dernier test. Reste au même endroit et regarde la même chose les deux fois.
+Measures your hit delay!	Mesure le délai de tes coups !
+Menu	Menu
+Mid Color	Couleur moyenne
+Mid Threshold (s)	Seuil moyen (s)
+Minor color of toggles and sliders, text Indicator color	Détails des interrupteurs et des curseurs
+Minutes	Minutes
+Misc Customizations	Autres réglages
+Modcard 1	Carte 1
+Modcard 3	Carte 3
+Modcard Icon	Icône de la carte
+Mode	Mode
+Modifier	Pas du zoom
+Mods	Mods
+Module Name Text Color	Nom des mods
+Mouse	Souris
+Mouse wheel: size  -  Right click: options  -  Escape: back	Molette : taille  -  Clic droit : options  -  Échap : retour
+Move the HUD	Placer les mods
+Moves the item forward/backward	Vers l'avant ou l'arrière
+Moves the item left/right	Vers la gauche ou la droite
+Moves the item up/down	Vers le haut ou le bas
+Multi-Keybind command support!	Plusieurs touches possibles !
+Multiplies mouse sensitivity	Multiplie la sensibilité de la souris
+Multiplies your mouse sensitivity by this amount.	Multiplie la sensibilité de ta souris.
+Multiply crit particles on normal hits too.	Aussi pour les coups normaux.
+Navigation bar background deactivated Color	Fond de la barre éteinte
+New effects appear ontop instead	Les nouveaux effets arrivent au-dessus
+Nickname	Pseudo
+No mod found	Aucun mod trouvé
+No need for torches! Provides consistent and constant illumination. Effectively removing darkness and shadows.	Plus besoin de torches ! Tout est éclairé en permanence, sans zone sombre.
+No need to flip your monitor!!	Tout à l'envers, sans retourner ton écran !
+No need to hold down your sneak key.	Reste accroupi sans garder la touche appuyée.
+No need to hold the keybind to zoom.	Pas besoin de garder la touche appuyée.
+None	Aucun
+Normal Hit Crit	Sur tous les coups
+Not worth disabling.	Inutile de le couper.
+Note	Note
+Nothing found	Rien trouvé
+Notifies you when a player is in the server.	Te prévient quand un joueur est sur le serveur.
+Notifies you when a tool reaches low durability.	Te prévient quand un outil va casser.
+Number of Decimals	Chiffres après la virgule
+OPTIONS	RÉGLAGES
+Obfuscated	Illisible
+On everyone	Sur tout le monde
+Only lock tools from being dropped	Empêche seulement de jeter les outils
+Only registers the latest movement key. Some servers do not allow it: it is off on Hypixel.	Ne compte que la dernière touche de déplacement. Certains serveurs l'interdisent : il est coupé sur Hypixel.
+Only render when elytra is equipped	Seulement avec des élytres
+Only render when holding bow or crossbow	Seulement avec un arc ou une arbalète en main
+Only render when holding totem.	Seulement avec un totem en main.
+Only show while breaking	Seulement en cassant un bloc
+Only with armor	Seulement avec une armure
+Opacity	Opacité
+Open Menu Bind	Touche du menu
+Opens the page that moves the mods.	Ouvre la page pour placer les mods.
+Or the size of the circle and of the dot.	Ou la taille du cercle et du point.
+Ordinal Text Color	Lettres secondaires
+Orientation	Sens
+Original Colors	Couleurs d'origine
+Original Place	Place d'origine
+Otherwise only while you run, sneak, swim or fly.	Sinon seulement quand tu cours, t'accroupis, nages ou voles.
+Outline	Contour
+Overlay	Surface
+Overlays the DVD Screensaver	Le logo DVD qui rebondit
+Overlays the full block	Recouvre tout le bloc
+Padding X	Marge X
+Padding Y	Marge Y
+Particles go brrrrr	Multiplie les particules
+Paused Color	Couleur en pause
+Percent Only	Pourcentage seulement
+Percentage	Pourcentage
+Percentage X	Pourcentage X
+Percentage Y	Pourcentage Y
+Pink	Rose
+Pitch	Inclinaison
+Pixels Per Degree	Pixels par degré
+Player Count	Nombre de joueurs
+Player Name	Nom du joueur
+Player Names	Noms des joueurs
+Players Only	Joueurs seulement
+Position	Position
+Position X	Position X
+Position Y	Position Y
+Position Z	Position Z
+Prepend Timestamp	Ajouter l'heure
+Press a key...	Appuie sur une touche...
+Press once to start, once more to stop.	Appuie une fois pour démarrer, encore une fois pour arrêter.
+Pretty much self-explanatory.	Comme son nom l'indique.
+Prevent camera shake when view bobbing is on.	La caméra ne tremble plus quand tu marches.
+Prevents you from accidentally scrolling through your hotbar	Évite de changer d'objet avec la molette sans le vouloir
+Preview	Aperçu
+Primary 1	Principale 1
+Primary 2	Principale 2
+Primary 3	Principale 3
+Progress Bar	Barre de progression
+Puts it back where the game wants it.	Le remet là où le jeu le place.
+Quickly look behind you.	Regarde vite derrière toi.
+RMB Text	Texte du clic droit
+Rain Intensity	Force de la pluie
+Randomize Waypoint Color	Couleur au hasard
+Range	Portée
+Raw Mode	Noms bruts
+Re-check	Revérifier
+Re-check Keybind	Touche pour revérifier
+Real Names	Vrais noms
+Record	Record
+Rectangle Height	Hauteur du rectangle
+Rectangle Width	Largeur du rectangle
+Rectangle resizes with text	Le rectangle suit la taille du texte
+Red	Rouge
+Remove selected config	Supprimer la configuration choisie
+Removes color codes from texts	Enlève les codes de couleur
+Render Block Entities	Afficher les blocs animés
+Render Entities	Afficher les entités
+Render HUD	Afficher l'interface
+Render Item In Hand	Afficher l'objet en main
+Render Particles	Afficher les particules
+Render Sky	Afficher le ciel
+Render Terrain	Afficher le terrain
+Render Weather	Afficher la météo
+Render in Third Person	En 3ème personne
+Reset	Par défaut
+Reset Keybind	Touche pour remettre à zéro
+Reset all the options of this mod?	Réinitialiser toutes les options de ce mod ?
+Responsive Rectangle	Rectangle adapté
+Riding	Monture
+Riding Perspective	Vue sur une monture
+Right	Droite
+Right Click	Clic droit
+Rotates around the X axis (pitch)	Tourne autour de l'axe X
+Rotates around the Y axis (yaw)	Tourne autour de l'axe Y
+Rotates around the Z axis (roll)	Tourne autour de l'axe Z
+Rotation	Rotation
+Rotation X	Rotation X
+Rotation Y	Rotation Y
+Rotation Z	Rotation Z
+Rounding	Arrondi
+Rounding of the rectangle	Arrondi du rectangle
+Running Color	Couleur en marche
+Saturation Color	Couleur de la saturation
+Saturation Intensity	Force de la saturation
+Save Clean Version	Texte simple
+Save Modifier	Garder le zoom
+Save Scroll Position	Garder la position
+Save Skin Locally	Garder le skin sur ton PC
+Saves chat messages into a file.	Enregistre les messages du chat dans un fichier.
+Saves the last zoom amount.	Se souvient de ton dernier zoom.
+Scale	Taille
+Scale X	Taille X
+Scale Y	Taille Y
+Scale Z	Taille Z
+Screen	Écran
+Search...	Rechercher...
+Secondary 1	Secondaire 1
+Secondary 3	Secondaire 3
+Secondary 4	Secondaire 4
+Secondary 6	Secondaire 6
+Secondary 8	Secondaire 8
+Seconds	Secondes
+Selected Config	Configuration choisie
+Send command with a click of a button!	Envoie une commande avec une seule touche !
+Send something in chat with a click of a button!	Envoie un message dans le chat avec une seule touche !
+Sensitivity Multiplier	Multiplicateur
+Separated by commas.	Séparés par des virgules.
+Separated by commas: golden_apple, ender_pearl...	Séparés par des virgules : golden_apple, ender_pearl...
+Server Ping	Ping du serveur
+Session	Session
+Settings	Réglages
+Settings Subtext	Texte des explications
+Several sets of mods and settings, for example one for each server.	Plusieurs ensembles de mods et de réglages, par exemple un pour chaque serveur.
+Shadow Offset	Décalage de l'ombre
+Shape	Forme
+Shift Interval	Pause
+Shift Speed	Vitesse
+Show Biome	Afficher le biome
+Show Brackets	Montrer les parenthèses
+Show CPS	Afficher les CPS
+Show Date	Montrer la date
+Show Decimals	Montrer les décimales
+Show Degrees	Montrer les degrés
+Show Dimension Name	Montrer la dimension
+Show Distance	Afficher la distance
+Show Effect Name	Montrer le nom
+Show Mouse Buttons	Montrer les boutons de la souris
+Show Other Dimension Coords	Coordonnées de l'autre dimension
+Show Player Heads	Montrer les têtes
+Show Port	Montrer le port
+Show Remaining XP	Afficher l'XP restante
+Show Scales	Montrer les graduations
+Show Self	Me montrer
+Show Status	Montrer l'état
+Show Text	Montrer le texte
+Show Time Before Date	L'heure avant la date
+Show Velocity	Montrer la vitesse
+Show Waypoints	Montrer les repères
+Show Where It Comes From	Afficher d'où il vient
+Show Your Own Nametag	Afficher ton propre pseudo
+Shows a compass showing your direction	Une boussole qui montre ta direction
+Shows a countdown until TNT explodes	Le temps avant que la TNT explose
+Shows a line indicating where the entity is looking	Une ligne vers ce que l'entité regarde
+Shows a rectangle at eye level	Un rectangle à la hauteur des yeux
+Shows how much Frames Per Second (FPS) your device is rendering.	Affiche le nombre d'images par seconde (FPS).
+Shows it and hides it.	L'affiche et le cache.
+Shows the day.	Montre la date.
+Shows the dimension name.	Affiche le nom de la dimension.
+Shows the large buttons first. Turn it off to go straight to the mods.	Montre d'abord les grands boutons. Coupe-le pour aller droit aux mods.
+Shows the outline through blocks	Montre le contour à travers les blocs
+Shows what the food in your hand would give.	Affiche ce que la nourriture dans ta main donnerait.
+Shows what you are looking at.	Montre ce que tu regardes.
+Shows where the chunks end.	Affiche les limites des chunks.
+Shows your XYZ position in game.	Montre ta position XYZ.
+Shows your current system RAM usage.	Montre la mémoire utilisée par ton PC.
+Shows your nametag for you while in 3rd person mode.	Affiche ton pseudo au-dessus de toi en troisième personne.
+Shows your opponent's last hit range!	La distance du dernier coup de ton adversaire !
+Shows your own hitbox when in third person	Ta propre hitbox en 3ème personne
+Shows your pitch.	Montre l'angle de ton regard.
+Shows your player on the screen.	Affiche ton joueur à l'écran.
+Size of the knife: {} %	Taille du couteau : {} %
+Slow Pictures	Images lentes
+Smooth Cinema-like Camera Movement	Une caméra douce, comme au cinéma
+Smooth Rotations	Rotations douces
+Smoothing	Douceur
+Snapping Lines	Lignes d'alignement
+Snow	Neige
+Sound Lifetime	Durée d'un son
+Spacebar	Barre d'espace
+Spacebar Height	Hauteur de la barre d'espace
+Spacing	Écart
+Spacing multiplier between grouped entries.	Espace entre les éléments.
+Speed	Vitesse
+Speed of FOV change.	Vitesse du changement de FOV.
+Spoof	Modification
+Spoof FPS	Faux FPS
+Spoof Ping	Faux ping
+Spoofer	Multiplicateur
+Stacks duplicate messages in chat.	Regroupe les messages identiques du chat.
+Start Again	Recommencer
+Start or Stop	Lancer ou arrêter
+Start the Test	Lancer le test
+Start/Pause/Resume Keybind	Touche départ, pause et reprise
+Strength	Force
+Style	Style
+Surprise me	Au hasard
+Swimming	Nage
+Swimming Perspective	Vue en nageant
+Swing Angle	Angle du coup
+Swing Speed	Vitesse du coup
+Switch between vertical and horizontal grouped layout.	Passe de l'affichage vertical à l'horizontal.
+Take all off	Tout enlever
+Target FOV when sprinting.	Le FOV quand tu cours.
+Test	Test
+Text	Texte
+Text Alignment	Alignement
+Text Color	Couleur du texte
+Text Disabled	Texte (relâchée)
+Text Enabled	Texte (appuyée)
+Text Scale	Taille du texte
+Text Shadow	Ombre du texte
+Text Shadow Color	Couleur de l'ombre du texte
+Text Shadow Offset	Décalage de l'ombre du texte
+Text Size	Taille du texte
+Text to the left	Texte à gauche
+The animation when you zoom	L'animation quand tu zoomes
+The battery of your laptop.	La batterie de ton PC portable.
+The command to send.	La commande à envoyer.
+The empty space in the middle.	L'espace vide au milieu.
+The game draws fewer pictures while you are in another window: your PC stays cool and the other programs run better.	Le jeu dessine moins d'images quand tu es dans une autre fenêtre : ton PC chauffe moins et le reste tourne mieux.
+The health at which the overlay will be shown	L'effet apparaît sous cette vie
+The hour, from 0 to 24.	L'heure, de 0 à 24.
+The item turns without moving away.	L'objet tourne sans s'éloigner.
+The language of this menu.	La langue de ce menu.
+The letters of your own keyboard, such as ZQSD.	Les lettres de ton clavier, comme ZQSD.
+The maximum overlay opacity	L'opacité maximale de l'effet
+The sword goes up when you hold the right button, as in the old versions, and you can still see your hits (visual only)	L'épée se lève quand tu gardes le clic droit, comme dans les anciennes versions, et tu vois toujours tes coups (visuel seulement)
+The text to send.	Le texte à envoyer.
+The time of a picture that fills it, in milliseconds.	Le temps d'image qui le remplit, en millisecondes.
+Theres only one way to find out.	Il n'y a qu'un moyen de savoir.
+Thickness	Épaisseur
+Thickness of the outline	Épaisseur du contour
+This mod has no options	Ce mod n'a pas d'options
+Throw a locked item by double clicking your drop key	Appuie deux fois sur la touche pour jeter un objet bloqué
+Thu 31 Dec	Jeu. 31 déc.
+Time	Temps
+Time Slider	Heure
+Time between going up and down	Le temps entre le haut et le bas
+Time in between consecutive twerks	Le temps entre deux séries
+Togglable	Appuyer une fois
+Toggle	Interrupteur
+Toggle Zoom	Appuyer une fois
+Toggle to change perspective while riding a mob.	Change la vue quand tu es sur une monture.
+Toggle to change perspective while swimming.	Change la vue quand tu nages.
+Toggle to change perspective while using elytra to fly.	Change la vue quand tu voles avec des élytres.
+Toggleable Mode	Appuyer une fois
+Tools Only	Outils seulement
+Try to exclude team	Sans ton équipe
+Turn on a mod of the screen first, such as FPS	Active d'abord un mod qui s'affiche à l'écran, comme FPS
+UI Blur Intensity	Force du flou du menu
+UI Scale	Taille
+Use Scroll	Avec la molette
+Use roman numerals	Chiffres romains
+Use {value} as placeholder for seconds.	Écris {value} à la place des secondes.
+Use {value} where the value goes.	Écris {value} à la place de la valeur.
+Vertical	Vertical
+Vertical Group	Groupe vertical
+Vertical Line Spacing	Écart des lignes verticales
+Vertical Mode	Vertical
+Vertical Nulling	Avant et arrière
+Vertical offset	Décalage vertical
+Visual indicator to show the progress of breaking a block.	Montre où en est la casse d'un bloc.
+Visualizes your camera/mouse movement.	Montre les mouvements de ta souris.
+Warm	Chaud
+Warm is easier on the eyes in the evening.	« Chaud » repose les yeux le soir.
+Warn when remaining durability falls at or below this value.	Prévient quand la solidité descend à cette valeur.
+Warns you when you are at low health.	Te prévient quand il te reste peu de vie.
+Waypoint added	Point de repère ajouté
+Waypoint settings are managed in the Waypoints module.	Les points de repère se règlent dans le module Waypoints.
+Wear	Porter
+Wear This Skin	Porter ce skin
+What do you think it is?	Les réglages du menu et ses couleurs.
+What is far away becomes blurry.	Ce qui est loin devient flou.
+When the enemy is in view.	Quand l'ennemi est visé.
+Where you are now.	Là où tu es maintenant.
+Where you would be in the Nether, or in the Overworld.	Là où tu serais dans le Nether, ou dans l'Overworld.
+Whether or not to render in third person	Affiché aussi en troisième personne
+Whether to show a Progress Bar or text	Une barre plutôt qu'un texte
+Whether to use cinematic camera on zoom or not	Une caméra douce pendant le zoom
+White	Blanc
+Width	Largeur
+Without a key, it is always there.	Sans touche, il est toujours là.
+Without one, the key of the game is used.	Sans touche, celle du jeu est utilisée.
+World Name	Nom du monde
+Write here...	Écris ici...
+Write | to go to the next line.	Écris | pour aller à la ligne.
+X Velocity	Vitesse X
+XP Counts	Points d'expérience
+Y Velocity	Vitesse Y
+Y'know, those pink lines in edit mode.	Les lignes roses quand tu places les mods.
+Yellow	Jaune
+You get 2D rectangles instead of cuboids.	Des rectangles plats au lieu de boîtes.
+Your Own Skin	Ton propre skin
+Your best clicks per second, left and right.	Tes meilleurs clics par seconde, à gauche et à droite.
+Your countdown is over!	Ton compte à rebours est fini !
+Your perspective while riding a mob	Ta vue quand tu es sur une monture
+Your perspective while swimming.	Ta vue quand tu nages.
+Your perspective while using elytra to fly	Ta vue quand tu voles avec des élytres
+[timestamp] {msg} format	Au format [heure] {msg}
+mm/dd/yyyy mode	Mode mm/jj/aaaa
+yeah baby throw it back	Ton personnage danse
+{count} for count.	{count} pour le nombre.
+{} mods enabled	{} mods activés

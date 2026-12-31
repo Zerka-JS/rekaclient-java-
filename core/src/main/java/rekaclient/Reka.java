@@ -248,13 +248,16 @@ public final class Reka {
         double now = time();
         CANVAS.begin(surface, width, height);
         if (!game.isHudHidden && !(menu.isOpen() && menu.isEditing())) {
-            boolean hidesModules = mods.zoom.hidesModules() || menu.isOpen();
+            boolean hidesModules = mods.zoom.hidesModules() || menu.hudOpacity() < 0.02f;
+            CANVAS.setOpacity(menu.hudOpacity());
             for (Module module : mods.all()) {
                 if (!module.isOn()) continue;
                 if (!hidesModules || module == mods.zoom) module.draw(CANVAS, now);
                 if (module instanceof HudModule && !hidesModules && !game.isDebugShown) ((HudModule) module).drawHud(CANVAS, false, now);
             }
         }
+        CANVAS.setOpacity(1);
+        if (menu.isLeaving()) menu.draw(CANVAS, -1, -1, now);
         drawNotes(now);
         CANVAS.end();
     }

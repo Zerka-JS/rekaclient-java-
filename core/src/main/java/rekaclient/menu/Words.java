@@ -30,7 +30,7 @@ public final class Words {
     private Words() {}
 
     public static String of(String english) {
-        if (!Reka.game.isFrench()) return english;
+        if (!Reka.mods.menu.isFrench()) return english;
         String french = FRENCH.get(english);
         return french == null ? english : french;
     }

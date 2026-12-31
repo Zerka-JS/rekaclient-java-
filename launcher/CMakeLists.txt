@@ -1,7 +1,7 @@
 # The launcher for Windows: one file, which contains the client for each version of Minecraft.
 # It is made on Linux, with MinGW: see README.md.
 cmake_minimum_required(VERSION 3.24)
-project(RekaclientJava VERSION 2.0.0 LANGUAGES C CXX RC)
+project(RekaclientJava VERSION 2.1.0 LANGUAGES C CXX RC)
 
 # Where the players find the source code of this version, as the license requires. The new versions are its releases.
 set(CLIENT_SOURCE_URL "https://github.com/Zerka-JS/rekaclient-java-")

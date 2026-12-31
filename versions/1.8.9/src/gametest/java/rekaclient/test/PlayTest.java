@@ -437,7 +437,33 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         picture("menu");
         press("Escape");
         await(() -> minecraft().currentScreen == null, "The menu does not close");
+        pause(800);
+        picture("menu-closed");
+
+        // What moves: a few pictures in a row, on the way in, from one page to the next one, and on the way out
+        on(() -> Reka.key(Reka.mods.menu.open.key, true));
+        row("in");
+        click(640, 420); // MODS
+        row("mods");
+        click(240, 180); // Cosmetics
+        row("cosmetics");
+        pause(1000);
+        on(() -> Reka.game.closeMenu());
+        row("out");
+        pause(800);
+
+        // Another screen, while ours is still going away
+        on(() -> Reka.key(Reka.mods.menu.open.key, true));
+        pause(1000);
+        on(() -> {
+            Reka.game.closeMenu();
+            minecraft().setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(minecraft().player));
+        });
+        row("inventory");
+        press("Escape");
+        pause(500);
     }
+    private static void row(String name) throws Exception { for (int i = 0; i < 6; i++) picture("row-" + name + "-" + i); }
 
     /** What is chosen in the launcher while the game is open. */
     private void launcher() throws Exception {

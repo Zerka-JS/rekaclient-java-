@@ -23,8 +23,8 @@ Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes 
 
 ## Dans le jeu
 
-- **K** ouvre le menu : mods, cosmétiques et réglages. Le bouton **R** du menu principal et du menu pause ouvre les cosmétiques.
-- Dans ce menu, « Move the HUD » déplace à la souris ce qui est affiché à l'écran. Tu peux lui donner une touche dans les réglages.
+- **K** ouvre le menu, comme dans la version Bedrock : réglages, cosmétiques, mods, place des mods et configs (plusieurs ensembles de réglages). Il est en français ou en anglais. Le bouton **R** du menu principal et du menu pause ouvre les cosmétiques.
+- Dans ce menu, « Placer les mods » (le crayon) déplace à la souris ce qui est affiché à l'écran. Tu peux lui donner une touche dans les réglages.
 - Les couteaux remplacent les épées. Accroupis-toi pour inspecter le couteau.
 - Toi seul vois tes cosmétiques.
 - Certains serveurs interdisent des mods comme CPS Limiter ou Null Movement : vérifie leurs règles.

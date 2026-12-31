@@ -113,21 +113,24 @@ class RekaTest {
         int[][] sizes = {{1920, 1080}, {854, 480}};
         for (int[] size : sizes) {
             int width = size[0], height = size[1];
+            game.isFrench = width < 1000; // Both languages
             String end = "-" + width;
             float u = Math.min(height / 1000f, width / 1420f);
             for (String name : new String[]{"FPS", "Keystrokes", "Coordinates", "PotionHUD", "DirectionHUD", "Item Counter", "Waila", "Tab List", "FPS Graph", "Mouse Strokes", "Movable Chat"}) mod(name);
             Reka.menu.open(false);
             picture("home" + end, width, height);
-            click(width / 2f, height / 2f + 30 * u, width, height); // MODS
+            click(width / 2f, height * (0.5f - 0.17f + 0.225f + 0.027f), width, height); // MODS
             picture("mods" + end, width, height);
             float left = width / 2f - 670 * u, top = height / 2f - 440 * u;
             click(left + 100 * u, top + 190 * u, width, height); // Cosmetics
             Reka.cosmetics.set(Slot.KNIFE, Catalog.items(Slot.KNIFE).get(0));
             Reka.cosmetics.set(Slot.WINGS, Catalog.items(Slot.WINGS).get(3));
             picture("cosmetics" + end, width, height);
-            click(left + 100 * u, top + 250 * u, width, height); // Settings
+            click(left + 100 * u, top + 244 * u, width, height); // Settings
             picture("settings" + end, width, height);
-            click(left + 100 * u, top + 300 * u, width, height); // Move the HUD
+            click(left + 100 * u, top + 298 * u, width, height); // Configs
+            picture("configs" + end, width, height);
+            click(left + 100 * u, top + 352 * u, width, height); // Move the HUD
             assertTrue(Reka.menu.isEditing());
             picture("edit" + end, width, height);
             Reka.menu.key(Key.ESCAPE, false);
@@ -415,5 +418,32 @@ class RekaTest {
         Reka.menu.key(Key.K, false);
         assertFalse(Reka.menu.isOpen());
         assertEquals(1, game.menuClosed);
+    }
+
+    /** The menu goes away softly, while the player already plays. */
+    @Test
+    void menuLeavesSoftly() {
+        assertEquals(1, Reka.menu.hudOpacity());
+        Reka.key(Key.K, true);
+        for (int i = 0; i < 30; i++) {
+            Reka.drawMenu(NOTHING, 1280, 720, 5, 5);
+            sleep(30);
+        }
+        assertEquals(0, Reka.menu.hudOpacity(), 0.01);
+        Reka.menu.key(Key.K, false);
+        assertFalse(Reka.menu.isOpen());
+        assertFalse(game.hasScreen);
+        assertTrue(Reka.menu.isLeaving());
+        Reka.drawHud(NOTHING, 1280, 720);
+        sleep(60);
+        Reka.drawHud(NOTHING, 1280, 720);
+        float between = Reka.menu.hudOpacity();
+        assertTrue(between > 0.05 && between < 0.95, "It jumps: " + between);
+        for (int i = 0; i < 20; i++) {
+            Reka.drawHud(NOTHING, 1280, 720);
+            sleep(30);
+        }
+        assertFalse(Reka.menu.isLeaving());
+        assertEquals(1, Reka.menu.hudOpacity());
     }
 }

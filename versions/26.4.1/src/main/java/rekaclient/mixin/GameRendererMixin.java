@@ -45,6 +45,13 @@ abstract class GameRendererMixin {
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render3dHud(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/OptionsRenderState;Z)V"))
     private void reka$afterWorld(CallbackInfo info) { Filters.afterWorld(mainRenderTarget(), gameRenderState.levelRenderState.cameraRenderState.projectionMatrix); }
 
+    /** Our menu has a blur of its own, which comes little by little. */
+    @WrapMethod(method = "processBlurEffect")
+    private void reka$soften(Operation<Void> original) {
+        if (Filters.softens()) Filters.soften(mainRenderTarget());
+        else original.call();
+    }
+
     @Inject(method = "applyPostEffects", at = @At("TAIL"))
     private void reka$afterHand(CallbackInfo info) { Filters.afterHand(mainRenderTarget()); }
 }

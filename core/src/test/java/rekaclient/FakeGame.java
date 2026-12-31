@@ -10,7 +10,7 @@ import rekaclient.game.Game;
 import rekaclient.game.Key;
 
 /** A game without a game: remembers what it is asked. */
-final class FakeGame extends Game {
+public final class FakeGame extends Game {
     final Path folder;
     final Set<Key> down = EnumSet.noneOf(Key.class);
     final Set<Control> held = EnumSet.noneOf(Control.class);
@@ -18,7 +18,7 @@ final class FakeGame extends Game {
     boolean isFrench;
     int menuOpened, menuClosed, warnings;
 
-    FakeGame(Path folder) {
+    public FakeGame(Path folder) {
         this.folder = folder;
         width = 1920;
         height = 1080;

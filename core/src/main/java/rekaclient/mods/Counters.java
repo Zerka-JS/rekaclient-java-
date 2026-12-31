@@ -301,7 +301,7 @@ public final class Counters {
 
         @Override protected String value(boolean isEditing) {
             String[] patterns = {"EEE d MMM", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd"};
-            return LocalDateTime.now().format(DateTimeFormatter.ofPattern(patterns[style.index], game().isFrench() ? Locale.FRENCH : Locale.ENGLISH));
+            return LocalDateTime.now().format(DateTimeFormatter.ofPattern(patterns[style.index], Reka.mods.menu.isFrench() ? Locale.FRENCH : Locale.ENGLISH));
         }
     }
 
