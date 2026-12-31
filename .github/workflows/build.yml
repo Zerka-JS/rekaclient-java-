@@ -60,8 +60,8 @@ jobs:
       - name: A program in the place of the launcher of Minecraft
         shell: pwsh
         run: |
-          mkdir tools | Out-Null
-          cd tools
+          mkdir windows-test | Out-Null
+          cd windows-test
           npm init -y | Out-Null
           npm install electron@37
           node node_modules/electron/install.js
