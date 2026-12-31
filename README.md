@@ -65,4 +65,6 @@ La 1.8.9 n'a pas de noms officiels ni de Fabric officiel : ceux de `versions/1.8
 
 ## Licence
 
-[GNU AGPL 3.0](LICENSE), et le [travail d'autres personnes](THIRD_PARTY.md).
+[GNU AGPL 3.0](LICENSE), comme Flarial Client : tu peux utiliser, modifier et partager ce programme, à condition de donner aussi son code source sous la même licence. Il est fourni sans aucune garantie.
+
+Merci à toutes les personnes qui ont créé [Flarial Client](https://github.com/flarialmc/dll-oss), et aux auteurs des [logiciels, polices et icônes utilisés](THIRD_PARTY.md).

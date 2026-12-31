@@ -92,4 +92,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^version=//p' gradle.properties)
-          gh release create "v$version" files/RekaclientJava.exe files/*.jar --target "$GITHUB_SHA" --title "Rekaclient $version" --generate-notes
+          gh release create "v$version" files/RekaclientJava.exe files/*.jar LICENSE THIRD_PARTY.md --target "$GITHUB_SHA" --title "Rekaclient $version" --generate-notes
