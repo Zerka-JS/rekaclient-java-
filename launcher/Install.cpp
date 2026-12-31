@@ -83,9 +83,10 @@ Install::Result Install::install(const Version& version) {
 
         const std::string now = std::format("{:%FT%T}Z", std::chrono::floor<std::chrono::milliseconds>(std::chrono::system_clock::now()));
         auto& profile = profiles[id]; // What the player changed there stays
-        if (profile.is_null()) profile = {{"created", now}, {"icon", "data:image/png;base64," + Web::base64(Files::resource(IDR_ICON))}, {"name", "RekaClient " + name}, {"type", "custom"}};
+        if (profile.is_null()) profile = {{"created", now}, {"name", "RekaClient " + name}, {"type", "custom"}};
         if (!hasArguments(description)) setOptions(profile, name);
         profile["lastVersionId"] = id;
+        profile["icon"] = "data:image/png;base64," + Web::base64(Files::resource(version.icon)); // HiddenLauncher looks for it
         profile["lastUsed"] = now; // The launcher shows the last one first
         std::filesystem::path copy = list;
         copy += L".before-rekaclient";

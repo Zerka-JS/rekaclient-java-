@@ -28,11 +28,14 @@ $failed = 0
 
 function Stop-All { foreach ($name in 'RekaclientJava', 'MinecraftLauncher', 'javaw') { Get-Process $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }; Start-Sleep 1 }
 
-foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
+$icon = 'data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\..\icon-26.4.1.png"))
+$java = 'click MINECRAFT: JAVA EDITION'
+
+foreach ($mode in 'ok', 'large', 'bedrock', 'keep', 'warning', 'other', 'login') {
     Stop-All
     Remove-Item $data, $env:FAKE_LOG -Recurse -Force -ErrorAction SilentlyContinue
     New-Item "$data\config\rekaclient" -ItemType Directory | Out-Null
-    '{"profiles":{"a":{"name":"Fabric 1.20","type":"custom","lastVersionId":"fabric-1.20","lastUsed":"2020-01-01T00:00:00.000Z"}},"version":3}' | Set-Content "$data\launcher_profiles.json" -Encoding ascii
+    ('{"profiles":{"a":{"name":"RekaClient 26.4.1","type":"custom","lastVersionId":"rekaclient-26.4.1","lastUsed":"2020-01-01T00:00:00.000Z","icon":"' + $icon + '"}},"version":3}') | Set-Content "$data\launcher_profiles.json" -Encoding ascii
     Set-Content "$data\config\rekaclient\version.txt" '1.8.9' -NoNewline -Encoding ascii
     $env:FAKE_MODE = $mode
     Start-Process $program
@@ -42,7 +45,7 @@ foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
     [Screen2]::PostMessage($window, 0x111, [IntPtr]100, [Screen2]::GetDlgItem($window, 100)) | Out-Null # Play
 
     $clock = [Diagnostics.Stopwatch]::StartNew(); $pink = 0; $firstPink = $null; $samples = 0; $game = $null; $said = ''
-    while ($clock.Elapsed.TotalSeconds -lt 45) {
+    while ($clock.Elapsed.TotalSeconds -lt 50) {
         $now = [math]::Round($clock.Elapsed.TotalSeconds, 1)
         $samples++
         if ([Screen2]::Pink() -gt 20) { $pink++; if ($null -eq $firstPink) { $firstPink = $now } }
@@ -50,7 +53,7 @@ foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
         if ($status -ne $said) { Write-Host "  $now s: $status"; $said = $status }
         if ($null -eq $game -and [Screen2]::FindWindow('GLFW30', [IntPtr]::Zero) -ne [IntPtr]::Zero) { $game = $now }
         if ($null -ne $game -and $now -gt $game + 6) { break }
-        if ($null -ne $firstPink -and $mode -in 'warning', 'other' -and $now -gt $firstPink + 3) { break }
+        if ($null -ne $firstPink -and $mode -in 'warning', 'other', 'login' -and $now -gt $firstPink + 3) { break }
         Start-Sleep -Milliseconds 40
     }
     $log = if (Test-Path $env:FAKE_LOG) { Get-Content $env:FAKE_LOG } else { @() }
@@ -58,8 +61,9 @@ foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
     $isLeft = $null -ne (Get-Process MinecraftLauncher -ErrorAction SilentlyContinue)
     $good = switch ($mode) {
         'warning' { $null -eq $game -and $clicks -eq 'click JOUER' -and $null -ne $firstPink }
-        'other' { $null -eq $game -and $clicks -eq 'click MINECRAFT: JAVA EDITION' -and $null -ne $firstPink }
-        'bedrock' { $null -ne $game -and $clicks -eq 'click MINECRAFT: JAVA EDITION, click JOUER' -and $pink -le 1 -and -not $isLeft }
+        'other' { $null -eq $game -and -not ($clicks -replace "(, )?$java") -and $null -ne $firstPink }
+        'login' { $null -eq $game -and $clicks -eq '' -and $null -ne $firstPink }
+        'bedrock' { $null -ne $game -and $clicks -eq "$java, click JOUER" -and $pink -le 1 -and -not $isLeft }
         default { $null -ne $game -and $clicks -eq 'click JOUER' -and $pink -le 1 -and -not $isLeft }
     }
     Write-Host "$(if ($good) { 'GOOD' } else { 'BAD ' }) ${mode}: game after '$game' s, launcher seen in $pink of $samples pictures, first after '$firstPink' s, still open: $isLeft, [$clicks]"

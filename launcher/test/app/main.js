@@ -1,18 +1,22 @@
-// Behaves like the launcher of Minecraft, whose pages also come from Chromium. FAKE_MODE chooses what happens: see run.ps1
+// Behaves like the launcher of Minecraft: its page also comes from Chromium, and does not describe itself. FAKE_MODE chooses what happens: see run.ps1
 const { app, BrowserWindow, ipcMain } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const mode = process.env.FAKE_MODE, note = text => fs.appendFileSync(process.env.FAKE_LOG, text + '\n');
 
 app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-renderer-accessibility');
+if (mode === 'large') app.commandLine.appendSwitch('force-device-scale-factor', '1.5');
 app.whenReady().then(() => {
-    const window = new BrowserWindow({ width: 1000, height: 640, x: 10, y: 10, title: 'Minecraft Launcher', backgroundColor: '#ff00ff', webPreferences: { nodeIntegration: true, contextIsolation: false } });
+    const size = mode === 'large' ? { width: 680, height: 460 } : { width: 1010, height: 690 };
+    const window = new BrowserWindow({ ...size, x: 0, y: 0, title: 'Minecraft Launcher', backgroundColor: '#ff00ff', webPreferences: { nodeIntegration: true, contextIsolation: false } });
     window.setMenu(null);
     const list = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA, '.minecraft', 'launcher_profiles.json'))).profiles;
-    const first = Object.values(list).sort((a, b) => b.lastUsed.localeCompare(a.lastUsed))[0];
-    note('first ' + first.lastVersionId);
-    const chosen = mode === 'other' ? { name: 'Fabric 1.20', lastVersionId: 'fabric-1.20' } : first;
-    setTimeout(() => window.loadFile('index.html', { query: { mode, name: chosen.name, version: chosen.lastVersionId } }), 1500);
+    const sorted = Object.values(list).sort((a, b) => b.lastUsed.localeCompare(a.lastUsed));
+    note('first ' + sorted[0].lastVersionId);
+    const chosen = mode === 'other' ? sorted[1] : sorted[0];
+    ipcMain.handle('page', () => ({ mode, name: chosen.name, version: chosen.lastVersionId, icon: chosen.icon }));
+    setTimeout(() => window.loadFile('index.html'), 1500);
     ipcMain.on('click', (_, name) => {
         note('click ' + name);
         if (name !== 'JOUER' || mode === 'warning') return;

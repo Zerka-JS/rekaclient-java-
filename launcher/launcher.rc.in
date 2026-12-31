@@ -4,7 +4,8 @@
 #include "Version.hpp"
 
 IDI_REKACLIENT ICON "rekaclient.ico"
-IDR_ICON RCDATA "@CMAKE_SOURCE_DIR@/../core/src/main/resources/assets/rekaclient/icon.png"
+IDR_ICON_1_8_9 RCDATA "@CMAKE_SOURCE_DIR@/../core/src/main/resources/assets/rekaclient/icon.png"
+IDR_ICON_26_4_1 RCDATA "@CMAKE_SOURCE_DIR@/icon-26.4.1.png"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "launcher.manifest"
 @CLIENT_RESOURCES@
 VS_VERSION_INFO VERSIONINFO

@@ -244,8 +244,8 @@ namespace {
     Prepared useHiddenLauncher(const Install::Version& wanted) {
         HiddenLauncher launcher;
         if (!Game::openLauncher()) return Prepared::NoLauncher;
-        if (!launcher.press(wanted.name)) {
-            writeError(L"The button of the launcher was not found: " + launcher.description());
+        if (!launcher.press(wanted.color)) {
+            writeError(L"The button of the launcher was not pressed: " + launcher.description());
             return Prepared::Ready; // The player presses it
         }
         PostMessageW(window, messageStep, static_cast<WPARAM>(Step::Starting), 0);
@@ -258,7 +258,10 @@ namespace {
             const bool isRunning = Game::hasLauncherStartedJava();
             if (hasStarted && !isRunning && Game::getState() == Game::State::Closed) return Prepared::Stopped;
             hasStarted = hasStarted || isRunning;
-            if (!hasStarted && i > 48) return Prepared::Asked; // A warning to accept, or files that it has to download first
+            if (!hasStarted && (i > 100 || (i % 4 == 3 && launcher.asksSomething()))) { // A warning to accept, or files that it has to download first
+                writeError(L"The launcher asks something: " + launcher.description());
+                return Prepared::Asked;
+            }
             std::this_thread::sleep_for(250ms);
         }
         return Prepared::Asked;
