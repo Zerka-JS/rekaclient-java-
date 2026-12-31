@@ -446,4 +446,119 @@ class RekaTest {
         assertFalse(Reka.menu.isLeaving());
         assertEquals(1, Reka.menu.hudOpacity());
     }
+
+    /** Counts the corners, and checks them. */
+    private static int fallen() {
+        int[] corners = {0};
+        Reka.mods.animations.drawFallen(body -> new rekaclient.cosmetics.Painter() {
+            @Override public void draw(rekaclient.cosmetics.Texture texture, boolean glows, boolean canGlint, Shape shape) {}
+            @Override public void paint(Object picture, boolean isSolid, Paint shape) {
+                int[] here = {0};
+                shape.emit((x, y, z, u, v, color) -> {
+                    assertFalse(Float.isNaN(x + y + z + u + v) || Math.abs(x) > 300 || Math.abs(y) > 300 || Math.abs(z) > 300, x + " " + y + " " + z);
+                    assertTrue(picture == null || u >= -0.001f && u <= 0.751f && v >= -0.001f && v <= 0.501f, u + " " + v);
+                    here[0]++;
+                });
+                assertEquals(0, here[0] % 4);
+                corners[0] += here[0];
+            }
+        });
+        return corners[0];
+    }
+
+    @Test
+    void whoIsEliminatedBreaks() {
+        assertTrue(Reka.mods.animations.isOn()); // As usual
+        Reka.tick();
+        Reka.attack(new Game.Hit(0, 2, true));
+        Reka.tick();
+        assertEquals(0, fallen());
+        assertFalse(Reka.mods.animations.hides(0));
+        game.victimIsDead = true;
+        Reka.tick();
+        assertTrue(Reka.mods.animations.hides(0));
+        int most = 0;
+        for (int i = 0; i < 17; i++) {
+            most = Math.max(most, fallen());
+            sleep(100);
+        }
+        assertTrue(most > 400 && most < 30000, most + " corners");
+        assertEquals(0, fallen());
+        assertTrue(Reka.mods.animations.hides(0)); // Until the game removes it
+        game.victimIsGone = true;
+        Reka.tick();
+        assertFalse(Reka.mods.animations.hides(0));
+
+        // Nobody hit them
+        Reka.tick();
+        assertEquals(0, fallen());
+        // A server may take them away at once
+        game.victimIsDead = game.victimIsGone = false;
+        Reka.attack(new Game.Hit(1, 2, true));
+        game.victimIsGone = true;
+        Reka.tick();
+        assertTrue(fallen() > 0);
+        assertFalse(Reka.mods.animations.hides(1));
+        game.dimension = "the_nether"; // Another world
+        Reka.tick();
+        assertEquals(0, fallen());
+
+        RekaTest.<Option.Toggle>option(Reka.mods.animations, "Eliminations").isOn = false;
+        game.victimIsGone = false;
+        Reka.attack(new Game.Hit(2, 2, true));
+        game.victimIsDead = true;
+        Reka.tick();
+        assertEquals(0, fallen());
+    }
+
+    /** The settings of the players who come from an older version do not know it. */
+    @Test
+    void newAnimationsAreOnForEveryone() throws IOException {
+        Reka.save();
+        Path file = folder.resolve("configs/default.txt");
+        String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        int from = text.indexOf("[Reka Animations]"), to = text.indexOf("\n[", from + 1);
+        Files.write(file, (text.substring(0, from) + text.substring(to + 1)).getBytes(StandardCharsets.UTF_8));
+        Reka.start(game = new FakeGame(folder));
+        assertTrue(Reka.mods.animations.isOn());
+        Reka.mods.animations.turn(false);
+        Reka.save();
+        Reka.start(game = new FakeGame(folder));
+        assertFalse(Reka.mods.animations.isOn());
+    }
+
+    /** Several moments of the opening, the keys and the messages. */
+    @Test
+    void interfaceComesToLife() throws IOException {
+        mod("Keystrokes");
+        Reka.drawHud(NOTHING, 1280, 720);
+        for (Key key : new Key[]{Key.W, Key.MOUSE_LEFT, Key.SPACE}) press(key, true);
+        Reka.notify("Zoom is on");
+        for (int i = 0; i < 12; i++) {
+            Paper paper = new Paper(1280, 720, 0xff4f7a4a);
+            Reka.drawHud(paper, 1280, 720);
+            paper.save("life-hud-" + (char) ('a' + i));
+            if (i == 7) press(Key.W, false);
+            sleep(i < 8 ? 25 : 40);
+        }
+        press(Key.MOUSE_LEFT, false);
+        press(Key.SPACE, false);
+        Reka.menu.open(false);
+        double start = Reka.time();
+        for (int i = 0; i < 24; i++) {
+            Paper paper = new Paper(1280, 720, 0xff4f7a4a);
+            Reka.drawMenu(paper, 1280, 720, -1, -1);
+            paper.save("life-menu-" + (char) ('a' + i));
+            if (Reka.time() - start > 2) break;
+        }
+        // It can be used at once
+        Reka.menu.closed();
+        game.hasScreen = false;
+        sleep(600);
+        Reka.menu.open(false);
+        Reka.drawMenu(NOTHING, 1920, 1080, -1, -1);
+        click(960, 1080 * (0.5f - 0.17f + 0.225f + 0.027f), 1920, 1080);
+        Reka.menu.key(Key.ESCAPE, false); // From the mods to the first screen, and not out of the menu
+        assertTrue(Reka.menu.isOpen());
+    }
 }

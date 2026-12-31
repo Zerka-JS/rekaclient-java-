@@ -26,7 +26,7 @@ abstract class WorldRendererMixin {
 
     @WrapOperation(method = "method_3271", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderDispatcher;method_3942(Lnet/minecraft/entity/Entity;F)Z"))
     private boolean reka$drawEntity(EntityRenderDispatcher dispatcher, Entity entity, float ticks, Operation<Boolean> original) {
-        return Reka.mods.rendering.shows(Reka.mods.rendering.entities) && original.call(dispatcher, entity, ticks);
+        return Reka.mods.rendering.shows(Reka.mods.rendering.entities) && !Reka.mods.animations.hides(entity.getId()) && original.call(dispatcher, entity, ticks);
     }
     @WrapOperation(method = "method_3271", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/block/entity/BlockEntityRenderDispatcher;render(Lnet/minecraft/block/entity/BlockEntity;FI)V"))
     private void reka$drawBlockEntity(BlockEntityRenderDispatcher dispatcher, BlockEntity block, float ticks, int breaking, Operation<Void> original) {

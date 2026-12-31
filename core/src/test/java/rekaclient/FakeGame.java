@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import rekaclient.game.Body;
 import rekaclient.game.Game;
 import rekaclient.game.Key;
 
@@ -110,6 +111,42 @@ public final class FakeGame extends Game {
     @Override public void playClick() {}
     @Override public void playWarning() { warnings++; }
     @Override public float[] project(double x, double y, double z) { return new float[]{900, 400}; }
+    boolean victimIsDead, victimIsGone;
+    @Override public Living living(int entity) {
+        return entity > 5 ? null : new Living(entity, entity == 0, 0.6f) {
+            @Override public boolean isDead() { return victimIsDead; }
+            @Override public boolean isGone() { return victimIsGone; }
+            @Override public Body body() { return aBody(); }
+        };
+    }
+
+    /** A head with a hat, and a flat cape. */
+    static Body aBody() {
+        Body body = new Body();
+        body.height = 1.8f;
+        body.ground = 0.5f;
+        Body.Skin skin = body.skin("skin", -1);
+        box(skin, -0.25f, 1.4f, -0.25f, 0.5f, 0.5f, 0.5f);
+        box(skin, -0.28f, 1.37f, -0.28f, 0.56f, 0.56f, 0.56f);
+        box(body.skin("body", 0xffff8000), -0.25f, 0.7f, -0.125f, 0.5f, 0.7f, 0.25f);
+        box(body.skin("cape", -1), -0.3f, 0.4f, 0.2f, 0.6f, 1, 0);
+        return body;
+    }
+
+    private static void box(Body.Skin skin, float x, float y, float z, float wide, float high, float deep) {
+        for (int axis = 0; axis < 3; axis++)
+            for (int side = 0; side < 2; side++) {
+                for (int i = 0; i < 4; i++) {
+                    float[] at = new float[3];
+                    float p = i == 1 || i == 2 ? 1 : 0, q = i > 1 ? 1 : 0;
+                    at[axis] = side;
+                    at[(axis + 1) % 3] = p;
+                    at[(axis + 2) % 3] = q;
+                    skin.add(x + at[0] * wide, y + at[1] * high, z + at[2] * deep, p / 4 + axis * 0.25f, q / 4 + side * 0.25f);
+                }
+            }
+        skin.boxEnds();
+    }
     @Override public void showHurt(int entity) {}
     @Override public void showCritical(int entity, int times) {}
     @Override public void reloadWorld() {}

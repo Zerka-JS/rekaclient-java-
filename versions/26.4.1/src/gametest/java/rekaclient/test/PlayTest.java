@@ -1,17 +1,32 @@
 package rekaclient.test;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.LongSupplier;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import rekaclient.Reka;
 import rekaclient.cosmetics.Catalog;
 import rekaclient.cosmetics.Item;
+import rekaclient.cosmetics.Painter;
 import rekaclient.cosmetics.Slot;
+import rekaclient.cosmetics.Texture;
 import rekaclient.draw.Canvas;
+import rekaclient.game.Game;
+import rekaclient.mods.Shards;
 import rekaclient.module.Module;
 
 /** Plays the real game by itself and takes pictures. The scenes can be chosen with -Prekaclient.scenes=knives,worn. */
@@ -38,6 +53,7 @@ public final class PlayTest implements FabricClientGameTest {
             if (scenes.contains("looks")) looks();
             if (scenes.contains("parts")) parts();
             if (scenes.contains("mood")) mood();
+            if (scenes.contains("life")) life();
         }
     }
 
@@ -214,6 +230,167 @@ public final class PlayTest implements FabricClientGameTest {
     }
 
     private void show(String name) { show(name, () -> {}, () -> {}); }
+
+    // The animations, one moment after the other: the clock of the client only moves when we say so
+
+    private static long stopped;
+
+    private void stopClock(boolean stops) {
+        stopped = System.nanoTime();
+        game.runOnClient(minecraft -> {
+            try {
+                var clock = Reka.class.getDeclaredField("clock");
+                clock.setAccessible(true);
+                clock.set(null, stops ? (LongSupplier) () -> stopped : (LongSupplier) System::nanoTime);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    private void later(double seconds) {
+        for (double left = seconds; left > 1e-6; left -= 0.05) {
+            double step = Math.min(left, 0.05);
+            game.runOnClient(minecraft -> stopped += (long) (step * 1e9));
+            game.waitTicks(1);
+        }
+    }
+
+    private void film(String name, int count, double step) {
+        for (int i = 0; i < count; i++) {
+            game.takeScreenshot(name + "-" + (char) ('a' + i));
+            later(step);
+        }
+    }
+
+    private void someone(int id, double far) {
+        game.runOnClient(minecraft -> {
+            var player = new RemotePlayer(minecraft.level, new GameProfile(new UUID(5, id), "Steve"));
+            player.setId(id);
+            player.snapTo(minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ() + far, 180, 0);
+            player.setYHeadRot(180);
+            player.setYBodyRot(180);
+            player.setOldPosAndRot();
+            player.yBodyRotO = player.yHeadRotO = 180;
+            player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            minecraft.level.addEntity(player);
+        });
+    }
+
+    private void life() {
+        command("gamerule minecraft:advance_time false");
+        command("gamerule minecraft:spawn_mobs false");
+        command("execute at @p run tp @p ~ ~ ~ 0 5");
+        command("execute at @p run fill ~-6 ~ ~12 ~6 ~6 ~12 oak_planks");
+        command("item replace entity @a weapon.mainhand with diamond_sword");
+        game.waitTicks(20);
+        stopClock(true);
+        String[][] all = {{"butterfly", "fade"}, {"karambit", "amethyst"}, {"m9", "galaxy"}};
+        for (String[] each : all) {
+            wear(Slot.KNIFE, each[0]);
+            wear(Slot.FINISH, each[1]);
+            game.waitTicks(3);
+            later(3);
+            game.getInput().pressMouse(1);
+            game.waitTicks(2);
+            film("trail-" + each[0], 9, 0.045);
+            later(1);
+        }
+        game.runOnClient(minecraft -> Reka.cosmetics.holdsLikeCs = false);
+        game.waitTicks(2);
+        game.getInput().pressMouse(1);
+        game.waitTicks(2);
+        film("trail-plain", 9, 0.045);
+        game.runOnClient(minecraft -> Reka.cosmetics.holdsLikeCs = true);
+        later(1);
+
+        for (String kind : List.of("spider", "sheep", "creeper")) {
+            command("execute at @p run summon " + kind + " ~ ~ ~2.6 {NoAI:1b,Health:1f,Rotation:[180f,0f]}");
+            game.waitTicks(10);
+            if (kind.equals("spider")) command("execute at @p run tp @p ~ ~ ~ 0 25");
+            game.waitTicks(3);
+            game.takeScreenshot(kind);
+            game.getInput().pressMouse(1);
+            game.waitTicks(4);
+            film(kind, 9, 0.17);
+            later(1);
+            command("kill @e[type=!player]");
+            command("execute at @p run tp @p ~ ~ ~ 0 5");
+            game.waitTicks(25);
+        }
+
+        someone(-77, 3);
+        game.waitTicks(3);
+        game.takeScreenshot("player");
+        game.runOnClient(minecraft -> {
+            Reka.attack(new Game.Hit(-77, 3, true));
+            ((LivingEntity) minecraft.level.getEntity(-77)).setHealth(0);
+        });
+        game.waitTicks(3);
+        check(game.computeOnClient(minecraft -> Reka.mods.animations.hides(-77)), "The player who was eliminated is still there");
+        film("player", 14, 0.11);
+        game.runOnClient(minecraft -> minecraft.level.removeEntity(-77, Entity.RemovalReason.DISCARDED));
+        game.waitTicks(3);
+        check(!game.computeOnClient(minecraft -> Reka.mods.animations.hides(-77)), "It still hides someone who is gone");
+
+        game.runOnClient(minecraft -> {
+            mod("Keystrokes").turn(true);
+            minecraft.gui.toastManager().clear();
+            Reka.notify("Zoom is on");
+        });
+        game.getInput().holdKey(options -> options.keyUp);
+        game.waitTicks(3);
+        film("keys", 6, 0.06);
+        game.getInput().releaseKey(options -> options.keyUp);
+        game.waitTicks(2);
+        film("keys-up", 4, 0.06);
+        game.getInput().pressKey(InputConstants.KEY_K);
+        game.waitTicks(3);
+        film("menu", 16, 0.1);
+        game.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+        game.waitTicks(5);
+        cost();
+        stopClock(false);
+    }
+
+    private static void check(boolean isRight, String problem) { if (!isRight) throw new AssertionError(problem); }
+
+    /** What an elimination costs to the thread of the game, without the graphics card. */
+    private void cost() {
+        someone(-78, 3);
+        game.waitTicks(3);
+        game.runOnClient(minecraft -> {
+            long shape = 0;
+            Game.Living living = Reka.game.living(-78);
+            for (int i = 0; i < 300; i++) {
+                long start = System.nanoTime();
+                new Shards(living.body(), 0);
+                if (i >= 200) shape += System.nanoTime() - start;
+            }
+            System.out.printf(Locale.ROOT, "COST of one elimination: %.3f ms once%n", shape / 100 / 1e6);
+            Reka.attack(new Game.Hit(-78, 3, true));
+            ((LivingEntity) minecraft.level.getEntity(-78)).setHealth(0);
+        });
+        game.waitTicks(3);
+        for (double at : new double[]{0.2, 0.4, 0.4}) {
+            later(at);
+            game.runOnClient(minecraft -> {
+                int[] corners = new int[1];
+                Painter sink = new Painter() {
+                    @Override public void draw(Texture texture, boolean glows, boolean canGlint, Shape shape) {}
+                    @Override public void paint(Object picture, boolean isSolid, Paint shape) { shape.emit((x, y, z, u, v, color) -> corners[0]++); }
+                };
+                long all = 0;
+                for (int i = 0; i < 600; i++) {
+                    corners[0] = 0;
+                    long start = System.nanoTime();
+                    Reka.mods.animations.drawFallen(body -> sink);
+                    if (i >= 400) all += System.nanoTime() - start;
+                }
+                System.out.printf(Locale.ROOT, "COST of its picture: %.3f ms, %d corners%n", all / 200 / 1e6, corners[0]);
+            });
+        }
+    }
 
     /** The dark game with its purple sky, from everywhere. */
     private void mood() {

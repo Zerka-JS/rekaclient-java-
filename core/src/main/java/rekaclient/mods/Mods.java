@@ -32,6 +32,7 @@ public final class Mods {
     public final Camera.CalmHurt calmHurt;
     public final Scenery.Fullbright fullbright;
     public final Mood mood;
+    public final Animations animations;
     public final Scenery.Time time;
     public final Scenery.Weather weather;
     public final Scenery.Tint fog, hurt, glint;
@@ -133,6 +134,7 @@ public final class Mods {
 
         // The world
         mood = add(new Mood());
+        animations = add(new Animations());
         fullbright = add(new Scenery.Fullbright());
         time = add(new Scenery.Time());
         weather = add(new Scenery.Weather());
@@ -223,6 +225,7 @@ public final class Mods {
             module.reset();
         }
         for (String name : new String[]{"FPS", "CPS", "Keystrokes", "Zoom", "FreeLook", "Toggle Sprint", "Modern Handling"}) find(name).turn(true);
+        for (Module module : list) if (module.isUsual()) module.turn(true);
     }
 
     public Settings write() {
@@ -241,7 +244,7 @@ public final class Mods {
         Module.Storage.read(menu, settings.section(menu.name));
         for (Module module : list) {
             Settings.Section section = settings.section(module.name);
-            boolean isOn = section.is("on");
+            boolean isOn = section.get("on") == null ? module.isUsual() : section.is("on");
             if (!isOn) module.turn(false);
             Module.Storage.read(module, section);
             module.isFavorite = section.is("favorite");

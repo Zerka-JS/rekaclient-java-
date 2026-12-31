@@ -97,6 +97,8 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         if (scenes.contains("parts")) parts();
         if (scenes.contains("play")) keys();
         if (scenes.contains("mood")) mood();
+        if (scenes.contains("life")) life();
+        if (scenes.contains("speed")) speed();
     }
 
     // ---------- What a player does
@@ -510,6 +512,218 @@ public final class PlayTest implements ClientModInitializer, Runnable {
     private static void show(String name) throws Exception { show(name, "", () -> {}, () -> {}); }
 
     /** The dark game with its purple sky, from everywhere. */
+    // The animations, one moment after the other: the clock of the client only moves when we say so
+
+    private static long stopped;
+
+    private static void stopClock(boolean stops) throws Exception {
+        java.lang.reflect.Field clock = Reka.class.getDeclaredField("clock");
+        clock.setAccessible(true);
+        stopped = System.nanoTime();
+        on(() -> {
+            try {
+                clock.set(null, stops ? (java.util.function.LongSupplier) () -> stopped : (java.util.function.LongSupplier) System::nanoTime);
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    private static void later(double seconds) throws Exception {
+        for (double left = seconds; left > 1e-6; left -= 0.05) {
+            double step = Math.min(left, 0.05);
+            on(() -> stopped += (long) (step * 1e9));
+            on(() -> {}); // One picture later
+        }
+    }
+
+    private static void film(String name, int count, double step) throws Exception {
+        for (int i = 0; i < count; i++) {
+            picture(name + "-" + (char) ('a' + i));
+            later(step);
+        }
+    }
+
+    private static net.minecraft.client.network.OtherClientPlayerEntity someone(int id, double far) throws Exception {
+        return get(() -> {
+            net.minecraft.client.network.OtherClientPlayerEntity player = new net.minecraft.client.network.OtherClientPlayerEntity(minecraft().world, new com.mojang.authlib.GameProfile(new java.util.UUID(5, id), "Steve"));
+            player.setPosition(minecraft().player.x, minecraft().player.y, minecraft().player.z + far);
+            player.prevX = player.lastRenderX = player.x;
+            player.prevY = player.lastRenderY = player.y;
+            player.prevZ = player.lastRenderZ = player.z;
+            player.bodyYaw = player.prevBodyYaw = player.headYaw = player.prevHeadYaw = player.yaw = player.prevYaw = 180;
+            player.inventory.field_7548[2] = new net.minecraft.item.ItemStack(net.minecraft.item.Items.field_8058);
+            minecraft().world.addEntity(id, player);
+            return player;
+        });
+    }
+
+    private void life() throws Exception {
+        command("gamerule doMobSpawning false");
+        command("gamerule doDaylightCycle false");
+        command("time set 6000");
+        command("tp @p ~ ~ ~ 0 5");
+        command("fill ~-6 ~ ~12 ~6 ~6 ~12 minecraft:planks");
+        give("minecraft:diamond_sword");
+        ticks(20);
+        stopClock(true);
+        String[][] all = {{"butterfly", "fade"}, {"karambit", "amethyst"}, {"m9", "galaxy"}};
+        for (String[] each : all) {
+            wear(Slot.KNIFE, each[0]);
+            wear(Slot.FINISH, each[1]);
+            ticks(3);
+            later(3);
+            tool("click", "1");
+            ticks(2);
+            film("trail-" + each[0], 9, 0.045);
+            later(1);
+        }
+        on(() -> Reka.cosmetics.holdsLikeCs = false);
+        ticks(2);
+        tool("click", "1");
+        ticks(2);
+        film("trail-plain", 9, 0.045);
+        on(() -> Reka.cosmetics.holdsLikeCs = true);
+        later(1);
+
+        for (String kind : Arrays.asList("Spider", "Sheep", "Creeper")) {
+            command("summon " + kind + " ~ ~ ~2.6 {NoAI:1b,HealF:1f,Rotation:[180f,0f]}");
+            ticks(10);
+            on(() -> minecraft().field_0_2593.method_0_2846());
+            if (kind.equals("Spider")) command("tp @p ~ ~ ~ 0 25");
+            ticks(3);
+            picture(kind);
+            tool("click", "1");
+            ticks(14);
+            film(kind, 9, 0.17);
+            later(1);
+            command("kill @e[type=!Player]");
+            command("tp @p ~ ~ ~ 0 5");
+        }
+
+        net.minecraft.client.network.OtherClientPlayerEntity steve = someone(-77, 3);
+        ticks(3);
+        picture("player");
+        on(() -> Reka.attack(new rekaclient.game.Game.Hit(-77, 3, true)));
+        on(() -> steve.setHealth(0));
+        ticks(3);
+        check(get(() -> Reka.mods.animations.hides(-77)), "The player who was eliminated is still there");
+        film("player", 14, 0.11);
+        on(() -> minecraft().world.method_2945(-77));
+        ticks(3);
+        check(!get(() -> Reka.mods.animations.hides(-77)), "It still hides someone who is gone");
+
+        on(() -> mod("Keystrokes").turn(true));
+        on(() -> {
+            minecraft().field_0_2593.method_0_2846();
+            Reka.notify("Zoom is on");
+        });
+        tool("keydown", "w", "mousedown", "1");
+        ticks(3);
+        film("keys", 6, 0.06);
+        tool("keyup", "w", "mouseup", "1");
+        ticks(2);
+        film("keys-up", 4, 0.06);
+        press("k");
+        ticks(5);
+        film("menu", 16, 0.1);
+        press("Escape");
+        ticks(5);
+        cost();
+        stopClock(false);
+        ticks(20);
+        picture("life-end");
+    }
+
+    /** What an elimination costs to the thread of the game, without the graphics card. */
+    private static void cost() throws Exception {
+        someone(-78, 3);
+        ticks(3);
+        on(() -> {
+            long shape = 0, start;
+            rekaclient.game.Game.Living living = Reka.game.living(-78);
+            for (int i = 0; i < 300; i++) {
+                start = System.nanoTime();
+                rekaclient.game.Body body = living.body();
+                new rekaclient.mods.Shards(body, 0);
+                if (i >= 200) shape += System.nanoTime() - start;
+            }
+            LogManager.getLogger("PlayTest").info(String.format(java.util.Locale.ROOT, "COST of one elimination: %.3f ms once", shape / 100 / 1e6));
+        });
+        on(() -> Reka.attack(new rekaclient.game.Game.Hit(-78, 3, true)));
+        on(() -> ((net.minecraft.entity.LivingEntity) minecraft().world.getEntityById(-78)).setHealth(0));
+        ticks(3);
+        for (double at : new double[]{0.2, 0.4, 0.4}) {
+            later(at);
+            on(() -> {
+                int[] corners = new int[1];
+                rekaclient.cosmetics.Painter sink = new rekaclient.cosmetics.Painter() {
+                    @Override public void draw(rekaclient.cosmetics.Texture texture, boolean glows, boolean canGlint, Shape shape) {}
+                    @Override public void paint(Object picture, boolean isSolid, Paint shape) { shape.emit((x, y, z, u, v, color) -> corners[0]++); }
+                };
+                long all = 0;
+                for (int i = 0; i < 600; i++) {
+                    corners[0] = 0;
+                    long start = System.nanoTime();
+                    Reka.mods.animations.drawFallen(body -> sink);
+                    if (i >= 400) all += System.nanoTime() - start;
+                }
+                LogManager.getLogger("PlayTest").info(String.format(java.util.Locale.ROOT, "COST of its picture: %.3f ms, %d corners", all / 200 / 1e6, corners[0]));
+            });
+        }
+    }
+
+    /** How many pictures per second, with and without the animations, always in the same conditions. */
+    private void speed() throws Exception {
+        command("gamerule doMobSpawning false");
+        command("tp @p ~ ~ ~ 0 5");
+        give("minecraft:diamond_sword");
+        wear(Slot.KNIFE, "butterfly");
+        wear(Slot.FINISH, "fade");
+        on(() -> {
+            minecraft().options.maxFps = 260;
+            mod("Keystrokes").turn(true);
+        });
+        ticks(80);
+        StringBuilder result = new StringBuilder();
+        for (int scene = 0; scene < 3; scene++) {
+            double[] time = new double[2];
+            int[] pictures = new int[2];
+            for (int turn = 0; turn < 10; turn++) {
+                boolean isOn = (turn + turn / 2) % 2 == 0; // on, off, off, on: the computer may become slower little by little
+                int which = isOn ? 0 : 1, kind = scene;
+                on(() -> Reka.mods.animations.turn(isOn));
+                double start = Reka.time(), last = 0;
+                while (Reka.time() - start < 2.2) {
+                    double now = Reka.time() - start;
+                    if (kind > 0 && now - last > (kind == 1 ? 0.37 : 0.7)) {
+                        last = now;
+                        on(() -> {
+                            if (kind == 1) minecraft().player.swingHand();
+                            else kill(isOn);
+                        });
+                    } else {
+                        on(() -> {});
+                    }
+                    pictures[which]++;
+                }
+                time[which] += Reka.time() - start;
+            }
+            result.append(new String[]{"nothing", "slashes", "eliminations"}[scene]).append(String.format(java.util.Locale.ROOT, ": %.1f with, %.1f without; ", pictures[0] / time[0], pictures[1] / time[1]));
+        }
+        LogManager.getLogger("PlayTest").info("SPEED " + result);
+    }
+
+    private static int next = -1000;
+    private static void kill(boolean breaks) {
+        net.minecraft.client.network.OtherClientPlayerEntity player = new net.minecraft.client.network.OtherClientPlayerEntity(minecraft().world, new com.mojang.authlib.GameProfile(new java.util.UUID(5, next), "Steve"));
+        player.setPosition(minecraft().player.x, minecraft().player.y, minecraft().player.z + 4);
+        int id = next--;
+        minecraft().world.addEntity(id, player);
+        Reka.attack(new rekaclient.game.Game.Hit(id, 3, true));
+        player.setHealth(0);
+    }
+
     private void mood() throws Exception {
         command("gamerule doMobSpawning false");
         command("tp @p ~ ~ ~ 0 0");

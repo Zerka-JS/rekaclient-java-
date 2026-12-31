@@ -51,6 +51,9 @@ public abstract class Module {
     /** The player has just hit something. */
     public void attack(Game.Hit hit) {}
 
+    /** It is on for the players who have never seen it. */
+    public boolean isUsual() { return false; }
+
     /** Other names that find it in the search bar. */
     public String words() { return ""; }
 

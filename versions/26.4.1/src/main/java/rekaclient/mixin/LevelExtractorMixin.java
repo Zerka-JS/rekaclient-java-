@@ -2,8 +2,10 @@ package rekaclient.mixin;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -14,6 +16,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import rekaclient.Reka;
 import rekaclient.cosmetics.Colors;
 
@@ -39,6 +42,12 @@ abstract class LevelExtractorMixin {
         sky.starBrightness = mood.stars(sky.starBrightness);
         int clouds = levelRenderState.cloudColor;
         levelRenderState.cloudColor = Colors.mix(clouds, mood.clouds() & 0xffffff | clouds & 0xff000000, share);
+    }
+
+    /** Those who were just eliminated are drawn as pieces. */
+    @Inject(method = "isEntityVisible", at = @At("HEAD"), cancellable = true)
+    private void reka$hideFallen(Entity entity, Frustum frustum, double x, double y, double z, float ticks, long fade, CallbackInfoReturnable<Boolean> info) {
+        if (Reka.mods.animations.hides(entity.getId())) info.setReturnValue(false);
     }
 
     /** What the player does not want to see. */

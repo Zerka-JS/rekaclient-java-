@@ -6,12 +6,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import rekaclient.cosmetics.Catalog;
 import rekaclient.cosmetics.Colors;
 import rekaclient.cosmetics.Image;
+import rekaclient.cosmetics.Motion;
 import rekaclient.cosmetics.Selection;
 import rekaclient.draw.Canvas;
 import rekaclient.draw.WorldCanvas;
@@ -38,6 +40,7 @@ public final class Reka {
     public static Menu menu;
 
     private static final Canvas CANVAS = new Canvas();
+    private static LongSupplier clock = System::nanoTime; // The tests stop it, to look at one moment
     private static final long START = System.nanoTime();
     private static final List<String> NOTES = new ArrayList<>();
     private static final List<Double> NOTE_TIMES = new ArrayList<>();
@@ -47,7 +50,7 @@ public final class Reka {
     private Reka() {}
 
     /** In seconds. */
-    public static double time() { return (System.nanoTime() - START) / 1e9; }
+    public static double time() { return (clock.getAsLong() - START) / 1e9; }
 
     // ---------- Settings
 
@@ -263,6 +266,11 @@ public final class Reka {
     }
 
     private static void drawNotes(double now) {
+        if (NOTES.isEmpty()) return;
+        if (mods.animations.hasKeys()) {
+            drawLivelyNotes(now);
+            return;
+        }
         float size = CANVAS.height() * 0.022f, y = CANVAS.height() * 0.06f;
         for (int i = 0; i < NOTES.size(); i++) {
             float age = (float) (now - NOTE_TIMES.get(i)), shown = Math.min(1, Math.min(age * 5, (4 - age) * 3));
@@ -277,6 +285,32 @@ public final class Reka {
             CANVAS.round(x, y, size * 0.35f, size * 2.2f, size * 0.17f, Colors.fade(0xff7c4dff, shown));
             CANVAS.text(Colored.read(text), x + size * 1.3f, y + size * 1.1f, size, true, Colors.fade(0xffffffff, shown), Canvas.LEFT);
             y += size * 2.7f * shown;
+        }
+    }
+
+    /** They bounce in with the logo, and a line shows how long they stay. */
+    private static void drawLivelyNotes(double now) {
+        final float stays = 4, leaves = 0.35f;
+        float size = CANVAS.height() * 0.022f, y = CANVAS.height() * 0.05f, height = size * 2.9f;
+        for (int i = 0; i < NOTES.size(); i++) {
+            float age = (float) (now - NOTE_TIMES.get(i)), leave = Motion.ease((age - stays + leaves) / leaves);
+            if (age >= stays) {
+                NOTES.remove(i);
+                NOTE_TIMES.remove(i--);
+                continue;
+            }
+            String text = Colored.read(Words.of(NOTES.get(i)));
+            float width = Canvas.textWidth(text, size, true) + size * 4.4f, x = CANVAS.width() - (width + size) * (Motion.spring(age * 1.15f) - leave), shown = Math.min(1, age * 8) * (1 - leave);
+            CANVAS.glow(x, y, width, height, size * 0.6f, size * 0.7f, Colors.fade(0x70000000, shown));
+            CANVAS.round(x, y, width, height, size * 0.6f, Colors.fade(0xe615101f, shown));
+            float left = 1 - Motion.clamp(age / (stays - leaves)), line = Math.max(2, size * 0.17f);
+            CANVAS.clip(x + size * 0.5f, y + height - line, (width - size) * left, line);
+            CANVAS.round(x + size * 0.5f, y + height - line, width - size, line, line / 2, Colors.fade(0xff7c4dff, shown));
+            CANVAS.unclip();
+            float logo = size * 1.75f * Motion.spring((age - 0.16f) * 1.4f);
+            if (logo > 0) CANVAS.icon("white-logo", x + size * 1.65f - logo / 2, y + height / 2 - logo / 2, logo, Colors.fade(mods.menu.logo.get(), shown));
+            CANVAS.text(text, x + size * 3.1f, y + height / 2, size, true, Colors.fade(0xffffffff, shown), Canvas.LEFT);
+            y += (height + size * 0.5f) * Motion.out(age / 0.2f) * (1 - leave);
         }
     }
 

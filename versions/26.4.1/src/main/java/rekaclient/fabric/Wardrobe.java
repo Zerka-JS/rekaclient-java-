@@ -52,7 +52,7 @@ public final class Wardrobe extends RenderLayer<AvatarRenderState, PlayerModel> 
     }
 
     @Override public void submit(PoseStack place, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
-        if (state.isInvisible || !isOurs(state) || !Reka.cosmetics.wearsSomething()) return;
+        if (Bodies.isReading() || state.isInvisible || !isOurs(state) || !Reka.cosmetics.wearsSomething()) return;
         ModelPart body = getParentModel().body, head = getParentModel().head;
         Model.Worn worn = new Model.Worn(); // The shapes are asked for later: each player has their own
         worn.setBody(body.x, body.y, body.z, body.xRot, body.yRot, body.zRot);
@@ -70,6 +70,7 @@ public final class Wardrobe extends RenderLayer<AvatarRenderState, PlayerModel> 
         Item knife = Reka.cosmetics.get(Slot.KNIFE), finish = Reka.cosmetics.get(Slot.FINISH);
         Tier tier = knife == null || !isOurs(state) ? null : Tier.ofSword(JavaGame.id(item));
         if (tier == null) return false;
+        if (Bodies.isReading()) return true;
         ModelPart arm = side == HumanoidArm.LEFT ? model.leftArm : model.rightArm;
         Matrix hand = Knives.inHand(knife, Reka.cosmetics.knifeSize, Model.Worn.part(arm.x, arm.y, arm.z, arm.xRot, arm.yRot, arm.zRot), state.skin.model() == PlayerModelType.SLIM, side == HumanoidArm.LEFT);
         boolean isOwnHand = isSelf(state) && side == state.mainArm, isFar = state.distanceToCameraSq > 16 * 16;

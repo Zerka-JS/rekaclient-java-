@@ -233,6 +233,9 @@ public final class Canvas {
         plain(x, y, topLeft, x, y + height, bottomLeft, x + width, y + height, bottomRight, x + width, y, topRight);
     }
 
+    /** Any flat shape with four corners, without smooth edges. */
+    public void shape(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int color) { plain(x0, y0, color, x1, y1, color, x2, y2, color, x3, y3, color); }
+
     /** The outline of a rectangle with round corners: the points, and the way out of each one. */
     private static float[] outline(float x, float y, float width, float height, float r0, float r1, float r2, float r3) {
         float most = Math.min(width, height) / 2;
@@ -409,6 +412,32 @@ public final class Canvas {
             if (piece.width > 0) piece(atlas, piece, x + piece.left * scale, y + piece.top * scale, piece.width * scale, piece.height * scale, now);
             x += piece.advance * scale;
         }
+    }
+
+    /** One letter of a text that is around x, exactly where text() puts it, but higher or lower by some pixels. */
+    public void letter(String text, int index, float x, float y, float size, boolean isBold, int color, float lower) {
+        Atlas atlas = Atlas.get();
+        Atlas.Font font = atlas.font(size, isBold);
+        float scale = size / font.size;
+        x = Math.round(x - textWidth(text, size, isBold) / 2) + textWidth(text.substring(0, index), size, isBold);
+        y = Math.round(y + CAPITALS / 2 * size - font.ascent * scale) + lower;
+        Atlas.Piece piece = font.letter(text.charAt(index));
+        piece(atlas, piece, x + piece.left * scale, y + piece.top * scale, piece.width * scale, piece.height * scale, color);
+    }
+
+    /** Where an icon has something, on a grid that covers its square: from 0 to 1, line by line. */
+    public static float[] iconGrid(String name, int cells) {
+        float[] grid = new float[cells * cells];
+        Atlas atlas = Atlas.get();
+        Atlas.Piece piece = atlas.icons.get(name);
+        if (piece == null) return grid;
+        float side = Math.max(piece.width, piece.height) / (float) cells, left = (piece.width - side * cells) / 2, top = (piece.height - side * cells) / 2;
+        for (int i = 0; i < grid.length; i++) {
+            int x0 = Math.round(left + i % cells * side), y0 = Math.round(top + i / cells * side), x1 = Math.round(left + (i % cells + 1) * side), y1 = Math.round(top + (i / cells + 1) * side), sum = 0;
+            for (int y = Math.max(0, y0); y < Math.min(piece.height, y1); y++) for (int x = Math.max(0, x0); x < Math.min(piece.width, x1); x++) sum += Colors.alpha(atlas.texture.image().get(piece.x + x, piece.y + y));
+            grid[i] = sum / 255f / Math.max(1, (x1 - x0) * (y1 - y0));
+        }
+        return grid;
     }
 
     /** Smaller when there is not enough room. */

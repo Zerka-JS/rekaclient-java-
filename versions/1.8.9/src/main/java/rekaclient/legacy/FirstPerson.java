@@ -44,6 +44,8 @@ public final class FirstPerson {
         INPUT.holdsLikeCs = Reka.cosmetics.holdsLikeCs;
         INPUT.fov = Reka.cosmetics.handFov;
         INPUT.size = Reka.cosmetics.knifeSize;
+        INPUT.hasTrail = Reka.mods.animations.hasTrail();
+        INPUT.trailColor = Reka.mods.animations.trailColor();
         HAND.update(Reka.time(), isPaused, INPUT);
     }
 

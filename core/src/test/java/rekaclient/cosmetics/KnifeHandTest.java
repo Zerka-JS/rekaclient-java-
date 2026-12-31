@@ -257,4 +257,65 @@ class KnifeHandTest {
             assertNotNull(Knives.icon(knife, null, Tier.GOLDEN, 32));
         }
     }
+
+    /** What the trail draws now: the corners, and the most light. */
+    private static float[] trail(Game game, List<Vec3> corners) {
+        float[] most = {0};
+        game.hand.draw(new KnifeHand.Arms(), new Painter() {
+            @Override public void draw(Texture texture, boolean glows, boolean canGlint, Shape shape) {}
+            @Override public void paint(Object picture, boolean isSolid, Paint shape) {
+                shape.emit((x, y, z, u, v, color) -> {
+                    assertFalse(Float.isNaN(x + y + z));
+                    corners.add(new Vec3(x, y, z));
+                    most[0] = Math.max(most[0], Colors.alpha(color) / 255f);
+                });
+            }
+        });
+        return most;
+    }
+
+    @ParameterizedTest
+    @MethodSource("holds")
+    void theTrailFollowsTheBlade(String id, boolean isLikeCs) {
+        for (double step : new double[]{1 / 30.0, 1 / 144.0, 1 / 1000.0}) {
+            Game game = new Game(Catalog.find(Slot.KNIFE, id), isLikeCs, 70);
+            game.input.hasTrail = true;
+            game.frame(step);
+            for (double end = game.time + 3; game.time < end; ) game.frame(step);
+            List<Vec3> corners = new ArrayList<>();
+            assertEquals(0, trail(game, corners)[0]); // Only when it strikes
+            game.click();
+            float most = 0;
+            float[] ends = new float[6];
+            for (double end = game.time + 0.3; game.time < end; ) {
+                game.frame(step);
+                corners.clear();
+                most = Math.max(most, trail(game, corners)[0]);
+                assertTrue(corners.size() <= 35 * 12, corners.size() + " corners"); // The same cost whatever the number of pictures
+                if (corners.isEmpty()) continue;
+                HandPose pose = game.hand.pose();
+                Matrix place = isLikeCs ? ArmMoves.onScreen(pose.right, true).times(ArmMoves.of(id).inFist(100)) : Knives.onScreen(KnifeMoves.of(id), 100, pose.joints.screen());
+                Knives.bladeEnds(game.input.knife, Knives.model(game.input.knife, null, Tier.IRON).places(0, place, null, pose.joints), ends);
+                float least = Float.MAX_VALUE;
+                for (Vec3 corner : corners) least = Math.min(least, corner.minus(new Vec3(ends[0], ends[1], ends[2])).length());
+                assertTrue(least < 0.05f, "The light is " + least + " units away from the tip");
+            }
+            assertTrue(most > 0.6f, "Only " + most + " of light");
+            for (double end = game.time + 1; game.time < end; ) game.frame(step);
+            corners.clear();
+            trail(game, corners);
+            assertTrue(corners.isEmpty(), "The light stays");
+        }
+    }
+
+    @Test
+    void theTrailHasTheColorOfTheSkin() {
+        int fade = Knives.trailColor(Catalog.find(Slot.FINISH, "fade"), Tier.IRON), steel = Knives.trailColor(null, Tier.IRON);
+        assertTrue(Colors.red(fade) > Colors.green(fade) + 60, Integer.toHexString(fade));
+        assertTrue(Math.min(Colors.red(steel), Math.min(Colors.green(steel), Colors.blue(steel))) > 190, Integer.toHexString(steel));
+        for (Item finish : Catalog.items(Slot.FINISH)) {
+            int color = Knives.trailColor(finish, Tier.IRON);
+            assertEquals(255, Math.max(Colors.red(color), Math.max(Colors.green(color), Colors.blue(color))), 1);
+        }
+    }
 }

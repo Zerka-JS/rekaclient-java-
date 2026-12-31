@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import rekaclient.Reka;
 import rekaclient.cosmetics.Colors;
+import rekaclient.cosmetics.Motion;
 import rekaclient.draw.Canvas;
 import rekaclient.game.Key;
 import rekaclient.mods.ClickGui;
@@ -26,7 +27,7 @@ public final class Menu {
     private boolean isOpen, startedInEditor, isOverScreen;
     private double closedAt;
     private float veil;            // How much of the game is hidden behind the blur, from 0 to 1
-    private final Layer home = new Layer(0.55f), panel = new Layer(0.32f), edit = new Layer(0.22f);
+    private final Layer home = new Layer(HOME), panel = new Layer(0.32f), edit = new Layer(0.22f);
     private float turned = 1, sideAt = -1; // The page inside of the panel, and the mark on the left
     private int turnsFrom;         // Where the page comes from: the right, the left, or below
     private int filter;
@@ -34,9 +35,14 @@ public final class Menu {
     private Module module;
     private final Ui.Scroll modScroll = new Ui.Scroll(), configScroll = new Ui.Scroll();
 
+    private static final float HOME = 0.55f, LIVELY = 1.55f, FORMED = 0.5f; // Seconds: the first screen, with the animation, and when its logo is there
+    private boolean isLively;
+    private static final int CELLS = 15;
+    private float[] logo; // Where it has something, on a grid
+
     /** One of the three things that can be on the screen: how far it is on its way in, then on its way out. */
     private static final class Layer {
-        private final float time;
+        private float time;
         private float in, out;
 
         Layer(float time) { this.time = time; }
@@ -84,10 +90,21 @@ public final class Menu {
         page = isEditing ? Page.EDIT : settings.hasHome.isOn ? Page.HOME : Page.MODS;
         isOverScreen = false;
         if (Reka.time() - closedAt > 0.5) forget();
+        setLively(0);
         if (settings.isCentered.isOn) search = "";
         if (!settings.keepsPlace.isOn) modScroll.reset();
         ui.clear();
     }
+
+    /** The first screen comes with the animation, from this time on. */
+    private void setLively(float from) {
+        if (home.isShown()) return;
+        isLively = Reka.mods.animations.hasMenu();
+        home.time = isLively ? LIVELY : HOME;
+        homeFrom = isLively ? from / LIVELY : 0;
+    }
+
+    private float homeFrom;
 
     private void forget() {
         veil = 0;
@@ -118,6 +135,7 @@ public final class Menu {
     }
 
     private void go(Page next) {
+        if (next == Page.HOME) setLively(FORMED - 0.04f); // The logo is there already
         turned = 0.12f;
         turnsFrom = next == Page.OPTIONS && module != Reka.mods.menu ? 1 : page == Page.OPTIONS && next == Page.MODS ? -1 : 0;
         page = next;
@@ -173,6 +191,8 @@ public final class Menu {
         boolean isStill = colors.isStill.isOn, isEditor = page == Page.EDIT, isHome = page == Page.HOME;
         float wanted = isOpen && hidesGame() ? 1 : 0;
         veil = isStill ? wanted : ui.approach(veil, wanted, isOpen ? 9 : 14);
+        if (isOpen && isHome && home.in == 0) home.in = homeFrom;
+        if (home.in > 0 && home.out == 0) home.out = 1;
         home.move(isOpen && isHome, ui.step, isStill);
         if (!panel.isShown()) sideAt = -1; // Nothing to slide from
         panel.move(isOpen && !isHome && !isEditor, ui.step, isStill);
@@ -202,20 +222,34 @@ public final class Menu {
         ClickGui colors = Reka.mods.menu;
         float size = Math.min(canvas.height(), canvas.width() / 0.6f), x = canvas.width() / 2f, top = canvas.height() / 2f - 0.17f * size;
 
-        float come = home.part(0, 0.4f), mark = 0.15f * size;
-        piece(come, 0.8f, x, top + mark / 2, size);
-        canvas.icon("logo-large", x - mark / 2, top + rise(come, size), mark, colors.logo.get());
-        come = home.part(0.05f, 0.35f);
-        piece(come, 1, x, top, size);
-        canvas.text("REKACLIENT", x, top + 0.18f * size + rise(come, size), 0.044f * size, true, colors.text.get(), Canvas.CENTER);
+        float come, mark = 0.15f * size, age = home.in * home.time;
+        if (isLively && home.in < 1) {
+            livelyLogo(x, top + mark / 2, mark, size, age);
+            livelyName(x, top + 0.18f * size, size, age);
+        } else {
+            come = home.part(0, 0.4f);
+            piece(come, 0.8f, x, top + mark / 2, size);
+            canvas.icon("logo-large", x - mark / 2, top + rise(come, size), mark, colors.logo.get());
+            come = home.part(0.05f, 0.35f);
+            piece(come, 1, x, top, size);
+            canvas.text("REKACLIENT", x, top + 0.18f * size + rise(come, size), 0.044f * size, true, colors.text.get(), Canvas.CENTER);
+        }
 
         float height = 0.054f * size, gap = 0.009f * size, wide = 0.2f * size, y = top + 0.225f * size, left = x - wide / 2;
         String[] names = {"MODS", "Cosmetics", "Move the HUD", "Settings", "Configs"}, icons = {"", "hanger", "styluswhite", "settingswhite", "sliders"};
         float[] places = {left, left - height - gap, left + wide + gap, left - 2 * (height + gap), left + wide + height + 2 * gap};
-        for (int i = 0; i < 5; i++) {
-            come = home.part(0.1f + 0.05f * ((i + 1) / 2), 0.35f);
-            float width = i == 0 ? wide : height, at = y + rise(come, size), radius = 0.009f * size;
+        for (int n = 0; n < 5; n++) {
+            int i = isLively ? 4 - n : n; // The others come out from under the first one
+            float width = i == 0 ? wide : height, radius = 0.009f * size;
             float light = ui.light("home " + i, ui.hovers(places[i], y, width, height));
+            boolean clicks = ui.clicks(places[i], y, width, height);
+            if (isLively && home.in < 1) {
+                livelyButton(i, names[i], icons[i], x, places[i], y, width, height, radius, size, light, age);
+                if (clicks) press(i);
+                continue;
+            }
+            come = isLively ? 1 : home.part(0.1f + 0.05f * ((i + 1) / 2), 0.35f);
+            float at = y + rise(come, size);
             piece(come, 1, places[i] + width / 2, at + height / 2, size);
             canvas.zoom(1 + 0.045f * light, places[i] + width / 2, at + height / 2);
             int paint = Colors.mix(0xffd6d4dc, colors.text.get(), light);
@@ -231,11 +265,86 @@ public final class Menu {
                 canvas.zoom(1, 0, 0);
                 if (light > 0) canvas.text(name, places[i] + height / 2, at + height + (0.012f + 0.006f * light) * size, 0.0155f * size, false, Colors.fade(colors.text.get(), light), Canvas.CENTER);
             }
-            if (!ui.clicks(places[i], y, width, height)) continue;
-            if (i == 3) showOptions(Reka.mods.menu);
-            else go(i == 0 ? Page.MODS : i == 1 ? Page.COSMETICS : i == 2 ? Page.EDIT : Page.CONFIGS);
+            if (clicks) press(i);
         }
         canvas.zoom(1, 0, 0);
+    }
+
+    private void press(int button) {
+        if (button == 3) showOptions(Reka.mods.menu);
+        else go(button == 0 ? Page.MODS : button == 1 ? Page.COSMETICS : button == 2 ? Page.EDIT : Page.CONFIGS);
+    }
+
+    // ---------- The same one, that comes to life: the pieces of the logo come together, then everything springs out of it
+
+    private void livelyLogo(float x, float y, float mark, float size, float age) {
+        Canvas canvas = ui.canvas;
+        int color = Reka.mods.menu.logo.get();
+        if (logo == null) logo = Canvas.iconGrid("logo-large", CELLS);
+        float left = 1 - Motion.ease((age - 0.58f) / 0.25f);
+        canvas.setOpacity(home.out * left);
+        for (int i = 0; i < logo.length && left > 0; i++) {
+            float random = Colors.noise(i % CELLS, i / CELLS, 3), k = Motion.clamp((age - random * 0.16f) / 0.46f);
+            if (logo[i] < 0.12f || k <= 0) continue;
+            float there = k < 0.5f ? 2 * k * k : 1 - (2 - 2 * k) * (2 - 2 * k) / 2, gridX = (i % CELLS + 0.5f) / CELLS - 0.5f, gridY = (i / CELLS + 0.5f) / CELLS - 0.5f;
+            double turn = Math.atan2(gridY, gridX) + (1 - there) * 2.6;
+            float far = Motion.mix((0.5f + random * 0.35f) * size, (float) Math.sqrt(gridX * gridX + gridY * gridY) * mark, there);
+            float atX = x + (float) Math.cos(turn) * far, atY = y + (float) Math.sin(turn) * far * Motion.mix(0.8f, 1, there), half = mark / CELLS * 0.45f * Motion.mix(1.9f, 1, there);
+            double angle = turn * 2 * (1 - there);
+            float c = (float) Math.cos(angle) * half, s = (float) Math.sin(angle) * half;
+            canvas.shape(atX - c + s, atY - s - c, atX - c - s, atY - s + c, atX + c - s, atY + s + c, atX + c + s, atY + s - c, random > 0.5f ? Colors.fade(color, logo[i]) : Colors.fade(Colors.mix(color, 0xffffffff, 0.45f * (1 - there)), logo[i]));
+        }
+        float solid = Motion.ease((age - 0.5f) / 0.14f);
+        if (solid > 0) {
+            float wide = mark * (1 + 0.12f * Motion.arch((age - 0.5f) / 0.3f));
+            canvas.setOpacity(home.out * solid);
+            canvas.icon("logo-large", x - wide / 2, y - wide / 2, wide, color);
+        }
+        float wave = Motion.out((age - 0.5f) / 0.45f);
+        if (wave > 0 && wave < 1) {
+            float radius = mark * (0.55f + 0.9f * wave);
+            canvas.setOpacity(home.out * (1 - wave));
+            canvas.border(x - radius, y - radius, 2 * radius, 2 * radius, radius, Math.max(1, 0.012f * size * (1 - wave)), 0xffcdbcff);
+        }
+    }
+
+    private void livelyName(float x, float y, float size, float age) {
+        final String name = "REKACLIENT";
+        for (int i = 0; i < name.length(); i++) {
+            float k = Motion.spring((age - 0.58f - Math.abs(i - 4.5f) * 0.025f) * 1.5f);
+            if (k <= 0) continue;
+            ui.canvas.setOpacity(home.out * Math.min(1, k));
+            ui.canvas.letter(name, i, x, y, 0.044f * size, true, Reka.mods.menu.text.get(), (1 - k) * 0.035f * size);
+        }
+    }
+
+    /** It unfolds from the middle of the screen. */
+    private void livelyButton(int i, String name, String icon, float x, float left, float y, float width, float height, float radius, float size, float light, float age) {
+        float k = Motion.spring((age - 0.68f - (i + 1) / 2 * 0.075f) * 1.35f);
+        if (k <= 0.02f) return;
+        Canvas canvas = ui.canvas;
+        ClickGui colors = Reka.mods.menu;
+        float middle = left + width / 2, atX = middle + (x - middle) * (1 - k) * 0.55f, atY = y + height / 2, wide = width * k, high = i == 0 ? height * (0.6f + 0.4f * k) : height, startX = atX - wide / 2, startY = atY - high / 2;
+        canvas.setOpacity(home.out * Math.min(1, k * 1.4f));
+        canvas.zoom(1 + 0.045f * light, atX, atY);
+        if (i == 0) canvas.glow(startX, startY, wide, high, radius, 0.022f * size, Colors.fade(colors.primary.get(), 0.25f + 0.4f * light));
+        canvas.round(startX, startY, wide, high, radius, i == 0 ? Colors.mix(colors.primary.get(), 0xffffffff, 0.1f * light) : Colors.mix(0xb80e0d13, 0xc82a2730, light));
+        canvas.border(startX, startY, wide, high, radius, Math.max(1, 0.0012f * size), Colors.fade(0xffffffff, 0.14f + 0.36f * light));
+        int paint = Colors.mix(0xffd6d4dc, colors.text.get(), light);
+        if (i > 0) {
+            float side = 0.46f * height * Math.min(1.1f, k);
+            canvas.icon(icon, atX - side / 2, atY - side / 2, side, paint);
+            canvas.zoom(1, 0, 0);
+            if (light > 0) canvas.text(ui.write(name), middle, y + height + (0.012f + 0.006f * light) * size, 0.0155f * size, false, Colors.fade(colors.text.get(), light), Canvas.CENTER);
+            return;
+        }
+        canvas.text(ui.write(name), atX, atY, 0.022f * size, true, paint, Canvas.CENTER);
+        float sweep = (age - 0.95f) / 0.5f, at = atX + Motion.mix(-0.62f, 0.62f, sweep) * width, slope = 0.02f * size, band = 0.016f * size;
+        if (sweep > 0 && sweep < 1) { // A light that passes over it
+            canvas.clip(startX + 1, startY + 1, wide - 2, high - 2);
+            canvas.shape(at - band + slope, startY, at - band - slope, startY + high, at + band - slope, startY + high, at + band + slope, startY, Colors.fade(0xffffffff, 0.32f * Motion.arch(sweep)));
+            canvas.unclip();
+        }
     }
 
     /** Everything comes up a little while it appears. */

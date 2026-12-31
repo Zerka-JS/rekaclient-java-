@@ -101,6 +101,56 @@ public final class Knives {
         return icon;
     }
 
+    // ---- The light behind the blade
+
+    private static String lightOf = "";
+    private static int light;
+
+    /** The liveliest color of the blade, as bright as it can be. */
+    static int trailColor(Item finishItem, Tier tier) {
+        String key = (finishItem == null ? "" : finishItem.id) + "/" + tier;
+        if (key.equals(lightOf)) return light;
+        Finish finish = Finish.of(finishItem);
+        float red = 0, green = 0, blue = 0;
+        Finish.Spot spot = new Finish.Spot();
+        for (int i = 0; i < 60; i++) {
+            spot.along = 0.3f + 0.7f * i / 59;
+            spot.across = (i * 7 % 10) / 9f;
+            spot.x = 2 + 20 * spot.along;
+            spot.y = 10 + 4 * spot.across;
+            int color = finish == null ? tier.color : finish.blade.at(spot);
+            float most = Math.max(1, Math.max(Colors.red(color), Math.max(Colors.green(color), Colors.blue(color)))), least = Math.min(Colors.red(color), Math.min(Colors.green(color), Colors.blue(color)));
+            float weight = 0.02f + (most - least) / most * most / 255; // The grey parts hardly count
+            red += Colors.red(color) * weight;
+            green += Colors.green(color) * weight;
+            blue += Colors.blue(color) * weight;
+        }
+        float most = Math.max(1, Math.max(red, Math.max(green, blue))), pure = 1 - Math.min(red, Math.min(green, blue)) / most;
+        float more = pure < 0.15f ? 1 : Math.min(1.8f, 0.8f / pure); // Steel stays white
+        lightOf = key;
+        return light = Colors.of(255, bright(red / most, more), bright(green / most, more), bright(blue / most, more));
+    }
+
+    private static int bright(float channel, float more) { return Math.round(255 * Math.max(0, 1 - (1 - channel) * Math.max(1, more))); }
+
+    /** The tip of the blade, then the place where it leaves the handle. */
+    static void bladeEnds(Item knife, Matrix[] parts, float[] ends) {
+        switch (knife.id) {
+            case "butterfly": bladeEnds(parts[2], -15.95f, 7.46f, -5.5f, 7.6f, ends); break;
+            case "karambit": bladeEnds(parts[1], -11.91f, 5.85f, -2.5f, 7.4f, ends); break;
+            default: bladeEnds(parts[1], -17.26f, 7.45f, -7.58f, 8.35f, ends);
+        }
+    }
+
+    private static void bladeEnds(Matrix part, float tipX, float tipY, float baseX, float baseY, float[] ends) {
+        ends[0] = part.x(tipX, tipY, 0);
+        ends[1] = part.y(tipX, tipY, 0);
+        ends[2] = part.z(tipX, tipY, 0);
+        ends[3] = part.x(baseX, baseY, 0);
+        ends[4] = part.y(baseX, baseY, 0);
+        ends[5] = part.z(baseX, baseY, 0);
+    }
+
     // ---- Places
 
     /** From the drawing of the knife to the arm of the player's model: see Model.Worn.part() for the arm. The size is in percent. */

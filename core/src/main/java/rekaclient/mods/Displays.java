@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import rekaclient.Reka;
 import rekaclient.cosmetics.Colors;
+import rekaclient.cosmetics.Motion;
 import rekaclient.draw.Canvas;
 import rekaclient.game.Game;
 import rekaclient.game.Key;
@@ -29,9 +30,11 @@ public final class Displays {
         private static final Game.Control[] KEYS = {Game.Control.FORWARD, Game.Control.LEFT, Game.Control.BACK, Game.Control.RIGHT, Game.Control.JUMP, Game.Control.ATTACK, Game.Control.USE};
         private final Option.Slider spacing, spaceHeight, speed, textScale;
         private final Option.Toggle hasMouse, hasSpace, hasCps, isKeyboard;
-        private final Option.Color pressed, text, textPressed;
+        private final Option.Color pressed, text, textPressed, wave;
         private final Option.Text left, right;
-        private final float[] light = new float[KEYS.length];
+        private final float[] light = new float[KEYS.length], sunk = new float[KEYS.length]; // The second one is how far it was when it was released
+        private final double[] pressedAt = new double[KEYS.length], releasedAt = new double[KEYS.length];
+        private final boolean[] wasDown = new boolean[KEYS.length];
         private double last;
 
         Keystrokes() {
@@ -59,6 +62,9 @@ public final class Displays {
             pressed = color("Background Enabled", "", 0xfafafa, 0.55f);
             text = color("Text Disabled", "", 0xfafafa, 1);
             textPressed = color("Text Enabled", "", 0x201a30, 1);
+            wave = color("Wave Color", "Of the keys that are pressed, with the mod Reka Animations.", 0x7c4dff, 0.95f);
+            java.util.Arrays.fill(pressedAt, -9);
+            java.util.Arrays.fill(releasedAt, -9);
         }
 
         private float key() { return unit(0.052f * scale.value); }
@@ -75,9 +81,19 @@ public final class Displays {
             float step = (float) Math.min(0.1, Math.max(0, time - last));
             last = time;
             for (int i = 0; i < KEYS.length; i++) {
-                float wanted = game().isDown(KEYS[i]) ? 1 : 0, move = step * 9 * speed.value;
+                boolean isDown = game().isDown(KEYS[i]);
+                float wanted = isDown ? 1 : 0, move = step * 9 * speed.value;
                 light[i] += Math.max(-move, Math.min(move, wanted - light[i]));
+                if (isDown && !wasDown[i]) {
+                    pressedAt[i] = time;
+                } else if (!isDown && wasDown[i]) {
+                    sunk[i] = Math.max(0.6f, Motion.out((float) (time - pressedAt[i]) / 0.07f)); // Even a very short press is seen
+                    releasedAt[i] = time;
+                }
+                wasDown[i] = isDown;
             }
+            isLively = Reka.mods.animations.hasKeys();
+            now = time;
             float key = key(), gap = gap(), half = (width - gap) / 2;
             draw(canvas, 0, x + key + gap, y, key, key, "W", null);
             draw(canvas, 1, x, y + key + gap, key, key, "A", null);
@@ -92,9 +108,17 @@ public final class Displays {
             if (hasSpace.isOn) draw(canvas, 4, x, y, width, key * spaceHeight.value, null, null);
         }
 
+        private boolean isLively;
+        private double now;
+
         private void draw(Canvas canvas, int index, float x, float y, float width, float height, String name, Counters.Clicks clicks) {
-            float shown = ease(light[index]);
+            if (isLively) {
+                float in = Motion.out((float) (now - pressedAt[index]) / 0.07f), sinks = wasDown[index] ? in : sunk[index] * (1 - Motion.spring((float) (now - releasedAt[index])));
+                canvas.zoom(1 - 0.09f * sinks, x + width / 2, y + height / 2);
+            }
+            float shown = isLively ? 0 : ease(light[index]);
             box(canvas, x, y, width, height, Colors.mix(background.get(), pressed.get(), shown));
+            if (isLively) wave(canvas, index, x, y, width, height);
             int color = Colors.mix(text.get(), textPressed.get(), shown);
             float middle = x + width / 2, size = key() * 0.38f * textScale.value;
             if (name == null) {
@@ -107,6 +131,19 @@ public final class Displays {
                 String shownName = clicks == null && isKeyboard.isOn ? game().label(game().keyOf(KEYS[index])) : name;
                 canvas.text(shownName, middle, y + height / 2, Canvas.fit(shownName, width * 0.8f, size, false), false, color, Canvas.CENTER);
             }
+            if (isLively) canvas.zoom(1, 0, 0);
+        }
+
+        /** It starts in the middle of the key and fills it. A part of it stays while the key is down. */
+        private void wave(Canvas canvas, int index, float x, float y, float width, float height) {
+            float age = (float) (now - pressedAt[index]), kept = 0.45f * (wasDown[index] ? 1 : 1 - Motion.ease((float) (now - releasedAt[index]) / 0.25f));
+            float light = Math.max(kept, age < 0.55f ? 1 - Motion.ease(age / 0.55f) : 0);
+            if (light <= 0.004f) return;
+            float reach = Motion.out(age / 0.5f) * width * 1.05f, wide = Math.min(width, reach), high = Math.min(height, reach);
+            float corner = Motion.mix(Math.min(reach, height) / 2, corner(height), Motion.clamp((reach / height - 1) / 0.6f)), left = x + (width - wide) / 2, top = y + (height - high) / 2;
+            canvas.round(left, top, wide, high, corner, Colors.fade(wave.get(), light));
+            float edge = Math.max(1.5f, unit(0.003f) * scale.value);
+            if (age < 0.5f && high > 3 * edge) canvas.border(left, top, wide, high, corner, edge, Colors.fade(0xffe1d2ff, 0.9f * (1 - Motion.ease(age / 0.5f))));
         }
     }
 

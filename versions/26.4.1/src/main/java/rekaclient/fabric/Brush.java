@@ -1,5 +1,6 @@
 package rekaclient.fabric;
 
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
@@ -35,6 +36,8 @@ final class Brush implements Painter {
     private static final Function<Identifier, RenderType> BRIGHT_ENCHANTED = type("bright_enchanted", EntityRenderPipelineVariant.Lighting.NONE, true, true);
     /** Only its color, for the light around the knives, which are there already. */
     private static final Function<Identifier, RenderType> PLAIN = type("plain", new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 1, 4), EntityRenderPipelineVariant.Lighting.NONE, false, true);
+    /** Colors that let see what is behind them. The solid ones hide what comes after them. */
+    private static final Function<Identifier, RenderType> LIGHT = light("light", false), SOLID_LIGHT = light("solid_light", true);
     private static final Texture WHITE = new Texture(white(), false);
 
     private static Image white() {
@@ -47,8 +50,17 @@ final class Brush implements Painter {
         return type(name, DepthStencilState.DEFAULT, lighting, hasGlint, isBright);
     }
 
+    private static Function<Identifier, RenderType> light(String name, boolean isSolid) {
+        return type(name, new ColorTargetState(BlendFunction.TRANSLUCENT), new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, isSolid), EntityRenderPipelineVariant.Lighting.NONE, false, true);
+    }
+
     private static Function<Identifier, RenderType> type(String name, DepthStencilState depth, EntityRenderPipelineVariant.Lighting lighting, boolean hasGlint, boolean isBright) {
-        var variant = new EntityRenderPipelineVariant("rekaclient_" + name, ColorTargetState.DEFAULT, depth, lighting, false, true, true, false, hasGlint, isBright, false, false, false);
+        return type(name, ColorTargetState.DEFAULT, depth, lighting, hasGlint, isBright);
+    }
+
+    private static Function<Identifier, RenderType> type(String name, ColorTargetState colors, DepthStencilState depth, EntityRenderPipelineVariant.Lighting lighting, boolean hasGlint, boolean isBright) {
+        boolean isOpaque = colors == ColorTargetState.DEFAULT;
+        var variant = new EntityRenderPipelineVariant("rekaclient_" + name, colors, depth, lighting, false, true, isOpaque, false, hasGlint, isBright, false, false, false);
         return Util.memoize(texture -> {
             var setup = RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(variant, null))).withTexture("Sampler0", texture).useOverlay();
             if (!isBright) setup.useLightmap();
@@ -91,6 +103,21 @@ final class Brush implements Painter {
             int color = Reka.mods.mood.glowColor();
             Glow.add(place, PLAIN.apply(Pictures.ALL.get(WHITE).id()), (pose, corners) -> emit(shape, pose, corners, color, FULL_LIGHT));
         }
+        place.popPose();
+    }
+
+    @Override public void paint(Object picture, boolean isSolid, Paint shape) {
+        var type = picture != null ? FLAT.apply((Identifier) picture) : (isSolid ? SOLID_LIGHT : LIGHT).apply(Pictures.ALL.get(WHITE).id());
+        int shown = picture != null ? light : FULL_LIGHT;
+        place.pushPose();
+        place.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        out.submitCustomGeometry(place, type, (pose, corners) -> {
+            Vector3f at = new Vector3f();
+            shape.emit((x, y, z, u, v, color) -> {
+                pose.pose().transformPosition(x, y, z, at);
+                corners.addVertex(at.x, at.y, at.z, color, u, v, OverlayTexture.NO_OVERLAY, shown, 0, 1, 0);
+            });
+        });
         place.popPose();
     }
 

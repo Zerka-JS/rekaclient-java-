@@ -22,6 +22,25 @@ public abstract class Game {
         }
     }
 
+    /** Something alive that the player has hit, even once the game has forgotten it. */
+    public abstract static class Living {
+        public final int id;
+        public final boolean isPlayer;
+        public final float width;
+
+        protected Living(int id, boolean isPlayer, float width) {
+            this.id = id;
+            this.isPlayer = isPlayer;
+            this.width = width;
+        }
+
+        public abstract boolean isDead();
+        /** The game has removed it: it is dead, or far away. */
+        public abstract boolean isGone();
+        /** Its shape, as if it was not hurt. Null when it has none. */
+        public abstract Body body();
+    }
+
     public static final class Effect {
         public String id = "", name = "";
         public int level = 1;      // 1 for "Speed", 2 for "Speed II"
@@ -132,6 +151,8 @@ public abstract class Game {
     public abstract void playWarning();
     /** Where a place of the world is on the screen, in pixels. Null when it is behind the camera. */
     public abstract float[] project(double x, double y, double z);
+    /** Null when it is not alive. */
+    public abstract Living living(int entity);
     /** The red flash and the movement of something that is hit, without waiting for the server. */
     public abstract void showHurt(int entity);
     /** The stars of a critical hit. */

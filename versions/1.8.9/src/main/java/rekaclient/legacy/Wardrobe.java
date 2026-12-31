@@ -37,7 +37,7 @@ public final class Wardrobe implements class_995<AbstractClientPlayerEntity> {
     @Override public boolean method_4200() { return false; } // The hits do not color them
 
     @Override public void method_4199(AbstractClientPlayerEntity player, float step, float stepSize, float ticks, float age, float headYaw, float headPitch, float scale) {
-        if (player.isInvisible() || !isOurs(player) || !Reka.cosmetics.wearsSomething()) return;
+        if (Bodies.isReading() || player.isInvisible() || !isOurs(player) || !Reka.cosmetics.wearsSomething()) return;
         ModelPart body = renderer.method_4214().body, head = renderer.method_4214().head;
         Model.Worn worn = new Model.Worn();
         worn.setBody(body.pivotX, body.pivotY, body.pivotZ, body.pitch, body.yaw, body.roll);
@@ -72,6 +72,7 @@ public final class Wardrobe implements class_995<AbstractClientPlayerEntity> {
         Item knife = Reka.cosmetics.get(Slot.KNIFE), finish = Reka.cosmetics.get(Slot.FINISH);
         Tier tier = knife == null || item == null || !isOurs(player) ? null : Tier.ofSword(Names.of(item));
         if (tier == null || player.fishHook != null) return false;
+        if (Bodies.isReading()) return true;
         ModelPart arm = renderer.method_4214().rightArm;
         Matrix hand = Knives.inHand(knife, Reka.cosmetics.knifeSize, Model.Worn.part(arm.pivotX, arm.pivotY, arm.pivotZ, arm.pitch, arm.yaw, arm.roll), player.getModel().equals("slim"), false);
         Entity camera = MinecraftClient.getInstance().getCameraEntity();

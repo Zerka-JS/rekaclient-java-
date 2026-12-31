@@ -55,6 +55,7 @@ Always Sprint	Toujours courir
 Animals, monsters, items and more.	Animaux, monstres, objets, etc.
 Animate your selected slot square while you switch slots.	Anime le carré de la case choisie quand tu changes de case.
 Animation Speed	Vitesse de l'animation
+Animations	Animations
 Aqua	Bleu clair
 Arrow	Flèche
 Auto Focus	Mise au point automatique
@@ -75,6 +76,7 @@ Background color of settings	Fond des réglages
 Background color of the navigation bar and of the search bar	Fond de la barre de gauche
 Beam Radius	Rayon du faisceau
 Black	Noir
+Blade Trail	Traînée de lame
 Blue	Bleu
 Bold	Gras
 Border	Bordure
@@ -123,6 +125,7 @@ Click to toggle or Hold to keep enabled	Sinon il faut garder la touche appuyée
 Cold	Froid
 Color	Couleur
 Color of inactive elements, unfilled slider bar color, background color of disabled toggles	Éléments inactifs et interrupteurs éteints
+Color of the Skin	Couleur du skin
 Color of the mod's icon	Couleur de l'icône du mod
 Color of top rounded rectangle	Haut de la carte
 Colors	Couleurs
@@ -197,6 +200,7 @@ Duration	Durée
 ENABLED	ACTIVÉ
 Edit Menu Bind	Touche pour placer les mods
 Effect About to Expire	Effet presque fini
+Eliminations	Éliminations
 Elytra	Élytres
 Elytra Perspective	Vue avec les élytres
 Enable Cinematic Camera	Caméra de cinéma
@@ -216,6 +220,7 @@ FPS in the Background	FPS en arrière-plan
 Fade Out Effect	Disparaître en fondu
 Fast Pictures	Images rapides
 Favorites	Favoris
+Fights	Combats
 Fixes the keybind issue where movement doesn't resume after exiting GUI screens while holding keys.	Tu continues d'avancer en sortant d'un menu, si la touche est appuyée.
 Flux Swing	Coup fluide
 Focus	Netteté
@@ -288,6 +293,7 @@ In the corner of the screen.	Dans le coin de l'écran.
 In the skins folder of RekaClient.	Dans le dossier skins de RekaClient.
 In use	Utilisée
 Intensity	Force
+Interface	Interface
 It never stops.	Il ne s'arrête jamais.
 Item FOV	FOV de l'objet
 Item Names	Noms des objets
@@ -299,6 +305,7 @@ Keeps track of consecutive hits.	Compte tes coups à la suite.
 Key Spacing	Écart des touches
 Keybind	Touche
 Keys	Touches
+Keys and Messages	Touches et messages
 Knives	Couteaux
 LMB & RMB	Clic gauche et droit
 LMB Text	Texte du clic gauche
@@ -313,6 +320,7 @@ Length of the trails.	Longueur des traînées.
 Lets you copy your coordinates to your clipboard with a key	Copie tes coordonnées avec une touche
 Level & Percent	Niveau et pourcentage
 Level Only	Niveau seulement
+Light Color	Couleur de la lumière
 Light Purple	Violet clair
 Lightning Intensity	Force des éclairs
 Like in a film.	Comme dans un film.
@@ -353,6 +361,7 @@ Measures the time.	Mesure le temps.
 Measures your FPS for a while, then compares them with the last test. Stay at the same place and look at the same thing both times.	Mesure tes FPS un moment, puis les compare au dernier test. Reste au même endroit et regarde la même chose les deux fois.
 Measures your hit delay!	Mesure le délai de tes coups !
 Menu	Menu
+Menu Opening	Ouverture du menu
 Mid Color	Couleur moyenne
 Mid Threshold (s)	Seuil moyen (s)
 Minor color of toggles and sliders, text Indicator color	Détails des interrupteurs et des curseurs
@@ -365,6 +374,7 @@ Mode	Mode
 Modifier	Pas du zoom
 Mods	Mods
 Module Name Text Color	Nom des mods
+Monsters and Animals	Monstres et animaux
 Mouse	Souris
 Mouse wheel: size  -  Right click: options  -  Escape: back	Molette : taille  -  Clic droit : options  -  Échap : retour
 Move the HUD	Placer les mods
@@ -393,6 +403,7 @@ Notifies you when a tool reaches low durability.	Te prévient quand un outil va 
 Number of Decimals	Chiffres après la virgule
 OPTIONS	RÉGLAGES
 Obfuscated	Illisible
+Of the keys that are pressed, with the mod Reka Animations.	Celle des touches enfoncées, avec le mod Reka Animations.
 On everyone	Sur tout le monde
 Only lock tools from being dropped	Empêche seulement de jeter les outils
 Only registers the latest movement key. Some servers do not allow it: it is off on Hypixel.	Ne compte que la dernière touche de déplacement. Certains serveurs l'interdisent : il est coupé sur Hypixel.
@@ -462,6 +473,7 @@ Rectangle Height	Hauteur du rectangle
 Rectangle Width	Largeur du rectangle
 Rectangle resizes with text	Le rectangle suit la taille du texte
 Red	Rouge
+Reka Animations	Animations Reka
 Remove selected config	Supprimer la configuration choisie
 Removes color codes from texts	Enlève les codes de couleur
 Render Block Entities	Afficher les blocs animés
@@ -618,20 +630,27 @@ Text Size	Taille du texte
 Text to the left	Texte à gauche
 The animation when you zoom	L'animation quand tu zoomes
 The battery of your laptop.	La batterie de ton PC portable.
+The blade leaves a trail, eliminations burst into light, and the menu and the keys come to life.	La lame laisse une traînée, les éliminations éclatent en lumière, et le menu et les touches prennent vie.
 The command to send.	La commande à envoyer.
 The empty space in the middle.	L'espace vide au milieu.
 The game draws fewer pictures while you are in another window: your PC stays cool and the other programs run better.	Le jeu dessine moins d'images quand tu es dans une autre fenêtre : ton PC chauffe moins et le reste tourne mieux.
 The health at which the overlay will be shown	L'effet apparaît sous cette vie
 The hour, from 0 to 24.	L'heure, de 0 à 24.
 The item turns without moving away.	L'objet tourne sans s'éloigner.
+The keys of Keystrokes sink with a wave of color, and the messages bounce.	Les touches de Keystrokes s'enfoncent avec une vague de couleur, et les messages rebondissent.
+The knives of the cosmetics leave light behind them when they strike.	Les couteaux des cosmétiques laissent de la lumière derrière eux quand ils frappent.
 The knives of the cosmetics light up the dark.	Les couteaux des cosmétiques brillent dans le noir.
 The language of this menu.	La langue de ce menu.
 The letters of your own keyboard, such as ZQSD.	Les lettres de ton clavier, comme ZQSD.
 The light comes and goes slowly.	La lumière va et vient doucement.
 The maximum overlay opacity	L'opacité maximale de l'effet
+The pieces of the logo come together when the menu opens.	Les morceaux du logo se rassemblent quand le menu s'ouvre.
+The players that you eliminate break into cubes of light.	Les joueurs que tu élimines se brisent en cubes de lumière.
+The same for them.	Pareil pour eux.
 The sword goes up when you hold the right button, as in the old versions, and you can still see your hits (visual only)	L'épée se lève quand tu gardes le clic droit, comme dans les anciennes versions, et tu vois toujours tes coups (visuel seulement)
 The text to send.	Le texte à envoyer.
 The time of a picture that fills it, in milliseconds.	Le temps d'image qui le remplit, en millisecondes.
+The trail has the color of the skin of the knife.	La traînée prend la couleur du skin du couteau.
 The whole knife has this color, instead of the ones of its skin.	Tout le couteau prend cette couleur, à la place de celles de son skin.
 Theres only one way to find out.	Il n'y a qu'un moyen de savoir.
 Thickness	Épaisseur
@@ -651,6 +670,7 @@ Toggle to change perspective while swimming.	Change la vue quand tu nages.
 Toggle to change perspective while using elytra to fly.	Change la vue quand tu voles avec des élytres.
 Toggleable Mode	Appuyer une fois
 Tools Only	Outils seulement
+Trail Color	Couleur de la traînée
 Try to exclude team	Sans ton équipe
 Turn on a mod of the screen first, such as FPS	Active d'abord un mod qui s'affiche à l'écran, comme FPS
 UI Blur Intensity	Force du flou du menu
@@ -671,6 +691,7 @@ Warm	Chaud
 Warm is easier on the eyes in the evening.	« Chaud » repose les yeux le soir.
 Warn when remaining durability falls at or below this value.	Prévient quand la solidité descend à cette valeur.
 Warns you when you are at low health.	Te prévient quand il te reste peu de vie.
+Wave Color	Couleur de la vague
 Waypoint added	Point de repère ajouté
 Waypoint settings are managed in the Waypoints module.	Les points de repère se règlent dans le module Waypoints.
 Wear	Porter

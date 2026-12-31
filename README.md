@@ -27,6 +27,7 @@ Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes 
 
 - **K** ouvre le menu, comme dans la version Bedrock : réglages, cosmétiques, mods, place des mods et configs (plusieurs ensembles de réglages). Il est en français ou en anglais. Le bouton **R** du menu principal et du menu pause ouvre les cosmétiques.
 - Le mod **Purple Night** rend le jeu plus sombre, avec un ciel violet foncé et des couteaux tout blancs qui brillent. La couleur, la force du halo et l'obscurité se règlent.
+- Le mod **Animations Reka** est allumé dès le départ : la lame laisse une traînée quand tu frappes, ceux que tu élimines partent en cubes de lumière, le logo s’ssemble à l’ouverture du menu, et les touches et les messages bougent. Chaque animation se coupe à part.
 - Dans ce menu, « Placer les mods » (le crayon) déplace à la souris ce qui est affiché à l'écran. Tu peux lui donner une touche dans les réglages.
 - Les couteaux remplacent les épées. Accroupis-toi pour inspecter le couteau.
 - Toi seul vois tes cosmétiques.

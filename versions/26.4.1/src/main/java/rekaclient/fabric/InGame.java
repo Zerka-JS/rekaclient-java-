@@ -1,14 +1,18 @@
 package rekaclient.fabric;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import rekaclient.Reka;
+import rekaclient.cosmetics.Painter;
+import rekaclient.cosmetics.Texture;
 import rekaclient.draw.Ribbons;
 import rekaclient.game.Key;
 
@@ -80,6 +84,20 @@ public final class InGame {
 
     public static void drawWorld(DrawableGizmoPrimitives behind, DrawableGizmoPrimitives onTop) {
         if (game.isInWorld && !game.isHudHidden) Reka.drawWorld(new Shapes(behind, onTop));
+    }
+
+    /** Those who were just eliminated, in the light of the place where they were. */
+    public static void drawFallen(PoseStack place, Vec3 camera, SubmitNodeCollector out) {
+        Reka.mods.animations.drawFallen(body -> new Painter() {
+            @Override public void draw(Texture texture, boolean glows, boolean canGlint, Shape shape) {}
+
+            @Override public void paint(Object picture, boolean isSolid, Paint shape) {
+                place.pushPose();
+                place.translate(body.x - camera.x, body.y - camera.y, body.z - camera.z);
+                Brush.worn(place, out, body.light).paint(picture, isSolid, shape);
+                place.popPose();
+            }
+        });
     }
 
     public static boolean showsOwnName(Entity entity) {

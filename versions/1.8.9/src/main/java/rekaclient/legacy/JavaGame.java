@@ -365,6 +365,7 @@ public final class JavaGame extends Game {
     @Override public void playClick() { minecraft.getSoundManager().play(PositionedSoundInstance.method_4758(new Identifier("gui.button.press"), 1)); }
     @Override public void playWarning() { minecraft.getSoundManager().play(PositionedSoundInstance.method_4758(new Identifier("note.pling"), 0.7f)); }
 
+    @Override public Living living(int entity) { return Bodies.living(entity); }
     @Override public void showHurt(int id) {
         net.minecraft.entity.Entity entity = minecraft.world == null ? null : minecraft.world.getEntityById(id);
         if (entity instanceof LivingEntity) entity.animateDamage();

@@ -23,6 +23,8 @@ public final class KnifeHand {
         public boolean holdsLikeCs = true;
         public int fov = Selection.USUAL_HAND_FOV;
         public int size = Selection.USUAL_KNIFE_SIZE;
+        public boolean hasTrail;     // The blade leaves light behind it when it strikes
+        public int trailColor;       // 0: the one of the knife
     }
 
     /** How the arms look. */
@@ -46,6 +48,9 @@ public final class KnifeHand {
     private float lowered, otherHand = 1; // From 0 to 1
     private HandPose shown; // The last picture
     private float passed; // Since then, in seconds
+    private final Trail trail = new Trail();
+    private boolean hasTrail;
+    private int trailColor;
 
     /** Forgets everything: the player is another one, or in another world. */
     public void reset() {
@@ -54,6 +59,7 @@ public final class KnifeHand {
         shown = null;
         lowered = 0;
         blend.clear();
+        trail.clear();
     }
 
     /** The knife must be drawn instead of the item of the game. */
@@ -86,7 +92,10 @@ public final class KnifeHand {
         if (changesHold) { // From the menu
             shown = null;
             blend.clear();
+            trail.clear();
         }
+        hasTrail = input.hasTrail;
+        trailColor = input.trailColor;
 
         String newKey = tier + "/" + input.slot + "/" + knife.id;
         if (!newKey.equals(key)) {
@@ -110,6 +119,17 @@ public final class KnifeHand {
         HandPose pose = poseOf(clip, (float) (clock - start));
         blend.apply(clock, pose);
         shown = pose;
+        if (hasTrail) trail.update(clock, this::blade);
+        else trail.clear();
+    }
+
+    /** Where the ends of the blade are at some moment of this movement. */
+    private void blade(double time, float[] ends) {
+        HandPose pose = shown;
+        if (time < clock) blend.apply(time, pose = poseOf(clip, (float) (time - start)));
+        pose = lower(pose, ease(lowered), 0);
+        Matrix place = pose.right == null ? Knives.onScreen(KnifeMoves.of(knife.id), size, pose.joints.screen()) : ArmMoves.onScreen(pose.right, true).times(ArmMoves.of(knife.id).inFist(size));
+        Knives.bladeEnds(knife, Knives.model(knife, finish, tier).places(0, place, null, pose.joints), ends);
     }
 
     private void play(Clip next) {
@@ -120,6 +140,8 @@ public final class KnifeHand {
         }
         clip = next;
         start = clock;
+        if (isSlash(next)) trail.begin(clock);
+        else if (next != Clip.REST) trail.clear();
         if (from == null) blend.clear();
         else blend.begin(clock, isSlash(next) ? 0.1f : 0.16f, from, shown, passed, poseOf(clip, 0));
     }
@@ -202,6 +224,7 @@ public final class KnifeHand {
         if (pose.right == null) {
             Matrix place = lens.times(Knives.onScreen(KnifeMoves.of(knife.id), size, pose.joints.screen()));
             painter.draw(model.texture, model.glows, true, out -> model.draw(0, place, pose.joints, out));
+            drawTrail(lens, painter);
             return;
         }
         Matrix right = lens.times(ArmMoves.onScreen(pose.right, true)), left = lens.times(ArmMoves.onScreen(pose.left, false));
@@ -211,6 +234,13 @@ public final class KnifeHand {
         }
         Matrix place = right.times(ArmMoves.of(knife.id).inFist(size));
         painter.draw(model.texture, model.glows, true, out -> model.draw(0, place, pose.joints, out));
+        drawTrail(lens, painter);
+    }
+
+    private void drawTrail(Matrix lens, Painter painter) {
+        if (!trail.isShown(clock)) return;
+        int color = trailColor != 0 ? trailColor : Knives.trailColor(finish, tier);
+        painter.paint(null, false, out -> trail.draw(clock, lens, color, out));
     }
 
     private static void drawArm(boolean isRight, Matrix place, Arms arms, boolean hasSleeve, Painter painter) {

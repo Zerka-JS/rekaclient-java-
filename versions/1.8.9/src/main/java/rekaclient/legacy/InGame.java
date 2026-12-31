@@ -8,8 +8,11 @@ import net.minecraft.entity.Entity;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
 import org.lwjgl.util.vector.Matrix4f;
 import rekaclient.Reka;
+import rekaclient.cosmetics.Painter;
+import rekaclient.cosmetics.Texture;
 import rekaclient.draw.Ribbons;
 import rekaclient.game.Key;
 
@@ -95,8 +98,28 @@ public final class InGame {
             shapes.finish();
             Gl.end();
         }
+        drawFallen();
         Glow.draw();
         Filters.afterWorld(projection);
+    }
+
+    /** Those who were just eliminated, in the light of the place where they were. */
+    private static void drawFallen() {
+        Reka.mods.animations.drawFallen(body -> new Painter() {
+            @Override public void draw(Texture texture, boolean glows, boolean canGlint, Shape shape) {}
+
+            @Override public void paint(Object picture, boolean isSolid, Paint shape) {
+                GL11.glPushMatrix();
+                GL11.glTranslated(body.x - game.originX(), body.y - game.originY(), body.z - game.originZ());
+                if (picture != null) {
+                    MINECRAFT.gameRenderer.enableLightmap();
+                    GL13.glMultiTexCoord2f(GL13.GL_TEXTURE1, body.light % 65536, body.light / 65536);
+                }
+                Brush.worn().paint(picture, isSolid, shape);
+                if (picture != null) MINECRAFT.gameRenderer.disableLightmap();
+                GL11.glPopMatrix();
+            }
+        });
     }
 
     public static boolean showsOwnName(Entity entity) {
