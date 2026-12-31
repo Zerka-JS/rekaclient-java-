@@ -1,4 +1,5 @@
 # Opens the real launcher of Minecraft, without an account, and checks that its window can be hidden, read and clicked.
+param([string]$program)
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -36,6 +37,8 @@ public static class Look {
         Rect a, b; GetWindowRect(window, out a); GetWindowRect(child, out b); var place = (IntPtr)(((at.Y + a.t - b.t) << 16) | (at.X + a.l - b.l));
         PostMessage(child, 0x200, IntPtr.Zero, place); System.Threading.Thread.Sleep(60); PostMessage(child, 0x201, (IntPtr)1, place); System.Threading.Thread.Sleep(60); PostMessage(child, 0x202, IntPtr.Zero, place);
     }
+    [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr window, int id);
+    public static void Command(IntPtr window, int id) { PostMessage(window, 0x111, (IntPtr)id, GetDlgItem(window, id)); }
     static string Tell(IntPtr window) {
         var type = new StringBuilder(200); var name = new StringBuilder(200); int process; Rect r;
         GetClassName(window, type, 200); GetWindowText(window, name, 200); GetWindowThreadProcessId(window, out process); GetWindowRect(window, out r);
@@ -85,4 +88,17 @@ foreach ($place in (New-Object Drawing.Point 110, 72), (New-Object Drawing.Point
 Get-ChildItem $env:APPDATA\.minecraft -Filter '*.json' | ForEach-Object { Write-Host "--- $($_.Name) $($_.Length)" }
 Get-Content $env:APPDATA\.minecraft\launcher_ui_state.json -ErrorAction SilentlyContinue | Write-Host
 Processes | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+
+# Now Rekaclient does it. Without an account there is no button to play: it must see the one to sign in, leave it alone, then show the launcher
+Start-Sleep 2
+Start-Process $program
+for ($i = 0; $i -lt 60 -and ($ours = [Look]::FindWindow('RekaclientJavaLauncher', [IntPtr]::Zero)) -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250 }
+Start-Sleep 2
+[Look]::Command($ours, 100)
+Start-Sleep 14
+Write-Host "PICTURE $([Look]::Text([Look]::Shot()))"
+Start-Sleep 25
+Write-Host "PICTURE $([Look]::Text([Look]::Shot()))"
+Write-Host 'FROM REKACLIENT:'
+Get-Content "$env:APPDATA\.minecraft\config\rekaclient\logs\launcher.log" | Write-Host
 exit 0

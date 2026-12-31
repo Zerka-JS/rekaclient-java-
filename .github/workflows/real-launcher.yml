@@ -1,11 +1,25 @@
-# By hand only: looks at the windows of the real launcher of Minecraft, without an account, to know how it differs from the one of launcher/test
+# By hand only: the real launcher of Minecraft, without an account, to know how it differs from the one of launcher/test
 name: Real launcher
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the run that built Rekaclient
+        required: true
+permissions:
+  contents: read
+  actions: read
 jobs:
   look:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RekaclientJava
+          path: files
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
       - shell: powershell
-        run: ./launcher/test/real.ps1
+        run: ./launcher/test/real.ps1 (Resolve-Path files/RekaclientJava.exe)

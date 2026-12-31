@@ -14,7 +14,7 @@ public static class Screen2 {
         using (var picture = new Bitmap(1024, 700)) {
             using (var graphics = Graphics.FromImage(picture)) graphics.CopyFromScreen(0, 0, 0, 0, picture.Size);
             int count = 0;
-            for (int x = 4; x < 1024; x += 12) for (int y = 4; y < 700; y += 12) { var c = picture.GetPixel(x, y); if (c.R > 230 && c.B > 230 && c.G < 40) count++; }
+            for (int x = 4; x < 1024; x += 12) for (int y = 4; y < 700; y += 12) { var c = picture.GetPixel(x, y); if (c.R > 70 && c.G < 30 && Math.Abs(c.R - c.B) < 8) count++; // Darker behind a question }
             return count;
         }
     }
