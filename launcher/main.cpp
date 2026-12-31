@@ -1294,7 +1294,7 @@ namespace {
         create(L"BUTTON", texts.play, WS_TABSTOP | BS_DEFPUSHBUTTON, PlayButton);
         for (size_t i = 0; i < Install::versions.size(); i++) {
             const Install::Version& each = Install::versions[i];
-            const HWND choice = create(L"BUTTON", (std::wstring(L"Minecraft ") + each.name + (each.isReady() ? L"" : texts.soon)).c_str(), button, FirstVersion + static_cast<int>(i));
+            const HWND choice = create(L"BUTTON", (std::wstring(L"Minecraft ") + each.name + (each.isInMaintenance ? texts.maintenance : each.isReady() ? L"" : texts.soon)).c_str(), button, FirstVersion + static_cast<int>(i));
             EnableWindow(choice, each.isReady());
         }
         create(L"BUTTON", texts.update, button, UpdateButton);

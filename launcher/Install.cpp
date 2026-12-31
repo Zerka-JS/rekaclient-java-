@@ -50,7 +50,7 @@ namespace {
     }
 }
 
-bool Install::Version::isReady() const { return !Files::resource(client).empty() && !Files::resource(description).empty(); }
+bool Install::Version::isReady() const { return !isInMaintenance && !Files::resource(client).empty() && !Files::resource(description).empty(); }
 
 std::filesystem::path Install::putClient(const Version& version) {
     const std::filesystem::path mods = Files::gameFolder() / L"rekaclient" / version.name / L"mods"; // The mods of the other versions would stop the game

@@ -8,6 +8,7 @@ namespace {
         .working = L"One moment…",
         .activated = L"Activated",
 
+        .maintenance = L" (maintenance)",
         .soon = L" (soon)",
         .closed = L"Minecraft is closed.",
         .open = L"Minecraft is open, without Rekaclient.",
@@ -137,6 +138,7 @@ namespace {
         .working = L"Un instant…",
         .activated = L"Activé",
 
+        .maintenance = L" (maintenance)",
         .soon = L" (bientôt)",
         .closed = L"Minecraft est fermé.",
         .open = L"Minecraft est ouvert, sans Rekaclient.",

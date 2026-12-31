@@ -1,6 +1,6 @@
 # RekaClient pour Minecraft Java
 
-Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/1337133713377/RekaClient), pour Minecraft Java **26.4.1** et **1.8.9**.
+Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/1337133713377/RekaClient), pour Minecraft Java **26.4.1** et **1.8.9**. La 26.4.1 est **en maintenance** : le lanceur la montre, mais seule la 1.8.9 peut être choisie pour le moment.
 
 > Ce n'est pas un produit officiel de Minecraft. Mojang et Microsoft ne l'ont pas approuvé et n'y sont pas associés.
 > RekaClient est une version modifiée de [Flarial Client](https://github.com/flarialmc/dll-oss). L'équipe de Flarial ne s'en occupe pas : ne lui signale pas les problèmes d'ici.

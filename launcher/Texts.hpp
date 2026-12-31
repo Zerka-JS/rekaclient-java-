@@ -6,6 +6,7 @@ struct Texts {
     const wchar_t* working;
     const wchar_t* activated;
 
+    const wchar_t* maintenance;     ///< After the number of a version that does not work for now
     const wchar_t* soon;            ///< After the number of a version that is not in this program yet
     const wchar_t* closed;
     const wchar_t* open;
