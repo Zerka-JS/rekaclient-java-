@@ -76,8 +76,6 @@ namespace {
         PostMessageW(page, WM_LBUTTONUP, 0, position);
     }
 
-    bool isSame(const PlayButton::Place& a, const PlayButton::Place& b) { return std::abs(a.x() - b.x()) < 30 && std::abs(a.y() - b.y()) < 30; }
-
     std::wstring describe(const HWND window, const PlayButton::Picture& picture) {
         std::wstring text = std::format(L"window {}x{} at {} dpi", picture.width, picture.height, GetDpiForWindow(window));
         for (const auto& place : PlayButton::findButtons(picture)) text += std::format(L", button {},{} {},{}", place.left, place.top, place.right, place.bottom);
@@ -167,7 +165,7 @@ bool HiddenLauncher::press(const PlayButton::Color icon) {
         if (picture.pixels.empty()) continue;
         seen = describe(window, picture);
         const auto button = PlayButton::find(picture, icon);
-        if (button && last && isSame(*button, *last)) { // It appears slowly: the same twice, and it is ready
+        if (button && last && PlayButton::isSame(*button, *last)) { // It appears slowly: the same twice, and it is ready
             click(window, button->x(), button->y());
             pressed = *button;
             return true;
@@ -178,7 +176,7 @@ bool HiddenLauncher::press(const PlayButton::Color icon) {
         if (visits < 3 && Clock::now() - start > 6s + visits * 5s && picture.width > 0) {
             // It may open on the page of another game: the one of Java is the third of the menu, at the left
             const int dpi = static_cast<int>(GetDpiForWindow(window));
-            click(window, MulDiv(97, dpi, 96), MulDiv(203, dpi, 96));
+            click(window, MulDiv(90, dpi, 96), MulDiv(185, dpi, 96));
             visits++;
         }
     }
@@ -190,7 +188,7 @@ bool HiddenLauncher::asksSomething() {
     if (window == nullptr) return false;
     const PlayButton::Picture picture = look(window);
     if (picture.pixels.empty()) return false;
-    const bool asks = std::ranges::any_of(PlayButton::findButtons(picture), [&](const PlayButton::Place& each) { return !isSame(each, pressed); });
+    const bool asks = PlayButton::isQuestion(picture, pressed);
     if (asks) seen = describe(window, picture);
     return asks;
 }

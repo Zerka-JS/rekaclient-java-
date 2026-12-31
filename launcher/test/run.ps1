@@ -31,7 +31,7 @@ function Stop-All { foreach ($name in 'RekaclientJava', 'MinecraftLauncher', 'ja
 $icon = 'data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\..\icon-26.4.1.png"))
 $java = 'click MINECRAFT: JAVA EDITION'
 
-foreach ($mode in 'ok', 'large', 'bedrock', 'keep', 'warning', 'other', 'login') {
+foreach ($mode in 'ok', 'wide', 'large', 'bedrock', 'keep', 'warning', 'other', 'login') {
     Stop-All
     Remove-Item $data, $env:FAKE_LOG -Recurse -Force -ErrorAction SilentlyContinue
     New-Item "$data\config\rekaclient" -ItemType Directory | Out-Null

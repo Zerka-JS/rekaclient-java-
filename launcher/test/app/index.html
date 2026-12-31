@@ -3,21 +3,22 @@
 <meta charset="utf-8">
 <style>
     body { margin: 0; background: #ff00ff; font: 14px sans-serif; color: #fff; overflow: hidden }
-    nav { position: absolute; left: 0; top: 0; width: 196px; background: #302c2c }
-    nav button { display: block; width: 196px; height: 61px; background: none; color: #fff; border: 0 }
-    main { position: absolute; left: 196px; top: 0; right: 0; bottom: 0; opacity: 0; transition: opacity .8s }
+    nav { position: absolute; left: 0; top: 0; width: 178px; background: #302c2c }
+    nav button:first-child { height: 71px } nav button { display: block; width: 178px; height: 55px; background: none; color: #fff; border: 0 }
+    main { position: absolute; left: 178px; top: 0; right: 0; bottom: 0; opacity: 0; transition: opacity .8s }
     main.shown { opacity: 1 }
-    .play { background: #3c8526; color: #fff; border: 2px solid #64a050; border-top: 5px solid #75bb58; height: 56px; font: bold 22px monospace }
-    #bar { position: absolute; left: 0; bottom: 60px; right: 0; height: 66px; display: flex; align-items: center; gap: 10px; background: #302c2c }
+    .play { background: #3c8526; color: #fff; border: 2px solid #64a050; border-top: 5px solid #75bb58; height: 48px; font: bold 22px monospace }
+    #bar { position: absolute; left: 0; bottom: 60px; right: 0; height: 66px; display: flex; align-items: center; justify-content: space-between; background: #302c2c }
     #chosen { width: 240px; height: 50px; display: flex; background: #1e1e1e; color: #fff; align-items: center } img { width: 36px }
     #banner { position: absolute; right: 100px; bottom: 140px; width: 280px; height: 48px; background: #87e05f }
+    #news { position: absolute; left: 300px; bottom: 20px; width: 140px; height: 24px; background: #3c8526 }
     #gone { position: fixed; inset: 0; background: #000a } #warning { position: absolute; left: 250px; top: 150px; width: 400px; background: #333; padding: 20px }
     [hidden] { display: none !important }
 </style>
 <nav id="menu"><button>Compte</button><button>ACCUEIL</button><button id="java">MINECRAFT: JAVA EDITION</button><button>MINECRAFT: BEDROCK EDITION</button><button>MINECRAFT DUNGEONS</button></nav>
 <main id="other"><button class="play" style="position:absolute;left:200px;bottom:70px;width:240px">JOUER à Bedrock</button></main>
 <main id="login" style="left:0"><button class="play" style="position:absolute;left:330px;top:280px;width:330px">SE CONNECTER</button></main>
-<main id="page"><div id="banner"></div><div id="bar"><button id="chosen"><img class="icon"><span id="name"></span></button><button class="play" id="play" style="width:250px">JOUER</button><img class="icon"></div></main>
+<main id="page"><div id="banner"></div><div id="news">Minecraft: Java Edition</div><div id="bar"><button id="chosen"><img class="icon"><span id="name"></span></button><button class="play" id="play" style="width:250px">JOUER</button><img class="icon"></div></main>
 <div id="gone" hidden><div id="warning"><p>Cette version est modifiée.</p><button class="play" style="width:260px">JOUER QUAND MÊME</button></div></div>
 <script>
     const { ipcRenderer } = require('electron'), get = id => document.getElementById(id);

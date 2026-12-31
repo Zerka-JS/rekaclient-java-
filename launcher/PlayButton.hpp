@@ -29,6 +29,7 @@ namespace PlayButton {
         int left = 0, top = 0, right = 0, bottom = 0; ///< Included
         [[nodiscard]] int x() const { return (left + right) / 2; }
         [[nodiscard]] int y() const { return (top + bottom) / 2; }
+        [[nodiscard]] int height() const { return bottom - top + 1; }
     };
 
     /// The big green buttons: a rectangle of one color, except for the text in the middle.
@@ -66,12 +67,20 @@ namespace PlayButton {
     /// The one that starts the version of this icon.
     inline std::optional<Place> find(const Picture& picture, const Color icon) {
         for (const Place& place : findButtons(picture)) {
-            const int height = place.bottom - place.top + 1;
+            const int height = place.height(); // The icon is on the same line, far away in a wide window
             int count = 0;
             for (int y = std::max(0, place.top - height); y <= std::min(picture.height - 1, place.bottom + height); y++)
-                for (int x = std::max(0, place.left - 12 * height); x < place.left; x++) count += picture.has(x, y, icon, 14);
+                for (int x = 0; x < place.left; x++) count += picture.has(x, y, icon, 14);
             if (count * 8 >= height * height) return place;
         }
         return std::nullopt;
+    }
+
+    inline bool isSame(const Place& a, const Place& b) { return std::abs(a.x() - b.x()) < 30 && std::abs(a.y() - b.y()) < 30; }
+
+    /// A question has come in front of the button that was pressed: it is darker, and there is another one. The labels of the news are green too, but small.
+    inline bool isQuestion(const Picture& picture, const Place& pressed) {
+        const std::vector<Place> buttons = findButtons(picture);
+        return std::ranges::none_of(buttons, [&](const Place& each) { return isSame(each, pressed); }) && std::ranges::any_of(buttons, [&](const Place& each) { return each.height() * 5 >= pressed.height() * 3; });
     }
 }
