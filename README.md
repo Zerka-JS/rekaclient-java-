@@ -13,7 +13,9 @@ Les cosmétiques, les couteaux et les mods de [RekaClient](https://github.com/13
 2. Ouvre-le, choisis ta version de Minecraft et tes cosmétiques, puis clique sur **Jouer**.
 3. Le launcher de Minecraft s'ouvre : vérifie que **RekaClient 26.4.1** ou **RekaClient 1.8.9** est choisi à côté du bouton, puis clique sur **JOUER**. S'il était déjà ouvert, Rekaclient le ferme et le rouvre, sinon il ne verrait pas la nouvelle version.
 
-C'est le launcher de Minecraft qui connaît ton compte : Rekaclient ne te demande jamais ton mot de passe. Il faut donc l'avoir ouvert au moins une fois, avec un compte qui possède Minecraft Java.
+Rekaclient ouvre le launcher de Minecraft sans le montrer et clique sur son bouton pour toi. Il ne le montre que s'il a besoin de toi, par exemple pour accepter un avertissement la première fois.
+
+C'est lui qui connaît ton compte : Rekaclient ne te demande jamais ton mot de passe. Il faut donc l'avoir ouvert au moins une fois, avec un compte qui possède Minecraft Java.
 
 Windows peut dire qu'il ne connaît pas l'éditeur, car le programme n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ».
 
@@ -55,7 +57,7 @@ Le lanceur sait le faire : il connecte le compte Microsoft du joueur dans son na
 2. Demander l'autorisation de Mojang avec le formulaire https://aka.ms/mce-reviewappid.
 3. Une fois l'autorisation reçue, écrire l'« ID d'application (client) » dans `CLIENT_MICROSOFT_ID`, dans `launcher/CMakeLists.txt`. Ce n'est pas un secret.
 
-Si Mojang refuse la connexion, le lanceur ouvre le launcher de Minecraft, comme avant.
+Sans numéro, ou si Mojang refuse la connexion, le lanceur passe par le launcher de Minecraft, qui reste caché. `launcher/test` le vérifie sur un vrai Windows à chaque envoi.
 
 `gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`. `gradle :versions:1.8.9:runGametest` fait pareil pour la 1.8.9, sur Linux, avec `xdotool` et Java 8 (`-Prekaclient.java8=/chemin/bin/java`).
 

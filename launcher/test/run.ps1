@@ -58,7 +58,7 @@ foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
     $isLeft = $null -ne (Get-Process MinecraftLauncher -ErrorAction SilentlyContinue)
     $good = switch ($mode) {
         'warning' { $null -eq $game -and $clicks -eq 'click JOUER' -and $null -ne $firstPink }
-        'other' { $null -eq $game -and $clicks -eq '' -and $null -ne $firstPink }
+        'other' { $null -eq $game -and $clicks -eq 'click MINECRAFT: JAVA EDITION' -and $null -ne $firstPink }
         'bedrock' { $null -ne $game -and $clicks -eq 'click MINECRAFT: JAVA EDITION, click JOUER' -and $pink -le 1 -and -not $isLeft }
         default { $null -ne $game -and $clicks -eq 'click JOUER' -and $pink -le 1 -and -not $isLeft }
     }

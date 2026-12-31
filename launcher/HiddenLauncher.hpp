@@ -8,7 +8,7 @@
 #include <windows.h>
 
 /// The launcher of Minecraft, open but invisible: it still signs the player in and starts the game, and Rekaclient presses its button.
-/// Nothing else is ever pressed: when it asks something, it has to be shown to the player.
+/// Apart from the page of the Java version, nothing else is ever pressed: when it asks something, it has to be shown to the player.
 class HiddenLauncher {
 public:
     HiddenLauncher(); ///< Hides its windows as soon as they appear, from now on
