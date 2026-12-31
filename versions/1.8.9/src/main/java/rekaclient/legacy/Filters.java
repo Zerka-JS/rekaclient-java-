@@ -97,9 +97,15 @@ public final class Filters {
         }
 
         /** From one picture to the screen, or to the part of it that glViewport() chose. */
-        void paint(Picture world, Picture other, float... values) {
+        void paint(Picture world, Picture other, float... values) { paint(false, world, other, values); }
+
+        /** The light can also be added to what is there. */
+        void paint(boolean isAdded, Picture world, Picture other, float... values) {
             Gl.begin();
-            GL11.glDisable(GL11.GL_BLEND);
+            if (isAdded) {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_COLOR);
+            } else GL11.glDisable(GL11.GL_BLEND);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
             GL11.glDisable(GL11.GL_DEPTH_TEST);
             GL11.glDisable(GL11.GL_CULL_FACE);
@@ -126,9 +132,9 @@ public final class Filters {
         }
     }
 
-    private static final Picture WORLD = new Picture(false), LAST = new Picture(false), SOFT = new Picture(false), FAR = new Picture(true);
+    private static final Picture WORLD = new Picture(false), LAST = new Picture(false), SOFT = new Picture(false), WIDE = new Picture(false), MASK = new Picture(false), FAR = new Picture(true);
     private static final Filter COLORS = new Filter("colors", "", "Saturation", "Contrast", "Steps"), TRAILS = new Filter("trails", "Last", "Share"),
-        SOFTER = new Filter("soft", "", "StepX", "StepY"), MIX = new Filter("mix", "Soft", "Share"), DEPTH = new Filter("depth", "Depth", "ScaleZ", "MoveZ", "Focus", "Strength", "Range");
+        SOFTER = new Filter("soft", "", "StepX", "StepY"), MIX = new Filter("mix", "Soft", "Share"), GLOW = new Filter("glow", "Soft", "Strength", "Inside", "Solid"), DEPTH = new Filter("depth", "Depth", "ScaleZ", "MoveZ", "Focus", "Strength", "Range");
     private static boolean hasLast;
     private static double lastTime;
     private static float focus = 8;
@@ -166,6 +172,8 @@ public final class Filters {
 
     /** When the world and the hand are drawn. */
     public static void afterHand() {
+        Glow.draw();
+        Glow.begin(false);
         float share = Reka.mods.blur.share((float) step());
         lastTime = Reka.time();
         if (share > 0) {
@@ -196,6 +204,38 @@ public final class Filters {
         SOFT.copy(wide, high);
         GL11.glPopAttrib();
         MIX.paint(WORLD, SOFT, Math.min(1, pixels / 5)); // The small picture is already less sharp: it comes little by little
+    }
+
+    /** A halo around the shapes: a thin one, and a wide one. */
+    static void glow(Runnable shapes, float strength, float solid) {
+        if (strength <= 0 || SOFTER.prepare() < 0 || MIX.prepare() < 0 || GLOW.prepare() < 0) return;
+        int width = minecraft().field_0_2581, height = minecraft().field_0_2582, wide = Math.max(1, width / 4), high = Math.max(1, height / 4);
+        WORLD.copy();
+        Gl.begin();
+        GL11.glClearColor(0, 0, 0, 1);
+        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        shapes.run();
+        Gl.end();
+        MASK.copy();
+        GL11.glPushAttrib(GL11.GL_VIEWPORT_BIT | GL11.GL_SCISSOR_BIT);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        GL11.glViewport(0, 0, wide, high);
+        SOFTER.paint(MASK, null, 0, 0);
+        SOFT.copy(wide, high);
+        soften(SOFT, SOFT, high * Scenery.THIN_GLOW);
+        soften(SOFT, WIDE, high * Scenery.WIDE_GLOW);
+        GL11.glPopAttrib();
+        MIX.paint(WORLD, null, 0);
+        GLOW.paint(true, MASK, WIDE, strength * 1.8f, 0.6f, solid);
+        GLOW.paint(true, MASK, SOFT, strength, 0.75f, 0);
+    }
+
+    /** Sideways, then up and down. */
+    private static void soften(Picture from, Picture to, float step) {
+        SOFTER.paint(from, null, step, 0);
+        to.copy(from.width, from.height);
+        SOFTER.paint(to, null, 0, step);
+        to.copy(from.width, from.height);
     }
 
     /** The next world has nothing to do with the last one. */

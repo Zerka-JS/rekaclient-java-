@@ -37,6 +37,7 @@ public final class PlayTest implements FabricClientGameTest {
             if (scenes.contains("mods")) mods();
             if (scenes.contains("looks")) looks();
             if (scenes.contains("parts")) parts();
+            if (scenes.contains("mood")) mood();
         }
     }
 
@@ -213,6 +214,58 @@ public final class PlayTest implements FabricClientGameTest {
     }
 
     private void show(String name) { show(name, () -> {}, () -> {}); }
+
+    /** The dark game with its purple sky, from everywhere. */
+    private void mood() {
+        command("gamerule minecraft:advance_time false");
+        command("execute at @p run tp @p ~ ~ ~ 0 0");
+        command("execute at @p run fill ~-6 ~ ~12 ~-2 ~5 ~12 oak_planks");
+        command("execute at @p run setblock ~2 ~ ~4 torch");
+        command("execute at @p run summon cow ~2 ~ ~6 {NoAI:1b}");
+        command("item replace entity @a weapon.mainhand with diamond_sword");
+        wear(Slot.KNIFE, "karambit");
+        game.waitTicks(80);
+        game.takeScreenshot("mood-before");
+        game.runOnClient(minecraft -> mod("Purple Night").turn(true));
+        game.waitTicks(60);
+        game.takeScreenshot("mood");
+        game.getInput().pressMouse(1);
+        game.waitTicks(3);
+        game.takeScreenshot("mood-slash");
+        wear(Slot.KNIFE, "butterfly");
+        game.waitTicks(5);
+        game.takeScreenshot("mood-out");
+        command("enchant @a sharpness");
+        game.waitTicks(60);
+        game.takeScreenshot("mood-enchanted");
+        look(CameraType.THIRD_PERSON_BACK);
+        game.waitTicks(5);
+        game.takeScreenshot("mood-back");
+        look(CameraType.THIRD_PERSON_FRONT);
+        game.waitTicks(5);
+        game.takeScreenshot("mood-front");
+        look(CameraType.FIRST_PERSON);
+        command("execute at @p run tp @p ~ ~ ~ 0 -35");
+        game.waitTicks(5);
+        game.takeScreenshot("mood-sky");
+        command("time set 13000");
+        command("execute at @p run tp @p ~ ~ ~ 90 -5");
+        game.waitTicks(40);
+        game.takeScreenshot("mood-sunset");
+        command("time set noon");
+        game.getInput().pressKey(options -> options.keyInventory);
+        game.waitTicks(15);
+        game.takeScreenshot("mood-inventory");
+        game.runOnClient(minecraft -> {
+            minecraft.gui.setScreen(null);
+            for (String name : List.of("Motion Blur", "Depth Of Field", "Saturation")) mod(name).turn(true);
+        });
+        game.waitTicks(20);
+        game.takeScreenshot("mood-filters");
+        game.runOnClient(minecraft -> { for (String name : List.of("Motion Blur", "Depth Of Field", "Saturation", "Purple Night")) mod(name).turn(false); });
+        game.waitTicks(40);
+        game.takeScreenshot("mood-after");
+    }
 
     /** The mods that change the world. */
     private void looks() {

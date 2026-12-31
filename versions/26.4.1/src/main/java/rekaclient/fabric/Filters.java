@@ -6,6 +6,8 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.UniformType;
@@ -20,6 +22,7 @@ import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.HitResult;
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
 import rekaclient.Reka;
 import rekaclient.mods.Scenery;
 
@@ -31,12 +34,14 @@ public final class Filters {
         private MappableRingBuffer numbers;
 
         /** Each filter has eight numbers of its own. */
-        Filter(String name, String... pictures) {
+        Filter(String name, String... pictures) { this(ColorTargetState.DEFAULT, name, name, pictures); }
+
+        Filter(ColorTargetState target, String name, String shader, String... pictures) {
             this.pictures = pictures;
             var layout = BindGroupLayout.builder();
             for (String picture : pictures) layout.withUniform(picture, UniformType.COMBINED_IMAGE_SAMPLER);
-            pipeline = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET).withLocation(id("pipeline/" + name)).withVertexShader("core/screentriangle").withFragmentShader(id("post/" + name))
-                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES).withColorTargetState(ColorTargetState.DEFAULT).withBindGroupLayout(layout.withUniform("Numbers", UniformType.UNIFORM_BUFFER).build()).build();
+            pipeline = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET).withLocation(id("pipeline/" + name)).withVertexShader("core/screentriangle").withFragmentShader(id("post/" + shader))
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES).withColorTargetState(target).withBindGroupLayout(layout.withUniform("Numbers", UniformType.UNIFORM_BUFFER).build()).build();
         }
 
         void draw(RenderTarget to, GpuTextureView[] from, float... values) {
@@ -58,7 +63,10 @@ public final class Filters {
 
     private static final Filter COLORS = new Filter("colors", "World"), TRAILS = new Filter("trails", "World", "Last"), DEPTH = new Filter("depth", "World", "Depth"),
         ACROSS = new Filter("soft", "World"), DOWN = new Filter("soft", "World"), SMALLER = new Filter("soft", "World"), MIX = new Filter("mix", "World", "Soft");
-    private static TextureTarget copy, last, soft, softer;
+    private static final ColorTargetState ADDED = new ColorTargetState(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ZERO, BlendFactor.ONE));
+    // The numbers of a filter change once for each time that it is used
+    private static final Filter THIN = new Filter(ADDED, "glow_thin", "glow", "World", "Soft"), WIDE = new Filter(ADDED, "glow_wide", "glow", "World", "Soft");
+    private static TextureTarget copy, last, soft, softer, mask, wide;
     private static float softness; // For this picture only
     private static boolean hasLast;
     private static double lastTime;
@@ -123,6 +131,31 @@ public final class Filters {
         hasLast = share > 0;
         float[] colors = Scenery.colorEffect();
         if (colors != null) COLORS.draw(world, new GpuTextureView[]{copyOf(world)}, colors);
+    }
+
+    // ---------- Around the knives
+
+    /** Where they are drawn alone. */
+    static RenderTarget mask(RenderTarget world) {
+        mask = likeWorld(mask, "rekaclient shapes", world);
+        RenderSystem.getDevice().createCommandEncoder().clearColorTexture(mask.getColorTexture(), new Vector4f(0, 0, 0, 1));
+        return mask;
+    }
+
+    /** A halo around what is in the mask: a thin one, and a wide one. */
+    static void glow(RenderTarget world, float strength, float solid) {
+        soft = likeWorld(soft, "rekaclient soft picture", world, 4);
+        softer = likeWorld(softer, "rekaclient softer picture", world, 4);
+        wide = likeWorld(wide, "rekaclient wide picture", world, 4);
+        GpuTextureView shapes = mask.getColorTextureView();
+        float thinStep = soft.height * Scenery.THIN_GLOW, wideStep = soft.height * Scenery.WIDE_GLOW;
+        SMALLER.draw(soft, new GpuTextureView[]{shapes});
+        ACROSS.draw(softer, new GpuTextureView[]{soft.getColorTextureView()}, thinStep, 0);
+        DOWN.draw(soft, new GpuTextureView[]{softer.getColorTextureView()}, 0, thinStep);
+        ACROSS.draw(softer, new GpuTextureView[]{soft.getColorTextureView()}, wideStep, 0);
+        DOWN.draw(wide, new GpuTextureView[]{softer.getColorTextureView()}, 0, wideStep);
+        WIDE.draw(world, new GpuTextureView[]{shapes, wide.getColorTextureView()}, strength * 1.8f, 0.6f, solid);
+        THIN.draw(world, new GpuTextureView[]{shapes, soft.getColorTextureView()}, strength, 0.75f, 0);
     }
 
     // ---------- Under the menu

@@ -10,6 +10,7 @@
     "ClientPlayNetworkHandlerMixin",
     "ClientPlayerInteractionManagerAccess",
     "ClientPlayerInteractionManagerMixin",
+    "DimensionMixin",
     "EntityRendererMixin",
     "GameMenuScreenMixin",
     "GameRendererMixin",

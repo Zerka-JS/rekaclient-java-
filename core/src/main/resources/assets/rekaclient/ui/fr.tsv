@@ -16,6 +16,7 @@
 >= this seconds uses High color.	À partir de ce nombre de secondes : couleur haute.
 A copy of the one that you use now.	Une copie de celle que tu utilises.
 A dark border, to see it on a bright background.	Un bord sombre, pour le voir sur un fond clair.
+A darker game, a dark purple sky, and knives that glow.	Un jeu plus sombre, un ciel violet foncé et des couteaux qui brillent.
 A filter to saturate or desaturate Minecraft.	Un filtre pour rendre les couleurs de Minecraft plus vives ou plus ternes.
 A light color over the game: warm for the evening, cold, dark, or with dark corners like in a film.	Une couleur légère par-dessus le jeu : chaude pour le soir, froide, sombre, ou avec des coins sombres comme au cinéma.
 Ability to move the boss bar.	Permet de déplacer la barre de boss.
@@ -46,6 +47,7 @@ Allows you to mark points in your world.	Marque des endroits de ton monde.
 Allows you to modify how item in hand looks.	Place et taille de l'objet en main.
 Allows you to see distant places.	Pour voir de loin.
 Alphabetical Order	Ordre alphabétique
+Also changes the clouds and what is far away.	Change aussi les nuages et ce qui est loin.
 Altered FOV target	FOV en courant
 Always Show	Toujours visible
 Always Sneak	Toujours accroupi
@@ -156,6 +158,7 @@ Dark Gray	Gris foncé
 Dark Green	Vert foncé
 Dark Purple	Violet foncé
 Dark Red	Rouge foncé
+Darkness	Obscurité
 Death Waypoints	Repères de mort
 Decimal Places	Chiffres après la virgule
 Decreases the sensitivity of the X and Y axes to the same extent.	Baisse autant la sensibilité de côté que de haut en bas.
@@ -204,6 +207,7 @@ Enemy Color	Couleur sur un ennemi
 English	English
 Equip someone else's skin, on your screen only. They must be on the same server.	Porte le skin de quelqu'un d'autre, sur ton écran seulement. Il faut être sur le même serveur.
 Escape: no key	Échap : aucune touche
+Even during the day.	Même en plein jour.
 Experience	Expérience
 Eye Line	Ligne des yeux
 F1, but the mods stay.	Comme F1, mais les mods restent.
@@ -230,6 +234,8 @@ Gap	Écart
 Glow	Lueur
 Glow Amount	Force de la lueur
 Glow Color	Couleur de la lueur
+Glow Strength	Force de la lueur
+Glowing Knives	Couteaux lumineux
 Gold	Or
 Gray	Gris
 Green	Vert
@@ -270,6 +276,7 @@ How far the shadow will be.	Distance de l'ombre.
 How fast they turn while they fall.	Vitesse à laquelle ils tournent en tombant.
 How long you have been playing, and how many times you have clicked.	Depuis combien de temps tu joues, et combien de fois tu as cliqué.
 How many times more stars when you hit something.	Combien de fois plus d'étoiles quand tu touches quelque chose.
+How much darker the world is.	À quel point le monde est plus sombre.
 How much to Zoom each time you scroll.	De combien zoome un cran de la molette.
 How strong the effect is	La force de l'effet
 How wide the focused area is	La largeur de la zone nette
@@ -292,6 +299,7 @@ Keeps track of consecutive hits.	Compte tes coups à la suite.
 Key Spacing	Écart des touches
 Keybind	Touche
 Keys	Touches
+Knives	Couteaux
 LMB & RMB	Clic gauche et droit
 LMB Text	Texte du clic gauche
 Language	Langue
@@ -392,6 +400,7 @@ Only render when elytra is equipped	Seulement avec des élytres
 Only render when holding bow or crossbow	Seulement avec un arc ou une arbalète en main
 Only render when holding totem.	Seulement avec un totem en main.
 Only show while breaking	Seulement en cassant un bloc
+Only the Glow Color	Couteau tout en couleur
 Only with armor	Seulement avec une armure
 Opacity	Opacité
 Open Menu Bind	Touche du menu
@@ -436,6 +445,8 @@ Primary 1	Principale 1
 Primary 2	Principale 2
 Primary 3	Principale 3
 Progress Bar	Barre de progression
+Pulse	Pulsation
+Purple Sky	Ciel violet
 Puts it back where the game wants it.	Le remet là où le jeu le place.
 Quickly look behind you.	Regarde vite derrière toi.
 RMB Text	Texte du clic droit
@@ -559,6 +570,7 @@ Shows your own hitbox when in third person	Ta propre hitbox en 3ème personne
 Shows your pitch.	Montre l'angle de ton regard.
 Shows your player on the screen.	Affiche ton joueur à l'écran.
 Size of the knife: {} %	Taille du couteau : {} %
+Sky Color	Couleur du ciel
 Slow Pictures	Images lentes
 Smooth Cinema-like Camera Movement	Une caméra douce, comme au cinéma
 Smooth Rotations	Rotations douces
@@ -577,6 +589,7 @@ Spoof FPS	Faux FPS
 Spoof Ping	Faux ping
 Spoofer	Multiplicateur
 Stacks duplicate messages in chat.	Regroupe les messages identiques du chat.
+Stars	Étoiles
 Start Again	Recommencer
 Start or Stop	Lancer ou arrêter
 Start the Test	Lancer le test
@@ -611,12 +624,15 @@ The game draws fewer pictures while you are in another window: your PC stays coo
 The health at which the overlay will be shown	L'effet apparaît sous cette vie
 The hour, from 0 to 24.	L'heure, de 0 à 24.
 The item turns without moving away.	L'objet tourne sans s'éloigner.
+The knives of the cosmetics light up the dark.	Les couteaux des cosmétiques brillent dans le noir.
 The language of this menu.	La langue de ce menu.
 The letters of your own keyboard, such as ZQSD.	Les lettres de ton clavier, comme ZQSD.
+The light comes and goes slowly.	La lumière va et vient doucement.
 The maximum overlay opacity	L'opacité maximale de l'effet
 The sword goes up when you hold the right button, as in the old versions, and you can still see your hits (visual only)	L'épée se lève quand tu gardes le clic droit, comme dans les anciennes versions, et tu vois toujours tes coups (visuel seulement)
 The text to send.	Le texte à envoyer.
 The time of a picture that fills it, in milliseconds.	Le temps d'image qui le remplit, en millisecondes.
+The whole knife has this color, instead of the ones of its skin.	Tout le couteau prend cette couleur, à la place de celles de son skin.
 Theres only one way to find out.	Il n'y a qu'un moyen de savoir.
 Thickness	Épaisseur
 Thickness of the outline	Épaisseur du contour
@@ -671,6 +687,7 @@ White	Blanc
 Width	Largeur
 Without a key, it is always there.	Sans touche, il est toujours là.
 Without one, the key of the game is used.	Sans touche, celle du jeu est utilisée.
+World	Monde
 World Name	Nom du monde
 Write here...	Écris ici...
 Write | to go to the next line.	Écris | pour aller à la ligne.

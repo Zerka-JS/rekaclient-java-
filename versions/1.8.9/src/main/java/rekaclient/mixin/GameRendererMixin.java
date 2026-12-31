@@ -93,6 +93,7 @@ abstract class GameRendererMixin {
     private void reka$light(CallbackInfo info) {
         float share = Reka.mods.fullbright.share();
         for (int i = 0; share > 0 && i < field_0_4244.length; i++) field_0_4244[i] = Colors.mix(field_0_4244[i], -1, share);
+        if (Reka.mods.mood.isDark()) for (int i = 0; i < field_0_4244.length; i++) field_0_4244[i] = Reka.mods.mood.light(field_0_4244[i]);
     }
 
     @Inject(method = "method_0_3374", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/GlStateManager;method_4449(FFFF)V"))

@@ -31,6 +31,7 @@ public final class Mods {
     public final Camera.CalmBobbing calmBobbing;
     public final Camera.CalmHurt calmHurt;
     public final Scenery.Fullbright fullbright;
+    public final Mood mood;
     public final Scenery.Time time;
     public final Scenery.Weather weather;
     public final Scenery.Tint fog, hurt, glint;
@@ -131,6 +132,7 @@ public final class Mods {
         sensitivity = add(new Camera.Sensitivity());
 
         // The world
+        mood = add(new Mood());
         fullbright = add(new Scenery.Fullbright());
         time = add(new Scenery.Time());
         weather = add(new Scenery.Weather());

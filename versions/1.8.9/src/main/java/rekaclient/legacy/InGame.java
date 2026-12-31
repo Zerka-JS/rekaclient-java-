@@ -40,6 +40,7 @@ public final class InGame {
         game.readFrame(ticks);
         if (game.isInWorld) Reka.frame();
         else Filters.forget();
+        Glow.begin(game.isInWorld);
         FirstPerson.update(MINECRAFT.player, ticks, MINECRAFT.isPaused());
     }
 
@@ -94,6 +95,7 @@ public final class InGame {
             shapes.finish();
             Gl.end();
         }
+        Glow.draw();
         Filters.afterWorld(projection);
     }
 

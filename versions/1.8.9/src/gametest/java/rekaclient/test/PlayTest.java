@@ -96,6 +96,7 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         if (scenes.contains("looks")) looks();
         if (scenes.contains("parts")) parts();
         if (scenes.contains("play")) keys();
+        if (scenes.contains("mood")) mood();
     }
 
     // ---------- What a player does
@@ -507,6 +508,67 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         });
     }
     private static void show(String name) throws Exception { show(name, "", () -> {}, () -> {}); }
+
+    /** The dark game with its purple sky, from everywhere. */
+    private void mood() throws Exception {
+        command("gamerule doMobSpawning false");
+        command("tp @p ~ ~ ~ 0 0");
+        command("fill ~-6 ~ ~12 ~-2 ~5 ~12 minecraft:planks");
+        command("setblock ~2 ~ ~4 minecraft:torch");
+        command("summon Cow ~2 ~ ~6 {NoAI:1b}");
+        give("minecraft:diamond_sword");
+        wear(Slot.KNIFE, "karambit");
+        ticks(80);
+        picture("mood-before");
+        on(() -> mod("Purple Night").turn(true));
+        for (int i = 0; i < 4; i++) {
+            ticks(4);
+            picture("mood-comes-" + i);
+        }
+        ticks(20);
+        picture("mood");
+        tool("click", "1");
+        ticks(3);
+        picture("mood-slash");
+        wear(Slot.KNIFE, "butterfly");
+        ticks(5);
+        picture("mood-out");
+        command("enchant @p 16 1");
+        ticks(60);
+        picture("mood-enchanted");
+        look(1);
+        ticks(5);
+        picture("mood-back");
+        look(2);
+        ticks(5);
+        picture("mood-front");
+        look(0);
+        command("tp @p ~ ~ ~ 0 -35");
+        ticks(5);
+        picture("mood-sky");
+        command("time set 13000");
+        command("tp @p ~ ~ ~ 90 -5");
+        ticks(40);
+        picture("mood-sunset");
+        command("time set 18000");
+        ticks(10);
+        picture("mood-night");
+        command("time set 6000");
+        press("e");
+        pause(1500);
+        picture("mood-inventory");
+        press("Escape");
+        on(() -> {
+            for (String name : Arrays.asList("Motion Blur", "Depth Of Field", "Saturation")) mod(name).turn(true);
+        });
+        ticks(20);
+        picture("mood-filters");
+        on(() -> {
+            for (String name : Arrays.asList("Motion Blur", "Depth Of Field", "Saturation", "Purple Night")) mod(name).turn(false);
+        });
+        ticks(30);
+        picture("mood-after");
+    }
 
     /** The mods that change the world. */
     private void looks() throws Exception {

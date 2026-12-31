@@ -1,6 +1,7 @@
 package rekaclient.fabric;
 
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,6 +17,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.joml.Vector3f;
+import rekaclient.Reka;
+import rekaclient.cosmetics.Image;
 import rekaclient.cosmetics.Painter;
 import rekaclient.cosmetics.Texture;
 
@@ -24,14 +27,31 @@ final class Brush implements Painter {
     private static final int FULL_LIGHT = 0xf000f0;
 
     // The entities of the game have shadows that depend on the order of the corners. Ours only depend on the side that a face looks at.
-    private static final Function<Identifier, RenderType> SHADED = type("shaded", EntityRenderPipelineVariant.Lighting.DEFAULT, false);
-    private static final Function<Identifier, RenderType> FLAT = type("flat", EntityRenderPipelineVariant.Lighting.NONE, false);
-    private static final Function<Identifier, RenderType> ENCHANTED = type("enchanted", EntityRenderPipelineVariant.Lighting.NONE, true);
+    private static final Function<Identifier, RenderType> SHADED = type("shaded", EntityRenderPipelineVariant.Lighting.DEFAULT, false, false);
+    private static final Function<Identifier, RenderType> FLAT = type("flat", EntityRenderPipelineVariant.Lighting.NONE, false, false);
+    private static final Function<Identifier, RenderType> ENCHANTED = type("enchanted", EntityRenderPipelineVariant.Lighting.NONE, true, false);
+    // The darkness of the world does not reach these ones
+    private static final Function<Identifier, RenderType> BRIGHT = type("bright", EntityRenderPipelineVariant.Lighting.NONE, false, true);
+    private static final Function<Identifier, RenderType> BRIGHT_ENCHANTED = type("bright_enchanted", EntityRenderPipelineVariant.Lighting.NONE, true, true);
+    /** Only its color, for the light around the knives, which are there already. */
+    private static final Function<Identifier, RenderType> PLAIN = type("plain", new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 1, 4), EntityRenderPipelineVariant.Lighting.NONE, false, true);
+    private static final Texture WHITE = new Texture(white(), false);
 
-    private static Function<Identifier, RenderType> type(String name, EntityRenderPipelineVariant.Lighting lighting, boolean hasGlint) {
-        var variant = new EntityRenderPipelineVariant("rekaclient_" + name, ColorTargetState.DEFAULT, DepthStencilState.DEFAULT, lighting, false, true, true, false, hasGlint, false, false, false, false);
+    private static Image white() {
+        Image white = new Image(1, 1);
+        white.pixels[0] = -1;
+        return white;
+    }
+
+    private static Function<Identifier, RenderType> type(String name, EntityRenderPipelineVariant.Lighting lighting, boolean hasGlint, boolean isBright) {
+        return type(name, DepthStencilState.DEFAULT, lighting, hasGlint, isBright);
+    }
+
+    private static Function<Identifier, RenderType> type(String name, DepthStencilState depth, EntityRenderPipelineVariant.Lighting lighting, boolean hasGlint, boolean isBright) {
+        var variant = new EntityRenderPipelineVariant("rekaclient_" + name, ColorTargetState.DEFAULT, depth, lighting, false, true, true, false, hasGlint, isBright, false, false, false);
         return Util.memoize(texture -> {
-            var setup = RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(variant, null))).withTexture("Sampler0", texture).useLightmap().useOverlay();
+            var setup = RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(variant, null))).withTexture("Sampler0", texture).useOverlay();
+            if (!isBright) setup.useLightmap();
             if (hasGlint) setup.withTexture("GlintSampler", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM).setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING);
             return RenderType.create("rekaclient_" + name, setup.createRenderSetup());
         });
@@ -61,20 +81,25 @@ final class Brush implements Painter {
     @Override public void draw(Texture texture, boolean glows, boolean canGlint, Shape shape) {
         boolean isSkin = texture == Texture.SKIN;
         Identifier picture = isSkin ? skin : Pictures.ALL.get(texture).id();
-        int shown = glows ? FULL_LIGHT : light;
-        var type = isEnchanted && canGlint ? ENCHANTED : glows || isKnife && !isSkin ? FLAT : SHADED;
+        boolean shines = isKnife && !isSkin && Reka.mods.mood.glow() > 0, isBright = glows || shines, hasGlint = isEnchanted && canGlint;
+        int shown = isBright ? FULL_LIGHT : light;
+        var type = isBright ? hasGlint ? BRIGHT_ENCHANTED : BRIGHT : hasGlint ? ENCHANTED : isKnife && !isSkin ? FLAT : SHADED;
         place.pushPose();
         place.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        out.submitCustomGeometry(place, type.apply(picture), (pose, corners) -> emit(shape, pose, corners, shown));
+        out.submitCustomGeometry(place, type.apply(picture), (pose, corners) -> emit(shape, pose, corners, -1, shown));
+        if (shines) {
+            int color = Reka.mods.mood.glowColor();
+            Glow.add(place, PLAIN.apply(Pictures.ALL.get(WHITE).id()), (pose, corners) -> emit(shape, pose, corners, color, FULL_LIGHT));
+        }
         place.popPose();
     }
 
-    private static void emit(Shape shape, PoseStack.Pose pose, VertexConsumer corners, int light) {
+    private static void emit(Shape shape, PoseStack.Pose pose, VertexConsumer corners, int color, int light) {
         Vector3f at = new Vector3f(), side = new Vector3f();
         shape.emit((x, y, z, u, v, nx, ny, nz) -> {
             pose.pose().transformPosition(x, y, z, at);
             pose.transformNormal(nx, ny, nz, side);
-            corners.addVertex(at.x, at.y, at.z, -1, u, v, OverlayTexture.NO_OVERLAY, light, side.x, side.y, side.z);
+            corners.addVertex(at.x, at.y, at.z, color, u, v, OverlayTexture.NO_OVERLAY, light, side.x, side.y, side.z);
         });
     }
 }

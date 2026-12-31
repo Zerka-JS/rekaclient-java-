@@ -8,6 +8,7 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
+import rekaclient.Reka;
 import rekaclient.cosmetics.Colors;
 import rekaclient.cosmetics.Painter;
 import rekaclient.cosmetics.Texture;
@@ -55,11 +56,13 @@ final class Brush implements Painter {
             GL11.glEnable(GL11.GL_LIGHTING);
             GL11.glEnable(GL11.GL_NORMALIZE);
         }
-        if (glows) GL13.glMultiTexCoord2f(GL13.GL_TEXTURE1, 240, 240);
+        boolean shines = isKnife && !isSkin && Reka.mods.mood.glow() > 0;
+        if (glows || shines) Gl.setLightPicture(false); // The darkness of the world does not reach it
         GL11.glColor4f(1, 1, 1, 1);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, picture);
         send(shape);
         if (glint != 0) shine(shape, glint);
+        if (shines) Glow.add(shape);
         GL11.glPopMatrix();
         Gl.end();
     }
@@ -67,7 +70,7 @@ final class Brush implements Painter {
     /** The game keeps ((int) side * 127) & 255, where any side that is not straight becomes 0. As 127 * 127 & 255 is 1, this gives it the right byte. */
     private static float side(float side) { return Math.round(side * 127) * 127; }
 
-    private static void send(Shape shape) {
+    static void send(Shape shape) {
         BufferBuilder out = Tessellator.getInstance().getBuffer();
         out.begin(GL11.GL_QUADS, VertexFormats.POSITION_UV_NORMAL);
         shape.emit((x, y, z, u, v, normalX, normalY, normalZ) -> out.vertex(x, y, z).texture(u, v).normal(side(normalX), side(normalY), side(normalZ)).next());

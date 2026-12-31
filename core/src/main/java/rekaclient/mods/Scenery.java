@@ -381,6 +381,9 @@ public final class Scenery {
 
     // ---------- After the picture is drawn
 
+    /** How far the light of the knives goes, in parts of the height of the screen. */
+    public static final float THIN_GLOW = 0.011f, WIDE_GLOW = 0.045f;
+
     public static final class Blur extends Module {
         private final Option.Slider intensity;
 
