@@ -72,7 +72,7 @@ jobs:
           mkdir "$env:TEMP/game" | Out-Null
           g++ -static -municode -mwindows ../launcher/test/Game.cpp -o "$env:TEMP/game/javaw.exe"
       - name: Click on Play
-        shell: pwsh
+        shell: powershell
         run: ./launcher/test/run.ps1 (Resolve-Path files/RekaclientJava.exe)
 
   # The launcher finds this release and offers the update: see launcher/Updater.hpp
