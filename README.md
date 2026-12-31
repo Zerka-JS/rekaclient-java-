@@ -45,6 +45,16 @@ cmake -S launcher -B launcher/build --toolchain mingw.cmake
 cmake --build launcher/build    # launcher/build/RekaclientJava.exe
 ```
 
+### Lancer le jeu sans le launcher de Minecraft
+
+Le lanceur sait le faire : il connecte le compte Microsoft du joueur dans son navigateur, télécharge les fichiers du jeu chez Mojang, puis démarre le jeu. Mojang doit d'abord autoriser chaque lanceur, donc cette partie dort tant qu'il n'a pas de numéro d'application :
+
+1. Sur https://entra.microsoft.com, inscrire une application pour les « comptes Microsoft personnels uniquement », avec l'adresse de redirection `http://localhost` (client public, mobile et bureau).
+2. Demander l'autorisation de Mojang avec le formulaire https://aka.ms/mce-reviewappid.
+3. Une fois l'autorisation reçue, écrire l'« ID d'application (client) » dans `CLIENT_MICROSOFT_ID`, dans `launcher/CMakeLists.txt`. Ce n'est pas un secret.
+
+Si Mojang refuse la connexion, le lanceur ouvre le launcher de Minecraft, comme avant.
+
 Il reprend l'interface et les cosmétiques de la version Bedrock, que CMake télécharge depuis [son dépôt](https://github.com/1337133713377/RekaClient). Pour qu'il propose une mise à jour aux joueurs : change `version` dans `gradle.properties` et dans `launcher/CMakeLists.txt`, pousse, puis **Actions** → **Build** → **Run workflow** en cochant la case. GitHub publie alors la *release* que le lanceur cherche.
 
 `gradle :versions:26.4.1:runClientGameTest` joue tout seul au vrai jeu et prend des images dans `versions/26.4.1/build/run/gametest/screenshots`. `gradle :versions:1.8.9:runGametest` fait pareil pour la 1.8.9, sur Linux, avec `xdotool` et Java 8 (`-Prekaclient.java8=/chemin/bin/java`).

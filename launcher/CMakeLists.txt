@@ -6,6 +6,10 @@ project(RekaclientJava VERSION 2.1.0 LANGUAGES C CXX RC)
 # Where the players find the source code of this version, as the license requires. The new versions are its releases.
 set(CLIENT_SOURCE_URL "https://github.com/Zerka-JS/rekaclient-java-")
 
+# The number of our application at Microsoft, once Mojang has approved it: the players then sign in with it, and this launcher starts the game
+# itself. Without a number, the launcher of Minecraft does it. It is not a secret.
+set(CLIENT_MICROSOFT_ID "" CACHE STRING "Application (client) ID")
+
 if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif ()
@@ -75,5 +79,5 @@ set_target_properties(launcher PROPERTIES OUTPUT_NAME RekaclientJava)
 target_include_directories(launcher PRIVATE "${CMAKE_SOURCE_DIR}" "${CMAKE_BINARY_DIR}")
 target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A000006)
 target_compile_options(launcher PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wno-missing-field-initializers -Wno-cast-function-type>)
-target_link_libraries(launcher PRIVATE Cosmetics bcrypt comctl32 comdlg32 dwmapi gdi32 gdiplus ole32 shell32 user32 uuid winhttp)
+target_link_libraries(launcher PRIVATE Cosmetics bcrypt comctl32 crypt32 comdlg32 dwmapi gdi32 gdiplus ole32 shell32 user32 uuid winhttp ws2_32)
 target_link_options(launcher PRIVATE -static -municode -s) # Nothing else to install

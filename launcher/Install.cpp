@@ -10,6 +10,7 @@
 
 #include "Files.hpp"
 #include "Game.hpp"
+#include "Web.hpp"
 
 namespace {
     using Json = nlohmann::ordered_json; // Keeps the order of the file
@@ -24,17 +25,6 @@ namespace {
         std::error_code error;
         if (std::filesystem::file_size(file, error) == content.size() && !error && Files::read(file) == content) return;
         Files::write(file, content);
-    }
-
-    std::string base64(const std::string_view bytes) {
-        constexpr std::string_view letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        std::string text;
-        for (size_t i = 0; i < bytes.size(); i += 3) {
-            const auto byte = [&](const size_t at) { return at < bytes.size() ? static_cast<unsigned char>(bytes[at]) : 0u; };
-            const unsigned group = byte(i) << 16 | byte(i + 1) << 8 | byte(i + 2);
-            for (size_t part = 0; part < 4; part++) text += i + part > bytes.size() ? '=' : letters[group >> (18 - 6 * part) & 63];
-        }
-        return text;
     }
 
     /// The launcher of Minecraft does not start the versions before 1.13 with "arguments": for them, the options are in the profile.
@@ -55,12 +45,18 @@ namespace {
     void setOptions(Json& profile, const std::string& name) {
         const std::string known = profile.contains("javaArgs") && profile["javaArgs"].is_string() ? profile["javaArgs"].get<std::string>() : "";
         if (known.contains("-Dfabric.modsFolder=")) return;
-        profile["javaArgs"] = (known.empty() ? "-Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M" : known)
+        profile["javaArgs"] = (known.empty() ? std::string(Install::usualJavaOptions) : known)
             + " -Dfabric.modsFolder=rekaclient/" + name + "/mods";
     }
 }
 
 bool Install::Version::isReady() const { return !Files::resource(client).empty() && !Files::resource(description).empty(); }
+
+std::filesystem::path Install::putClient(const Version& version) {
+    const std::filesystem::path mods = Files::gameFolder() / L"rekaclient" / version.name / L"mods"; // The mods of the other versions would stop the game
+    put(mods / L"rekaclient.jar", Files::resource(version.client));
+    return mods;
+}
 
 Install::Result Install::install(const Version& version) {
     const std::filesystem::path game = Files::gameFolder();
@@ -70,10 +66,8 @@ Install::Result Install::install(const Version& version) {
 
     const std::wstring wideName = version.name;
     const std::string name(wideName.begin(), wideName.end()), id = "rekaclient-" + name;
-    const std::filesystem::path mods = game / L"rekaclient" / wideName / L"mods"; // The mods of the other versions would stop the game
-    put(mods / L"rekaclient.jar", Files::resource(version.client));
     const Json description = Json::parse(Files::resource(version.description));
-    put(game / L"versions" / id / (id + ".json"), describe(description, id, mods));
+    put(game / L"versions" / id / (id + ".json"), describe(description, id, putClient(version)));
 
     const bool isOpen = Game::isLauncherOpen(); // It would write its own list over ours
     bool isThere = false;
@@ -89,7 +83,7 @@ Install::Result Install::install(const Version& version) {
 
         const std::string now = std::format("{:%FT%T}Z", std::chrono::floor<std::chrono::milliseconds>(std::chrono::system_clock::now()));
         auto& profile = profiles[id]; // What the player changed there stays
-        if (profile.is_null()) profile = {{"created", now}, {"icon", "data:image/png;base64," + base64(Files::resource(IDR_ICON))}, {"name", "RekaClient " + name}, {"type", "custom"}};
+        if (profile.is_null()) profile = {{"created", now}, {"icon", "data:image/png;base64," + Web::base64(Files::resource(IDR_ICON))}, {"name", "RekaClient " + name}, {"type", "custom"}};
         if (!hasArguments(description)) setOptions(profile, name);
         profile["lastVersionId"] = id;
         profile["lastUsed"] = now; // The launcher shows the last one first

@@ -4,18 +4,16 @@
 #include <array>
 #include <charconv>
 #include <format>
-#include <memory>
 #include <string_view>
 #include <system_error>
 
 #include <windows.h>
-#include <bcrypt.h>
-#include <winhttp.h>
 
 #include <json/json.hpp>
 
 #include "Files.hpp"
 #include "Version.hpp"
+#include "Web.hpp"
 
 namespace {
     constexpr std::string_view pageAddress = CLIENT_SOURCE_URL; // See Version.hpp.in
@@ -43,64 +41,6 @@ namespace {
             text.remove_prefix(1);
         }
         return text.empty() ? std::optional(version) : std::nullopt;
-    }
-
-    // ---- Internet
-
-    struct HandleCloser {
-        using pointer = HINTERNET;
-        void operator()(const HINTERNET handle) const { WinHttpCloseHandle(handle); }
-    };
-    using Handle = std::unique_ptr<void, HandleCloser>;
-
-    /// Only secure addresses. Windows refuses the redirections that would leave them.
-    std::string download(const std::string& address, const size_t largest, const std::function<void(size_t received)>& progress = {}) {
-        const std::wstring wide(address.begin(), address.end()); // Checked before: only plain letters
-        URL_COMPONENTS parts{.dwStructSize = sizeof(parts)};
-        parts.dwHostNameLength = parts.dwUrlPathLength = parts.dwExtraInfoLength = static_cast<DWORD>(-1);
-        if (!WinHttpCrackUrl(wide.c_str(), 0, 0, &parts)) throw lastError("WinHttpCrackUrl");
-        if (parts.nScheme != INTERNET_SCHEME_HTTPS) throw std::runtime_error("Not a secure address: " + address);
-        const std::wstring host(parts.lpszHostName, parts.dwHostNameLength);
-        const std::wstring path = std::wstring(parts.lpszUrlPath, parts.dwUrlPathLength) + std::wstring(parts.lpszExtraInfo, parts.dwExtraInfoLength);
-
-        const Handle session(WinHttpOpen(L"RekaclientJava/" CLIENT_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0));
-        if (!session) throw lastError("WinHttpOpen");
-        WinHttpSetTimeouts(session.get(), 10'000, 10'000, 15'000, 30'000);
-        const Handle connection(WinHttpConnect(session.get(), host.c_str(), parts.nPort, 0));
-        if (!connection) throw lastError("WinHttpConnect");
-        const Handle request(WinHttpOpenRequest(connection.get(), L"GET", path.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE));
-        if (!request) throw lastError("WinHttpOpenRequest");
-        if (!WinHttpSendRequest(request.get(), WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0)) throw lastError("WinHttpSendRequest");
-        if (!WinHttpReceiveResponse(request.get(), nullptr)) throw lastError("WinHttpReceiveResponse");
-
-        DWORD status = 0;
-        DWORD size = sizeof(status);
-        if (!WinHttpQueryHeaders(request.get(), WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX))
-            throw lastError("WinHttpQueryHeaders");
-        if (status != HTTP_STATUS_OK) throw std::runtime_error(std::format("{} answered {}", address, status));
-
-        std::string content;
-        std::string block(64 * 1024, '\0');
-        while (true) {
-            DWORD received = 0;
-            if (!WinHttpReadData(request.get(), block.data(), static_cast<DWORD>(block.size()), &received)) throw lastError("WinHttpReadData");
-            if (received == 0) return content;
-            if (content.size() + received > largest) throw std::runtime_error("Too large: " + address);
-            content.append(block, 0, received);
-            if (progress) progress(content.size());
-        }
-    }
-
-    const auto sha256Algorithm = reinterpret_cast<BCRYPT_ALG_HANDLE>(0x41); // BCRYPT_SHA256_ALG_HANDLE, which MinGW does not know
-
-    std::string sha256(const std::string& content) {
-        std::array<UCHAR, 32> digest{};
-        const NTSTATUS result = BCryptHash(sha256Algorithm, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(content.data())),
-                                           static_cast<ULONG>(content.size()), digest.data(), static_cast<ULONG>(digest.size()));
-        if (result != 0) throw std::runtime_error("BCryptHash");
-        std::string text;
-        for (const UCHAR byte : digest) text += std::format("{:02x}", byte);
-        return text;
     }
 
     bool isHexadecimal(const std::string_view text) { return text.size() == 64 && text.find_first_not_of("0123456789abcdef") == std::string_view::npos; }
@@ -142,7 +82,7 @@ std::optional<Updater::Release> Updater::findNewer() {
     const std::string project(pageAddress.substr(website.size()));
 
     // "The latest release" of GitHub leaves out the beta versions: the whole list is needed
-    const auto list = nlohmann::json::parse(download("https://api.github.com/repos/" + project + "/releases?per_page=20", largestList));
+    const auto list = nlohmann::json::parse(Web::download("https://api.github.com/repos/" + project + "/releases?per_page=20", largestList));
 
     std::optional<Release> newest;
     Version newestVersion = parseVersion(CLIENT_VERSION).value_or(Version{});
@@ -170,11 +110,11 @@ std::optional<Updater::Release> Updater::findNewer() {
 
 void Updater::install(const Release& release, const std::function<void(int percent)>& progress) {
     int shown = -1;
-    const std::string program = download(release.address, largestProgram, [&](const size_t received) {
+    const std::string program = Web::download(release.address, largestProgram, [&](const size_t received) {
         const int percent = static_cast<int>(std::min<uint64_t>(received * 100 / release.size, 100));
         if (percent != shown) progress(shown = percent);
     });
-    if (program.size() != release.size || sha256(program) != release.sha256) throw std::runtime_error("The file is damaged: " + release.address);
+    if (program.size() != release.size || Web::sha256(program) != release.sha256) throw std::runtime_error("The file is damaged: " + release.address);
 
     try {
         Files::write(nextProgram(), program);

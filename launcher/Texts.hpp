@@ -18,6 +18,23 @@ struct Texts {
     const wchar_t* cannotStart;
     const wchar_t* failed;
 
+    const wchar_t* cancel;
+    const wchar_t* signingIn;
+    const wchar_t* inBrowser;
+    const wchar_t* downloadingGame; ///< Followed by a percentage
+    const wchar_t* starting;
+    const wchar_t* gameStopped;
+    const wchar_t* offline;
+    const wchar_t* noGame;
+    const wchar_t* noXbox;
+    const wchar_t* child;
+    const wchar_t* signInFailed;
+    const wchar_t* browserDone;     ///< In the browser, like the next one
+    const wchar_t* browserRefused;
+    const wchar_t* accountTitle;
+    const wchar_t* accountNone;
+    const wchar_t* accountKnown;    ///< Followed by the name of the player
+
     const wchar_t* lightTitle;
     const wchar_t* lightOff;
     const wchar_t* lightOn;

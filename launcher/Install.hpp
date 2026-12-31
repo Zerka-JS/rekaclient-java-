@@ -1,6 +1,8 @@
 #pragma once
 
 #include <array>
+#include <filesystem>
+#include <string_view>
 
 #include "Resources.hpp"
 
@@ -12,6 +14,12 @@ namespace Install {
         [[nodiscard]] bool isReady() const; ///< This program contains it
     };
     constexpr std::array versions{Version{L"26.4.1", IDR_CLIENT_26_4_1, IDR_DESCRIPTION_26_4_1}, Version{L"1.8.9", IDR_CLIENT_1_8_9, IDR_DESCRIPTION_1_8_9}};
+
+    /// The ones of the launcher of Minecraft, for the versions that do not come with their own.
+    constexpr std::string_view usualJavaOptions = "-Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M";
+
+    /// Puts the client in a folder of mods that is only for this version, and returns the folder. Throws when it fails.
+    std::filesystem::path putClient(const Version& version);
 
     enum class Result {
         Ready,        ///< And first in the list

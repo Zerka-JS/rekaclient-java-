@@ -30,6 +30,8 @@
 #include <cosmetics/Preview.hpp>
 #include <cosmetics/Scenery.hpp>
 
+#include "Account.hpp"
+#include "Direct.hpp"
 #include "Drawing.hpp"
 #include "Files.hpp"
 #include "Game.hpp"
@@ -40,6 +42,7 @@
 #include "Updater.hpp"
 #include "Version.hpp"
 #include "Wardrobe.hpp"
+#include "Web.hpp"
 
 using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
@@ -53,6 +56,7 @@ namespace {
     constexpr const wchar_t* gridClass = L"RekaclientJavaGrid";
     constexpr const wchar_t* instanceName = L"Rekaclient-Java-Launcher";
     constexpr UINT messagePrepared = WM_APP + 1;       ///< A Prepared in wParam: the launcher of Minecraft can be used, or not
+    constexpr UINT messageStep = WM_APP + 2;           ///< A Step in wParam, and a percentage in lParam
     constexpr UINT messageSearchDone = WM_APP + 3;     ///< A Search in wParam, and maybe an Updater::Release in lParam, for the window to delete
     constexpr UINT messageUpdateProgress = WM_APP + 4; ///< From 0 to 100 (wParam)
     constexpr UINT messageUpdateDone = WM_APP + 5;     ///< An UpdateResult in wParam
@@ -75,7 +79,7 @@ namespace {
         PreviewBox, HintLabel, Grid, RandomButton, ClearButton, EveryoneBox, HoldBox, InspectBox, InspectKey, SizeSlider, FovSlider,
         HomePreview, HomeRandom, HomeOutfits,
         MegaBox, LightBox, DistanceSlider, ParticlesBox, CardLink, MeasureLabel, TitleScreenBox, UpdatesBox, SearchLink, FolderLink, SourceLink, UpdateButton,
-        ThemeLink, SearchEdit, CopyButton, PasteButton, ForgetButton, OutfitLabel,
+        ThemeLink, AccountLink, SearchEdit, CopyButton, PasteButton, ForgetButton, OutfitLabel,
         FirstVersion = 190, ///< The versions of Minecraft: see Install::versions
         FirstOutfit = 200,  ///< The four cards of the first page
         FirstCategory = 220,
@@ -86,6 +90,10 @@ namespace {
 
     /// The kinds that the first page shows.
     constexpr std::array outfitSlots{Slot::Knife, Slot::Wings, Slot::Orbit, Slot::Hat};
+
+    /// There is one more line in the settings when this program signs the player in.
+    constexpr int settingsStep = CLIENT_MICROSOFT_ID[0] ? 68 : 80, settingsHeight = CLIENT_MICROSOFT_ID[0] ? 60 : 70;
+    constexpr int settingsLine(const int line) { return 90 + line * settingsStep; }
 
     struct Place {
         Control id;
@@ -108,9 +116,10 @@ namespace {
         Place{MegaBox, Page::Performance, 100, 90, 836, 70}, Place{LightBox, Page::Performance, 100, 178, 836, 70},
         Place{DistanceSlider, Page::Performance, 100, 256, 836, 58}, Place{ParticlesBox, Page::Performance, 100, 322, 836, 70},
         Place{CardLink, Page::Performance, 100, 400, 836, 70}, Place{MeasureLabel, Page::Performance, 100, 482, 836, 44},
-        Place{TitleScreenBox, Page::Settings, 100, 90, 836, 70}, Place{UpdatesBox, Page::Settings, 100, 170, 836, 70},
-        Place{SearchLink, Page::Settings, 100, 250, 836, 70}, Place{FolderLink, Page::Settings, 100, 330, 836, 70},
-        Place{SourceLink, Page::Settings, 100, 490, 836, 70}, Place{ThemeLink, Page::Settings, 100, 410, 836, 70},
+        Place{TitleScreenBox, Page::Settings, 100, settingsLine(0), 836, settingsHeight}, Place{UpdatesBox, Page::Settings, 100, settingsLine(1), 836, settingsHeight},
+        Place{SearchLink, Page::Settings, 100, settingsLine(2), 836, settingsHeight}, Place{FolderLink, Page::Settings, 100, settingsLine(3), 836, settingsHeight},
+        Place{ThemeLink, Page::Settings, 100, settingsLine(4), 836, settingsHeight}, Place{SourceLink, Page::Settings, 100, settingsLine(5), 836, settingsHeight},
+        Place{AccountLink, Page::Settings, 100, settingsLine(6), 836, CLIENT_MICROSOFT_ID[0] ? settingsHeight : 0},
     };
 
     struct ReadyOutfit {
@@ -169,11 +178,15 @@ namespace {
 
     // ---- What the game does
 
-    enum class Prepared { Ready, LauncherOpen, NeverOpened, NoLauncher, Failed };
+    enum class Prepared { Ready, LauncherOpen, NeverOpened, NoLauncher, Failed, Started, Cancelled, Stopped, Offline, NoGame, NoXbox, Child, NotApproved, SignInFailed };
+    enum class Step { Installing, SigningIn, InBrowser, Downloading, Starting }; ///< The first one is with the launcher of Minecraft, the others without
 
     size_t version = 0;                      ///< In Install::versions
     std::jthread worker;
-    bool preparing = false;                  ///< The client is being installed, and the launcher of Minecraft opened
+    bool preparing = false;                  ///< The client is being installed, and the launcher of Minecraft opened, or the game itself
+    Step step = Step::Installing;
+    int stepPercent = 0;
+    std::wstring accountName;                ///< Empty when nobody is signed in
     std::optional<Clock::time_point> openedLauncher; ///< The player still has to press the button there
     std::filesystem::file_time_type knownChoice; ///< Of the file with the cosmetics: another time means that the game changed it
     const wchar_t* problem = nullptr;        ///< Shown until something changes
@@ -243,6 +256,68 @@ namespace {
         PostMessageW(window, messagePrepared, static_cast<WPARAM>(result), 0);
     }
 
+    /// The game itself, without the launcher of Minecraft.
+    Prepared startGame(const Install::Version& wanted, const std::stop_token& stop) {
+        const auto tell = [](const Step step, const int percent = 0) { PostMessageW(window, messageStep, static_cast<WPARAM>(step), percent); };
+        try {
+            tell(Step::SigningIn);
+            const Account::Player player = Account::signIn(stop, [&] { tell(Step::InBrowser); });
+            tell(Step::SigningIn);
+            const HANDLE game = Direct::start(wanted, player, stop, [&](const int percent) { tell(Step::Downloading, percent); });
+            tell(Step::Starting);
+            auto result = Prepared::Started;
+            for (int i = 0; i < 360 && !stop.stop_requested() && Game::getState() != Game::State::ClientInside; i++) { // Three minutes at most
+                if (WaitForSingleObject(game, 500) == WAIT_TIMEOUT) continue;
+                DWORD code = 0;
+                GetExitCodeProcess(game, &code);
+                writeError(L"Minecraft stopped with the code " + std::to_wstring(code));
+                result = Prepared::Stopped;
+                break;
+            }
+            CloseHandle(game);
+            return result;
+        } catch (const Direct::Cancelled&) {
+            return Prepared::Cancelled;
+        } catch (const Account::Refused& e) {
+            writeError(L"Account: " + toWide(e.what()));
+            switch (e.refusal) {
+                case Account::Refusal::Cancelled: return Prepared::Cancelled;
+                case Account::Refusal::NoGame: return Prepared::NoGame;
+                case Account::Refusal::NoXbox: return Prepared::NoXbox;
+                case Account::Refusal::Child: return Prepared::Child;
+                case Account::Refusal::NotApproved: return Prepared::NotApproved;
+                default: return Prepared::SignInFailed;
+            }
+        } catch (const Web::Unreachable& e) {
+            writeError(toWide(e.what()));
+            return Prepared::Offline;
+        } catch (const std::exception& e) {
+            writeError(toWide(e.what()));
+            return Prepared::Failed;
+        }
+    }
+
+    void start(const std::stop_token& stop, const Install::Version wanted) {
+        const Prepared result = startGame(wanted, stop);
+        if (result != Prepared::NotApproved) {
+            PostMessageW(window, messagePrepared, static_cast<WPARAM>(result), 0);
+            return;
+        }
+        PostMessageW(window, messageStep, static_cast<WPARAM>(Step::Installing), 0); // The launcher of Minecraft always works
+        prepare(wanted);
+    }
+
+    std::wstring describeStep() {
+        switch (step) {
+            case Step::SigningIn: return texts.signingIn;
+            case Step::InBrowser: return texts.inBrowser;
+            case Step::Downloading: return texts.downloadingGame + std::to_wstring(stepPercent) + L" %";
+            case Step::Starting: return texts.starting;
+            default: return texts.installing;
+        }
+    }
+    bool canCancel() { return preparing && step != Step::Installing && step != Step::Starting && !worker.get_stop_token().stop_requested(); }
+
     void showProblem(const wchar_t* text, const Game::State state) {
         openedLauncher.reset();
         problem = text;
@@ -264,12 +339,12 @@ namespace {
         if (problem && state != problemState) problem = nullptr;
         if (openedLauncher && (state == Game::State::ClientInside || now - *openedLauncher > 5min)) openedLauncher.reset();
 
-        const bool isInside = state == Game::State::ClientInside, canAct = !preparing && !isInside;
+        const bool isInside = state == Game::State::ClientInside, canAct = canCancel() || (!preparing && !isInside);
         std::wstring status = problem ? problem : isInside ? texts.inside : state == Game::State::OtherOpen ? texts.open : texts.closed;
-        if (preparing) status = texts.installing;
+        if (preparing) status = describeStep();
         else if (openedLauncher && !problem) status = texts.chooseBefore + std::wstring(Install::versions[version].name) + texts.chooseAfter;
         setText(control(StatusLabel), status);
-        setText(control(PlayButton), preparing ? texts.working : isInside ? texts.activated : texts.play);
+        setText(control(PlayButton), canCancel() ? texts.cancel : preparing ? texts.working : isInside ? texts.activated : texts.play);
         if ((IsWindowEnabled(control(PlayButton)) != FALSE) != canAct) {
             EnableWindow(control(PlayButton), canAct);
             redraw(PlayButton);
@@ -296,11 +371,36 @@ namespace {
     }
 
     void play() {
+        if (preparing) {
+            if (canCancel()) worker.request_stop();
+            return refresh();
+        }
         problem = nullptr;
         openedLauncher.reset();
         preparing = true;
-        worker = std::jthread(&prepare, Install::versions[version]);
+        step = Account::isAvailable() ? Step::SigningIn : Step::Installing;
+        if (Account::isAvailable()) worker = std::jthread(&start, Install::versions[version]);
+        else worker = std::jthread(&prepare, Install::versions[version]);
         refresh();
+    }
+
+    void showStep(const Step now, const int percent) {
+        // The player was in the browser
+        if (step == Step::InBrowser && now != step) SetForegroundWindow(window);
+        step = now;
+        stepPercent = percent;
+        refresh();
+    }
+
+    void showAccount() {
+        accountName = toWide(Account::savedName());
+        redraw(AccountLink);
+    }
+
+    void forgetAccount() {
+        if (preparing) return;
+        Account::forget();
+        showAccount();
     }
 
     void finishPreparing(const Prepared result) {
@@ -312,7 +412,17 @@ namespace {
             case Prepared::NeverOpened: showProblem(texts.neverOpened, state); break;
             case Prepared::NoLauncher: showProblem(texts.cannotStart, state); break;
             case Prepared::Failed: showProblem(texts.failed, state); break;
+            case Prepared::Started:
+            case Prepared::Cancelled: break;
+            case Prepared::Stopped: showProblem(texts.gameStopped, state); break;
+            case Prepared::Offline: showProblem(texts.offline, state); break;
+            case Prepared::NoGame: showProblem(texts.noGame, state); break;
+            case Prepared::NoXbox: showProblem(texts.noXbox, state); break;
+            case Prepared::Child: showProblem(texts.child, state); break;
+            case Prepared::NotApproved:
+            case Prepared::SignInFailed: showProblem(texts.signInFailed, state); break;
         }
+        if (Account::isAvailable()) showAccount();
         refresh();
     }
 
@@ -953,6 +1063,7 @@ namespace {
             case UpdatesBox: return Drawing::option(canvas, text, texts.updatesDetails, fonts, true, state, dpi);
             case SearchLink: return Drawing::option(canvas, text, describeSearch().c_str(), fonts, false, state, dpi);
             case ThemeLink: return Drawing::option(canvas, text, texts.themes[theme], fonts, false, state, dpi);
+            case AccountLink: return Drawing::option(canvas, text, accountName.empty() ? texts.accountNone : (texts.accountKnown + accountName).c_str(), fonts, false, state, dpi);
             case FolderLink: return Drawing::option(canvas, text, texts.folderDetails, fonts, false, state, dpi);
             case SourceLink: return Drawing::option(canvas, text, texts.sourceDetails, fonts, false, state, dpi);
             default: break;
@@ -1203,6 +1314,10 @@ namespace {
         create(L"BUTTON", texts.searchTitle, button, SearchLink);
         create(L"BUTTON", texts.folder, button, FolderLink);
         create(L"BUTTON", texts.themeTitle, button, ThemeLink);
+        if (Account::isAvailable()) {
+            create(L"BUTTON", texts.accountTitle, button, AccountLink);
+            showAccount();
+        }
         create(L"BUTTON", texts.source, button, SourceLink);
 
         showChoices();
@@ -1260,6 +1375,7 @@ namespace {
             case UpdateButton: return update();
             case SearchLink: return searchOrUpdate();
             case ThemeLink: return changeTheme();
+            case AccountLink: return forgetAccount();
             case FolderLink: return openFolder();
             case SourceLink: ShellExecuteW(window, L"open", sourceUrl, nullptr, nullptr, SW_SHOWNORMAL); return;
             default: break;
@@ -1377,6 +1493,10 @@ namespace {
 
             case messagePrepared:
                 finishPreparing(static_cast<Prepared>(wParam));
+                return 0;
+
+            case messageStep:
+                if (preparing) showStep(static_cast<Step>(wParam), static_cast<int>(lParam));
                 return 0;
 
             case messageSearchDone:
