@@ -68,7 +68,7 @@ public final class Preview {
             Matrix right = ArmMoves.onScreen(pose.right, true);
             preview.draw(mannequinArm(true), 0, right, null);
             preview.draw(mannequinArm(false), 0, ArmMoves.onScreen(pose.left, false), null);
-            preview.draw(model, 0, right.times(ArmMoves.of(knife.id).inFist(selection.knifeSize)), pose.joints);
+            preview.draw(model, 0, ArmMoves.of(knife.id).knifeOnScreen(pose, selection.knifeSize), pose.joints);
         } else {
             preview.draw(model, 0, Knives.onScreen(KnifeMoves.of(knife.id), selection.knifeSize, pose.joints.screen()), pose.joints);
         }
@@ -80,7 +80,7 @@ public final class Preview {
         final float slash = 0.4f, rest = 0.5f;
         KnifeMoves moves = KnifeMoves.of(knife.id);
         ArmMoves arms = ArmMoves.of(knife.id);
-        Act takeOut = isLikeCs ? arms.takeOut.knife : moves.takeOut, inspect = isLikeCs ? arms.inspect.knife : moves.inspect;
+        Act takeOut = isLikeCs ? arms.takeOut.knife : moves.takeOut, inspect = isLikeCs ? arms.inspects.get(0).knife : moves.inspects[0];
         HandPose pose = new HandPose();
         time %= takeOut.length + inspect.length + 2 * slash + 4 * rest;
         if (time < takeOut.length) {
@@ -103,7 +103,7 @@ public final class Preview {
         }
         boolean isInspecting = time > 0 && time < inspect.length;
         if (isLikeCs) {
-            if (isInspecting) arms.pose(arms.inspect, time, fov, pose);
+            if (isInspecting) arms.pose(arms.inspects.get(0), time, fov, pose);
             else arms.rest(fov, pose);
         } else if (isInspecting) {
             inspect.addTo(pose.joints, time);

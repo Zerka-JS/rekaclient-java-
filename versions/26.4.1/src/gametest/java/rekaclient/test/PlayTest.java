@@ -46,6 +46,7 @@ public final class PlayTest implements FabricClientGameTest {
             command("gamemode creative @a");
             game.waitTicks(40);
             if (scenes.contains("knives")) knives();
+            if (scenes.contains("inspect")) inspect();
             if (scenes.contains("worn")) worn();
             if (scenes.contains("menu")) menu();
             if (scenes.contains("launcher")) launcher();
@@ -110,6 +111,25 @@ public final class PlayTest implements FabricClientGameTest {
         command("clear @a");
         game.waitTicks(20);
         game.takeScreenshot("hand");
+    }
+
+    /** Every way to look at each knife. */
+    private void inspect() {
+        command("item replace entity @a weapon.mainhand with diamond_sword");
+        wear(Slot.FINISH, "fade");
+        for (Item knife : game.computeOnClient(minecraft -> Catalog.items(Slot.KNIFE))) {
+            wear(Slot.KNIFE, knife.id);
+            game.waitTicks(50);
+            for (int way = 0; way < (knife.id.equals("karambit") ? 5 : 4); way++) {
+                game.getInput().holdKey(options -> options.keyShift);
+                for (int i = 0; i < 4; i++) {
+                    game.waitTicks(i == 0 ? 18 : 11);
+                    game.takeScreenshot("inspect-" + knife.id + "-" + way + "-" + i);
+                }
+                game.getInput().releaseKey(options -> options.keyShift);
+                game.waitTicks(75);
+            }
+        }
     }
 
     private void worn() {

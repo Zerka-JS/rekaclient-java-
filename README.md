@@ -29,7 +29,7 @@ Tes mondes, tes serveurs et tes réglages restent les mêmes. Ce que tu changes 
 - Le mod **Purple Night** rend le jeu plus sombre, avec un ciel violet foncé et des couteaux tout blancs qui brillent. La couleur, la force du halo et l'obscurité se règlent.
 - Le mod **Animations Reka** est allumé dès le départ : la lame laisse une traînée quand tu frappes, ceux que tu élimines partent en cubes de lumière, le logo s’assemble à l’ouverture du menu, et les touches et les messages bougent. Chaque animation se coupe à part.
 - Dans ce menu, « Placer les mods » (le crayon) déplace à la souris ce qui est affiché à l'écran. Tu peux lui donner une touche dans les réglages.
-- Les couteaux remplacent les épées. Accroupis-toi pour inspecter le couteau.
+- Les couteaux remplacent les épées. Accroupis-toi pour inspecter le couteau, ou choisis une touche dans le lanceur : chaque couteau a quatre ou cinq inspections, jouées l'une après l'autre.
 - Toi seul vois tes cosmétiques.
 - Certains serveurs interdisent des mods comme CPS Limiter ou Null Movement : vérifie leurs règles.
 

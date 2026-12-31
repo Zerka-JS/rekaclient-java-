@@ -31,13 +31,20 @@ function Stop-All { foreach ($name in 'RekaclientJava', 'MinecraftLauncher', 'ja
 $icon = 'data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\..\icon-26.4.1.png"))
 $java = 'click MINECRAFT: JAVA EDITION'
 
-foreach ($mode in 'ok', 'wide', 'large', 'bedrock', 'keep', 'warning', 'other', 'login') {
+foreach ($mode in 'ok', 'wide', 'large', 'bedrock', 'keep', 'warning', 'other', 'login', 'locked') {
     Stop-All
     Remove-Item $data, $env:FAKE_LOG -Recurse -Force -ErrorAction SilentlyContinue
     New-Item "$data\config\rekaclient" -ItemType Directory | Out-Null
     ('{"profiles":{"a":{"name":"RekaClient 26.4.1","type":"custom","lastVersionId":"rekaclient-26.4.1","lastUsed":"2020-01-01T00:00:00.000Z","icon":"' + $icon + '"}},"version":3}') | Set-Content "$data\launcher_profiles.json" -Encoding ascii
     Set-Content "$data\config\rekaclient\version.txt" '1.8.9' -NoNewline -Encoding ascii
     $env:FAKE_MODE = $mode
+    $lock = $null
+    if ($mode -eq 'locked') { # As the Java of an old game that lost its window
+        $mods = "$data\rekaclient\1.8.9\mods"
+        New-Item $mods -ItemType Directory | Out-Null
+        Set-Content "$mods\rekaclient.jar" 'old' -Encoding ascii
+        $lock = [IO.File]::Open("$mods\rekaclient.jar", 'Open', 'Read', 'ReadWrite')
+    }
     Start-Process $program
     for ($i = 0; $i -lt 60; $i++) { $window = [Screen2]::FindWindow('RekaclientJavaLauncher', [IntPtr]::Zero); if ($window -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 250 }
     if ($window -eq [IntPtr]::Zero) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle | Out-String | Write-Host; throw 'Rekaclient has no window' }
@@ -54,15 +61,18 @@ foreach ($mode in 'ok', 'wide', 'large', 'bedrock', 'keep', 'warning', 'other', 
         if ($null -eq $game -and [Screen2]::FindWindow('GLFW30', [IntPtr]::Zero) -ne [IntPtr]::Zero) { $game = $now }
         if ($null -ne $game -and $now -gt $game + 6) { break }
         if ($null -ne $firstPink -and $mode -in 'warning', 'other', 'login' -and $now -gt $firstPink + 3) { break }
+        if ($mode -eq 'locked' -and $now -gt 8) { break }
         Start-Sleep -Milliseconds 40
     }
     $log = if (Test-Path $env:FAKE_LOG) { Get-Content $env:FAKE_LOG } else { @() }
     $clicks = @($log | Where-Object { $_ -like 'click *' }) -join ', '
+    if ($null -ne $lock) { $lock.Close() }
     $isLeft = $null -ne (Get-Process MinecraftLauncher -ErrorAction SilentlyContinue)
     $good = switch ($mode) {
         'warning' { $null -eq $game -and $clicks -eq 'click JOUER' -and $null -ne $firstPink }
         'other' { $null -eq $game -and -not ($clicks -replace "(, )?$java") -and $null -ne $firstPink }
         'login' { $null -eq $game -and $clicks -eq '' -and $null -ne $firstPink }
+        'locked' { $null -eq $game -and $clicks -eq '' -and $said -match 'old Minecraft|vieux Minecraft' }
         'bedrock' { $null -ne $game -and $clicks -eq "$java, click JOUER" -and $pink -le 1 -and -not $isLeft }
         default { $null -ne $game -and $clicks -eq 'click JOUER' -and $pink -le 1 -and -not $isLeft }
     }

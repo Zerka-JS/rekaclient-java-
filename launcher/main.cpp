@@ -179,7 +179,7 @@ namespace {
 
     // ---- What the game does
 
-    enum class Prepared { Ready, LauncherOpen, NeverOpened, NoLauncher, Failed, Started, Cancelled, Stopped, Offline, NoGame, NoXbox, Child, NotApproved, SignInFailed, Asked };
+    enum class Prepared { Ready, LauncherOpen, NeverOpened, NoLauncher, Failed, StillRuns, Started, Cancelled, Stopped, Offline, NoGame, NoXbox, Child, NotApproved, SignInFailed, Asked };
     enum class Step { Installing, SigningIn, InBrowser, Downloading, Starting }; ///< The first one is with the launcher of Minecraft, the others without
 
     size_t version = 0;                      ///< In Install::versions
@@ -278,6 +278,9 @@ namespace {
                 case Install::Result::LauncherOpen: result = Prepared::LauncherOpen; break;
                 case Install::Result::NeverOpened: result = Game::openLauncher() ? Prepared::NeverOpened : Prepared::NoLauncher; break;
             }
+        } catch (const Files::InUse& e) {
+            writeError(toWide(e.what()));
+            result = Prepared::StillRuns;
         } catch (const std::exception& e) {
             writeError(toWide(e.what()));
         }
@@ -319,6 +322,9 @@ namespace {
         } catch (const Web::Unreachable& e) {
             writeError(toWide(e.what()));
             return Prepared::Offline;
+        } catch (const Files::InUse& e) {
+            writeError(toWide(e.what()));
+            return Prepared::StillRuns;
         } catch (const std::exception& e) {
             writeError(toWide(e.what()));
             return Prepared::Failed;
@@ -440,6 +446,7 @@ namespace {
             case Prepared::NeverOpened: showProblem(texts.neverOpened, state); break;
             case Prepared::NoLauncher: showProblem(texts.cannotStart, state); break;
             case Prepared::Failed: showProblem(texts.failed, state); break;
+            case Prepared::StillRuns: showProblem(texts.stillRuns, state); break;
             case Prepared::Started:
             case Prepared::Cancelled: break;
             case Prepared::Stopped: showProblem(texts.gameStopped, state); break;

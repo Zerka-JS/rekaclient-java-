@@ -19,7 +19,8 @@ namespace {
         .neverOpened = L"Sign in to the launcher of Minecraft, then come back here.",
         .inside = L"Rekaclient is in the game. The K key opens its menu.",
         .cannotStart = L"The launcher of Minecraft was not found. Install it first.",
-        .failed = L"Rekaclient could not be installed. Close Minecraft, then try again.",
+        .failed = L"Rekaclient could not be installed. Close the game and try again.",
+        .stillRuns = L"An old Minecraft still runs. Restart the computer.",
 
         .cancel = L"Cancel",
         .signingIn = L"Signing in…",
@@ -149,7 +150,8 @@ namespace {
         .neverOpened = L"Connecte-toi dans le launcher de Minecraft, puis reviens ici.",
         .inside = L"Rekaclient est dans le jeu. La touche K ouvre son menu.",
         .cannotStart = L"Le launcher de Minecraft est introuvable. Installe-le d'abord.",
-        .failed = L"Rekaclient n'a pas pu s'installer. Ferme Minecraft, puis réessaie.",
+        .failed = L"Rekaclient n'a pas pu s'installer. Ferme le jeu et réessaie.",
+        .stillRuns = L"Un vieux Minecraft tourne encore. Redémarre le PC.",
 
         .cancel = L"Annuler",
         .signingIn = L"Connexion…",

@@ -18,6 +18,7 @@ struct Texts {
     const wchar_t* inside;
     const wchar_t* cannotStart;
     const wchar_t* failed;
+    const wchar_t* stillRuns;       ///< A Minecraft without a window keeps our files open
 
     const wchar_t* cancel;
     const wchar_t* signingIn;

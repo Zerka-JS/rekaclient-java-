@@ -35,7 +35,7 @@ class KnifeGoldenTest {
             for (Item knife : Catalog.items(Slot.KNIFE)) {
                 KnifeMoves moves = KnifeMoves.of(knife.id);
                 ArmMoves arms = ArmMoves.of(knife.id);
-                float whole = moves.takeOut.length + moves.inspect.length + 2 * 0.4f + 4 * 0.5f;
+                float whole = moves.takeOut.length + moves.inspects[0].length + 2 * 0.4f + 4 * 0.5f;
                 for (int i = 0; i < 200; i++) {
                     float time = whole * i / 200;
                     HandPose pose = Preview.demonstration(knife, false, 70, time);
@@ -46,7 +46,7 @@ class KnifeGoldenTest {
                 check(in, Model.TO_PLAYER.times(Knives.inHand(knife, 100, arm, false, false)), 0.001f, knife.id + " in the hand");
                 check(in, Model.TO_PLAYER.times(Knives.inHand(knife, 160, arm, false, false)), 0.001f, knife.id + ", larger, in the hand");
                 check(in, Knives.onScreen(moves, 160, Preview.demonstration(knife, false, 70, 0.3f).joints.screen()), 0.001f, knife.id + ", larger");
-                float all = arms.takeOut.knife.length + arms.inspect.knife.length + 2 * 0.4f + 4 * 0.5f;
+                float all = arms.takeOut.knife.length + arms.inspects.get(0).knife.length + 2 * 0.4f + 4 * 0.5f;
                 for (int fov : new int[]{50, 70, 90, 100})
                     for (int i = 0; i < 300; i++) {
                         float time = all * i / 300;

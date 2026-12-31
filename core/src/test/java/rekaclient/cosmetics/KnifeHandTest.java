@@ -162,6 +162,97 @@ class KnifeHandTest {
         assertEquals(0, distance(rest, game.points()), 0.01f);
     }
 
+    private static int waysOf(String id, boolean isLikeCs) { return isLikeCs ? ArmMoves.of(id).inspects.size() : KnifeMoves.of(id).inspects.length; }
+
+    /** Presses the key, then gives where everything is, twenty times per second, until the knife is back. */
+    private static List<List<Vec3>> inspect(Game game, String what) {
+        final double step = 1 / 4000.0;
+        List<List<Vec3>> seen = new ArrayList<>();
+        List<Vec3> last = game.points();
+        game.input.wantsInspect = true;
+        for (int i = 0; i < 6 * 4000; i++) {
+            game.frame(step);
+            List<Vec3> now = game.points();
+            assertTrue(distance(last, now) < 0.25f, what + ": " + distance(last, now) + " units in one picture, at " + i * step);
+            if (i % 200 == 0) seen.add(now);
+            last = now;
+        }
+        game.input.wantsInspect = false;
+        game.frame(step);
+        return seen;
+    }
+
+    @ParameterizedTest
+    @MethodSource("holds")
+    void looksAtItInAnotherWayEachTime(String id, boolean isLikeCs) {
+        int ways = waysOf(id, isLikeCs);
+        assertEquals(id.equals("karambit") ? 5 : 4, ways);
+        assertEquals(ways, waysOf(id, !isLikeCs));
+        for (int fov : new int[]{50, 70, 100}) {
+            Game game = new Game(Catalog.find(Slot.KNIFE, id), isLikeCs, fov);
+            game.run(2);
+            List<Vec3> rest = game.points();
+            List<List<List<Vec3>>> all = new ArrayList<>();
+            for (int way = 0; way <= ways; way++) {
+                String what = id + ", way " + way + ", fov " + fov;
+                List<List<Vec3>> now = inspect(game, what);
+                assertEquals(0, distance(rest, game.points()), 0.01f, what + " does not come back");
+                for (int i = 0; i < all.size(); i++) {
+                    float most = 0;
+                    for (int k = 0; k < now.size(); k++) most = Math.max(most, distance(now.get(k), all.get(i).get(k)));
+                    if (way == ways && i == 0) assertEquals(0, most, 0.05f, "After the last one, the first one again");
+                    else assertTrue(most > 5, what + " is the same as " + i);
+                }
+                all.add(now);
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("holds")
+    void theKeyAlsoGoesToTheNextWay(String id, boolean isLikeCs) {
+        Game game = new Game(Catalog.find(Slot.KNIFE, id), isLikeCs, 70), slow = new Game(Catalog.find(Slot.KNIFE, id), isLikeCs, 70);
+        for (Game each : new Game[]{game, slow}) {
+            each.run(2);
+            each.input.wantsInspect = true;
+            each.run(each == game ? 1.5 : 7);
+            each.input.wantsInspect = false;
+            each.run(0.1);
+            each.input.wantsInspect = true;
+            each.run(2);
+        }
+        assertEquals(0, distance(game.points(), slow.points()), 0.15f);
+    }
+
+    /** The knife that goes from one hand to the other one is never next to a hand that does not catch it. */
+    @Test
+    void landsInTheHands() {
+        ArmMoves arms = ArmMoves.of("m9");
+        ArmMoves.Clip juggle = arms.inspects.get(1);
+        assertTrue(juggle.takesBothHands);
+        for (int fov = 50; fov <= 100; fov += 10)
+            for (float time : new float[]{0.9f, 1.55f, 2, 2.5f, 2.75f, 3.35f, 3.8f}) {
+                HandPose pose = new HandPose();
+                arms.pose(juggle, time, fov, pose);
+                Vec3 fist = time > 1.5f && time < 2.78f ? pose.left.fist : pose.right.fist;
+                Vec3 handle = arms.knifeOnScreen(pose, 100).times(new Vec3(0, 8, 0));
+                assertEquals(0, handle.minus(fist).length(), 1.2f, "At " + time + " with fov " + fov);
+            }
+        Item knife = Catalog.find(Slot.KNIFE, "m9");
+        Game game = new Game(knife, true, 70); // Something is in the other hand
+        game.input.isOtherHandFree = false;
+        game.run(2);
+        for (int i = 0; i < 6; i++) {
+            game.input.wantsInspect = true;
+            for (double end = game.time + 6; game.time < end; ) {
+                game.frame(1 / 100.0);
+                assertEquals(0, game.hand.pose().joints.get(Joints.SCREEN, Joints.MOVE_X), 0.001f);
+            }
+            game.input.wantsInspect = false;
+            game.frame(0.01);
+        }
+    }
+
     /** A sword that wears out, or that the server sends again, is still the same one. Only another place or another sword counts. */
     @Test
     void takesItOutOnlyOnce() {

@@ -42,7 +42,9 @@ public final class KnifeHand {
     private String key = "";
     private boolean wasSwinging, wantedInspect, wasLikeCs;
     private int lastSwing;
+    private int way = -1; // To look at the knife: which one
     private Item knife, finish;
+    private String lookedAt = "";
     private Tier tier;
     private int fov = Selection.USUAL_HAND_FOV, size = Selection.USUAL_KNIFE_SIZE;
     private float lowered, otherHand = 1; // From 0 to 1
@@ -102,12 +104,15 @@ public final class KnifeHand {
             key = newKey;
             if (shown != null) shown = lower(shown, ease(lowered), 0); // The place where it really was
             lowered = 0;
+            if (!knife.id.equals(lookedAt)) way = -1;
+            lookedAt = knife.id;
             play(Clip.TAKE_OUT);
         } else if (input.isGuarding != (clip == Clip.GUARD) && clip != Clip.TAKE_OUT) {
             play(input.isGuarding ? Clip.GUARD : Clip.REST);
         } else if (strikes && input.isHeld && clip != Clip.GUARD) {
             play(lastSlash = lastSlash == Clip.SLASH ? Clip.SLASH_BACK : Clip.SLASH);
-        } else if (startsInspect && clip == Clip.REST) {
+        } else if (startsInspect && (clip == Clip.REST || clip == Clip.INSPECT && clock - start > 0.5)) { // Again before the end: the next one
+            nextWay(input.isOtherHandFree);
             play(Clip.INSPECT);
         } else if (clock - start >= lengthOf(clip)) {
             play(Clip.REST);
@@ -128,8 +133,15 @@ public final class KnifeHand {
         HandPose pose = shown;
         if (time < clock) blend.apply(time, pose = poseOf(clip, (float) (time - start)));
         pose = lower(pose, ease(lowered), 0);
-        Matrix place = pose.right == null ? Knives.onScreen(KnifeMoves.of(knife.id), size, pose.joints.screen()) : ArmMoves.onScreen(pose.right, true).times(ArmMoves.of(knife.id).inFist(size));
+        Matrix place = pose.right == null ? Knives.onScreen(KnifeMoves.of(knife.id), size, pose.joints.screen()) : ArmMoves.of(knife.id).knifeOnScreen(pose, size);
         Knives.bladeEnds(knife, Knives.model(knife, finish, tier).places(0, place, null, pose.joints), ends);
+    }
+
+    /** Each time the player looks at the knife, it moves in another way. The first one of each knife is the usual one. */
+    private void nextWay(boolean isOtherHandFree) {
+        java.util.List<ArmMoves.Clip> ways = ArmMoves.of(knife.id).inspects;
+        way = (way + 1) % ways.size();
+        if (ways.get(way).takesBothHands && !isOtherHandFree) way = (way + 1) % ways.size();
     }
 
     private void play(Clip next) {
@@ -158,7 +170,7 @@ public final class KnifeHand {
         KnifeMoves moves = KnifeMoves.of(knife.id);
         ArmMoves arms = ArmMoves.of(knife.id);
         if (clip == Clip.TAKE_OUT) return wasLikeCs ? arms.takeOut.knife.length : moves.takeOut.length;
-        if (clip == Clip.INSPECT) return wasLikeCs ? arms.inspect.knife.length : moves.inspect.length;
+        if (clip == Clip.INSPECT) return wasLikeCs ? arms.inspects.get(way).knife.length : moves.inspects[way].length;
         return Float.MAX_VALUE;
     }
 
@@ -167,14 +179,14 @@ public final class KnifeHand {
         if (wasLikeCs) {
             ArmMoves moves = ArmMoves.of(knife.id);
             if (clip == Clip.TAKE_OUT) moves.pose(moves.takeOut, time, fov, pose);
-            else if (clip == Clip.INSPECT) moves.pose(moves.inspect, time, fov, pose);
+            else if (clip == Clip.INSPECT) moves.pose(moves.inspects.get(way), time, fov, pose);
             else if (isSlash(clip)) moves.pose(moves.slashes[clip == Clip.SLASH ? 0 : 1], time / SLASH, fov, pose);
             else if (clip == Clip.GUARD) moves.guard(fov, pose);
             else moves.rest(fov, pose);
         } else {
             KnifeMoves moves = KnifeMoves.of(knife.id);
             if (clip == Clip.TAKE_OUT) moves.takeOut.addTo(pose.joints, time);
-            else if (clip == Clip.INSPECT) moves.inspect.addTo(pose.joints, time);
+            else if (clip == Clip.INSPECT) moves.inspects[way].addTo(pose.joints, time);
             else if (isSlash(clip)) {
                 moves.slashes[clip == Clip.SLASH ? 0 : 1].addTo(pose.joints, time / SLASH);
                 KnifeMoves.ARM.addTo(pose.joints, time / SLASH);
@@ -232,7 +244,7 @@ public final class KnifeHand {
             drawArm(true, right, arms, arms.hasSleeve, painter);
             if (otherHand > 0) drawArm(false, left, arms, arms.hasOtherSleeve, painter);
         }
-        Matrix place = right.times(ArmMoves.of(knife.id).inFist(size));
+        Matrix place = lens.times(ArmMoves.of(knife.id).knifeOnScreen(pose, size));
         painter.draw(model.texture, model.glows, true, out -> model.draw(0, place, pose.joints, out));
         drawTrail(lens, painter);
     }

@@ -85,6 +85,7 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         command("gamerule doDaylightCycle false");
         ticks(40);
         if (scenes.contains("knives")) knives();
+        if (scenes.contains("inspect")) inspect();
         if (scenes.contains("moves")) moves();
         if (scenes.contains("all")) all();
         if (scenes.contains("pages")) pages();
@@ -195,6 +196,25 @@ public final class PlayTest implements ClientModInitializer, Runnable {
         command("clear @p");
         ticks(20);
         picture("hand");
+    }
+
+    /** Every way to look at each knife. */
+    private void inspect() throws Exception {
+        give("minecraft:diamond_sword");
+        wear(Slot.FINISH, "fade");
+        for (Item knife : Catalog.items(Slot.KNIFE)) {
+            wear(Slot.KNIFE, knife.id);
+            ticks(50);
+            for (int way = 0; way < (knife.id.equals("karambit") ? 5 : 4); way++) {
+                tool("keydown", "shift");
+                for (int i = 0; i < 4; i++) {
+                    ticks(i == 0 ? 18 : 11);
+                    picture("inspect-" + knife.id + "-" + way + "-" + i);
+                }
+                tool("keyup", "shift");
+                ticks(75);
+            }
+        }
     }
 
     // Everything the knife does while the player fights, picture by picture

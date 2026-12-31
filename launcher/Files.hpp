@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -13,7 +14,10 @@ namespace Files {
     /// The folder that the client uses in the game as well: settings, cosmetics, logs.
     std::filesystem::path dataFolder();
 
-    /// Both throw when they fail.
+    /// Another program keeps the file open: often a game that has lost its window, but still runs.
+    struct InUse : std::runtime_error { using std::runtime_error::runtime_error; };
+
+    /// Both throw when they fail, and write() throws InUse when it is for this reason.
     std::string read(const std::filesystem::path& file);
     void write(const std::filesystem::path& file, std::string_view content); ///< Never leaves half of a file
 

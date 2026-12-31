@@ -1,9 +1,11 @@
 #include "Files.hpp"
 
+#include <chrono>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
 #include <system_error>
+#include <thread>
 
 #include <windows.h>
 #include <shlobj.h>
@@ -16,6 +18,14 @@ namespace {
         CoTaskMemFree(path);
         if (folder.empty()) throw std::system_error(result, std::system_category());
         return folder;
+    }
+
+    /// Nobody else lets us delete it, so nobody lets us replace it.
+    bool isInUse(const std::filesystem::path& file) {
+        const HANDLE handle = CreateFileW(file.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (handle == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION;
+        CloseHandle(handle);
+        return false;
     }
 }
 
@@ -40,7 +50,17 @@ void Files::write(const std::filesystem::path& file, const std::string_view cont
         output.close();
         if (!output) throw std::runtime_error("Cannot write " + temporary.string());
     }
-    std::filesystem::rename(temporary, file); // Replaces the previous one in a single step
+    std::error_code error;
+    for (int i = 0; i < 15; i++) { // An antivirus may still be reading what was just written
+        std::filesystem::rename(temporary, file, error); // Replaces the previous one in a single step
+        if (!error) return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    const std::string reason = "Cannot replace " + file.string() + ": " + error.message();
+    const bool isBlocked = isInUse(file);
+    std::filesystem::remove(temporary, error);
+    if (isBlocked) throw Files::InUse(reason);
+    throw std::runtime_error(reason);
 }
 
 std::string_view Files::resource(const int id) {
