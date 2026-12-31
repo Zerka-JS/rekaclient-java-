@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System; using System.Drawing; using System.Runtime.InteropServices; using System.Text;
 public static class Screen2 {
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, string name);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, IntPtr anyName);
     [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window, int id);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr window, int message, IntPtr w, StringBuilder text);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);
@@ -36,7 +36,8 @@ foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
     Set-Content "$data\config\rekaclient\version.txt" '1.8.9' -NoNewline -Encoding ascii
     $env:FAKE_MODE = $mode
     Start-Process $program
-    for ($i = 0; $i -lt 60; $i++) { $window = [Screen2]::FindWindow('RekaclientJavaLauncher', $null); if ($window -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 250 }
+    for ($i = 0; $i -lt 60; $i++) { $window = [Screen2]::FindWindow('RekaclientJavaLauncher', [IntPtr]::Zero); if ($window -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 250 }
+    if ($window -eq [IntPtr]::Zero) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle | Out-String | Write-Host; throw 'Rekaclient has no window' }
     Start-Sleep 2
     [Screen2]::PostMessage($window, 0x111, [IntPtr]100, [Screen2]::GetDlgItem($window, 100)) | Out-Null # Play
 
@@ -47,7 +48,7 @@ foreach ($mode in 'ok', 'bedrock', 'keep', 'warning', 'other') {
         if ([Screen2]::Pink() -gt 20) { $pink++; if ($null -eq $firstPink) { $firstPink = $now } }
         $status = [Screen2]::Text([Screen2]::GetDlgItem($window, 101))
         if ($status -ne $said) { Write-Host "  $now s: $status"; $said = $status }
-        if ($null -eq $game -and [Screen2]::FindWindow('GLFW30', $null) -ne [IntPtr]::Zero) { $game = $now }
+        if ($null -eq $game -and [Screen2]::FindWindow('GLFW30', [IntPtr]::Zero) -ne [IntPtr]::Zero) { $game = $now }
         if ($null -ne $game -and $now -gt $game + 6) { break }
         if ($null -ne $firstPink -and $mode -in 'warning', 'other' -and $now -gt $firstPink + 3) { break }
         Start-Sleep -Milliseconds 40
