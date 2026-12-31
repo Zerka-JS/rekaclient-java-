@@ -1,0 +1,11 @@
+# By hand only: looks at the windows of the real launcher of Minecraft, without an account, to know how it differs from the one of launcher/test
+name: Real launcher
+on: workflow_dispatch
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./launcher/test/real.ps1
