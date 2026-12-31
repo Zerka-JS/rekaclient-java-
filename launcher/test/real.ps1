@@ -74,14 +74,14 @@ while ($clock.Elapsed.TotalSeconds -lt 70 -and $at.IsEmpty) {
 Write-Host "$($clock.Elapsed.TotalSeconds) s: button at $at"
 Write-Host "PICTURE $([Look]::Text($picture))"
 Write-Host "PICTURE $([Look]::Text([Look]::Shot()))"
-foreach ($path in @('CefBrowserWindow', 'Chrome_WidgetWin_1', 'Chrome_RenderWidgetHostHWND'), @('CefBrowserWindow', 'Chrome_WidgetWin_1')) {
-    $child = [Look]::Child($window, [string[]]$path)
-    Write-Host "click on $($path[-1]) $child"
-    [Look]::Click($window, $child, $at)
-    Start-Sleep 6
+Start-Sleep 3 # It appears slowly
+$child = [Look]::Child($window, [string[]]@('CefBrowserWindow', 'Chrome_WidgetWin_1', 'Chrome_RenderWidgetHostHWND'))
+foreach ($place in (New-Object Drawing.Point 110, 72), (New-Object Drawing.Point 600, 600), $at) { # The list of the languages, nothing, the button
+    [Look]::Click($window, $child, $place)
+    Start-Sleep 4
     Write-Host "PICTURE $([Look]::Text([Look]::Print($window)))"
-    [void][Look]::Windows(@(Processes | ForEach-Object { [int]$_.ProcessId }), $true)
 }
+[void][Look]::Windows(@(Processes | ForEach-Object { [int]$_.ProcessId }), $true)
 Get-ChildItem $env:APPDATA\.minecraft -Filter '*.json' | ForEach-Object { Write-Host "--- $($_.Name) $($_.Length)" }
 Get-Content $env:APPDATA\.minecraft\launcher_ui_state.json -ErrorAction SilentlyContinue | Write-Host
 Processes | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
