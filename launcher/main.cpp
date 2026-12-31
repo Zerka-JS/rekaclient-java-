@@ -36,6 +36,7 @@
 #include "Files.hpp"
 #include "Game.hpp"
 #include "GameSettings.hpp"
+#include "HiddenLauncher.hpp"
 #include "Install.hpp"
 #include "Resources.hpp"
 #include "Texts.hpp"
@@ -178,7 +179,7 @@ namespace {
 
     // ---- What the game does
 
-    enum class Prepared { Ready, LauncherOpen, NeverOpened, NoLauncher, Failed, Started, Cancelled, Stopped, Offline, NoGame, NoXbox, Child, NotApproved, SignInFailed };
+    enum class Prepared { Ready, LauncherOpen, NeverOpened, NoLauncher, Failed, Started, Cancelled, Stopped, Offline, NoGame, NoXbox, Child, NotApproved, SignInFailed, Asked };
     enum class Step { Installing, SigningIn, InBrowser, Downloading, Starting }; ///< The first one is with the launcher of Minecraft, the others without
 
     size_t version = 0;                      ///< In Install::versions
@@ -239,13 +240,37 @@ namespace {
 
     // ---- The game
 
+    /// The launcher of Minecraft starts the game, and the player does not see it. It appears when it wants something from them.
+    Prepared useHiddenLauncher(const Install::Version& wanted) {
+        HiddenLauncher launcher;
+        if (!Game::openLauncher()) return Prepared::NoLauncher;
+        if (!launcher.press(wanted.name)) {
+            writeError(L"The button of the launcher was not found: " + launcher.description());
+            return Prepared::Ready; // The player presses it
+        }
+        PostMessageW(window, messageStep, static_cast<WPARAM>(Step::Starting), 0);
+        bool hasStarted = false;
+        for (int i = 0; i < 720; i++) { // Three minutes at most
+            if (Game::getState() == Game::State::ClientInside) {
+                launcher.close();
+                return Prepared::Started;
+            }
+            const bool isRunning = Game::hasLauncherStartedJava();
+            if (hasStarted && !isRunning && Game::getState() == Game::State::Closed) return Prepared::Stopped;
+            hasStarted = hasStarted || isRunning;
+            if (!hasStarted && i > 48) return Prepared::Asked; // A warning to accept, or files that it has to download first
+            std::this_thread::sleep_for(250ms);
+        }
+        return Prepared::Asked;
+    }
+
     /// In a thread of its own, because the disk and the other launcher may take a few seconds.
     void prepare(const Install::Version wanted) {
         auto result = Prepared::Failed;
         try {
             if (Game::getState() == Game::State::Closed && Game::isLauncherOpen()) Game::closeLauncher(); // Install::install says what remains when it stays open
             switch (Install::install(wanted)) {
-                case Install::Result::Ready:
+                case Install::Result::Ready: result = useHiddenLauncher(wanted); break;
                 case Install::Result::AlreadyThere: result = Game::openLauncher() ? Prepared::Ready : Prepared::NoLauncher; break;
                 case Install::Result::LauncherOpen: result = Prepared::LauncherOpen; break;
                 case Install::Result::NeverOpened: result = Game::openLauncher() ? Prepared::NeverOpened : Prepared::NoLauncher; break;
@@ -415,6 +440,7 @@ namespace {
             case Prepared::Started:
             case Prepared::Cancelled: break;
             case Prepared::Stopped: showProblem(texts.gameStopped, state); break;
+            case Prepared::Asked: showProblem(texts.launcherAsks, state); break;
             case Prepared::Offline: showProblem(texts.offline, state); break;
             case Prepared::NoGame: showProblem(texts.noGame, state); break;
             case Prepared::NoXbox: showProblem(texts.noXbox, state); break;

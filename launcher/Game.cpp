@@ -41,15 +41,21 @@ namespace {
         return folder;
     }
 
-    std::vector<DWORD> findLaunchers() {
-        std::vector<DWORD> found;
+    std::vector<PROCESSENTRY32W> listProcesses() {
+        std::vector<PROCESSENTRY32W> found;
         const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
         if (snapshot == INVALID_HANDLE_VALUE) return found;
         PROCESSENTRY32W process{.dwSize = sizeof(process)};
-        for (BOOL more = Process32FirstW(snapshot, &process); more; more = Process32NextW(snapshot, &process))
+        for (BOOL more = Process32FirstW(snapshot, &process); more; more = Process32NextW(snapshot, &process)) found.push_back(process);
+        CloseHandle(snapshot);
+        return found;
+    }
+
+    std::vector<DWORD> findLaunchers() {
+        std::vector<DWORD> found;
+        for (const auto& process : listProcesses())
             if (_wcsicmp(process.szExeFile, L"MinecraftLauncher.exe") == 0 || _wcsicmp(process.szExeFile, L"Minecraft.exe") == 0) // Bedrock is Minecraft.Windows.exe
                 found.push_back(process.th32ProcessID);
-        CloseHandle(snapshot);
         return found;
     }
 
@@ -88,6 +94,29 @@ Game::State Game::getState() {
 }
 
 bool Game::isLauncherOpen() { return !findLaunchers().empty(); }
+
+std::vector<HWND> Game::launcherWindows() {
+    struct Search {
+        std::vector<DWORD> processes;
+        std::vector<HWND> found;
+    } search{findLaunchers(), {}};
+    if (search.processes.empty()) return {};
+    EnumWindows([](const HWND window, const LPARAM parameter) -> BOOL {
+        auto& search = *reinterpret_cast<Search*>(parameter);
+        DWORD process = 0;
+        GetWindowThreadProcessId(window, &process);
+        if (IsWindowVisible(window) && std::ranges::find(search.processes, process) != search.processes.end()) search.found.push_back(window);
+        return TRUE;
+    }, reinterpret_cast<LPARAM>(&search));
+    return search.found;
+}
+
+bool Game::hasLauncherStartedJava() {
+    const std::vector<DWORD> launchers = findLaunchers();
+    return std::ranges::any_of(listProcesses(), [&](const PROCESSENTRY32W& process) {
+        return (_wcsicmp(process.szExeFile, L"javaw.exe") == 0 || _wcsicmp(process.szExeFile, L"java.exe") == 0) && std::ranges::find(launchers, process.th32ParentProcessID) != launchers.end();
+    });
+}
 
 bool Game::closeLauncher() {
     const auto hasWindow = [] {

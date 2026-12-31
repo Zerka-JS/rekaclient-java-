@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<style>
+    body { margin: 0; background: #ff00ff; font: 14px sans-serif; color: #fff }
+    nav { position: absolute; left: 0; top: 0; width: 150px }
+    nav button { display: block; width: 150px; height: 46px }
+    #bar { position: absolute; left: 150px; top: 460px; right: 0; height: 60px; display: flex; align-items: center; gap: 12px; background: #222 }
+    #chosen { width: 240px; height: 40px } #play { width: 200px; height: 46px; margin-left: 70px } #quick { width: 36px; height: 40px }
+    [role=dialog] { position: absolute; left: 250px; top: 150px; width: 400px; background: #333; padding: 20px }
+    [hidden] { display: none !important }
+</style>
+<nav><button>Compte Microsoft</button><button>ACCUEIL</button><button id="java"><span>MINECRAFT:</span> <b>JAVA EDITION</b></button><button>MINECRAFT: BEDROCK EDITION</button>
+    <button>MINECRAFT DUNGEONS</button><button>MINECRAFT LEGENDS</button><button>QUOI DE NEUF ?</button><button>PARAMÈTRES</button></nav>
+<main id="other" style="margin-left:170px" hidden><h1>MINECRAFT: BEDROCK EDITION</h1><p>Un</p><p>Deux</p><p>Trois</p><p>Quatre</p><p>Cinq</p><button style="width:200px;height:46px">JOUER à Bedrock</button></main>
+<main id="page"><div style="margin-left:170px"><h1>MINECRAFT: JAVA EDITION</h1><a href="#">Jouer</a> <a href="#">Configurations</a> <a href="#">Realms</a> <a href="#">Skins</a></div>
+    <div id="bar"><button id="chosen"><div id="name"></div><div id="version"></div></button><button id="play">JOUER</button><button id="quick" aria-label="Lancer le dernier monde"></button><span>Joueur</span></div></main>
+<div role="dialog" id="warning" hidden><p>Cette version est modifiée.</p><label><input type="checkbox">Je comprends les risques</label><button style="width:200px;height:46px">JOUER QUAND MÊME</button></div>
+<script>
+    const { ipcRenderer } = require('electron'), query = new URLSearchParams(location.search), get = id => document.getElementById(id);
+    get('name').textContent = query.get('name'); get('version').textContent = query.get('version');
+    const show = isJava => { get('page').hidden = !isJava; get('other').hidden = isJava; };
+    show(query.get('mode') !== 'bedrock');
+    get('java').onclick = () => show(true);
+    for (const button of document.querySelectorAll('button')) button.addEventListener('click', () => {
+        ipcRenderer.send('click', button.innerText.trim().replace(/\s+/g, ' ') || button.ariaLabel);
+        if (button.id === 'play' && query.get('mode') === 'warning') get('warning').hidden = false;
+    });
+</script>
+</html>

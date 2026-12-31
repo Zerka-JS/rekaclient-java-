@@ -46,10 +46,39 @@ jobs:
           path: launcher/build/RekaclientJava.exe
           if-no-files-found: error
 
+  # The launcher of Minecraft stays hidden, and Rekaclient presses its button: only a real Windows can tell
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RekaclientJava
+          path: files
+      - name: A program in the place of the launcher of Minecraft
+        shell: pwsh
+        run: |
+          mkdir tools | Out-Null
+          cd tools
+          npm init -y | Out-Null
+          npm install electron@37
+          node node_modules/electron/install.js
+          $folder = "${env:ProgramFiles(x86)}\Minecraft Launcher"
+          Copy-Item node_modules/electron/dist $folder -Recurse
+          Rename-Item "$folder/electron.exe" MinecraftLauncher.exe
+          Copy-Item ../launcher/test/app "$folder/resources/app" -Recurse
+          mkdir "$env:TEMP/game" | Out-Null
+          g++ -static -municode -mwindows ../launcher/test/Game.cpp -o "$env:TEMP/game/javaw.exe"
+      - name: Click on Play
+        shell: pwsh
+        run: ./launcher/test/run.ps1 (Resolve-Path files/RekaclientJava.exe)
+
   # The launcher finds this release and offers the update: see launcher/Updater.hpp
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish
-    needs: build
+    needs: [build, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -24,6 +24,7 @@ struct Texts {
     const wchar_t* downloadingGame; ///< Followed by a percentage
     const wchar_t* starting;
     const wchar_t* gameStopped;
+    const wchar_t* launcherAsks;
     const wchar_t* offline;
     const wchar_t* noGame;
     const wchar_t* noXbox;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include <windows.h>
 
 /// Minecraft and its own launcher, as seen from the outside.
@@ -17,4 +19,7 @@ namespace Game {
     bool closeLauncher();
     /// Opens it, whichever way it was installed, or brings it to the front. Returns false when it is not on this computer.
     bool openLauncher();
+
+    std::vector<HWND> launcherWindows(); ///< The visible ones
+    bool hasLauncherStartedJava();       ///< The game that it starts, before it has a window
 }
